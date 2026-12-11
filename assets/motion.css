@@ -103,3 +103,21 @@
     animation-duration: 0ms;
   }
 }
+
+/* 9) 404 ページは短い入場だけ（読ませるための動きは控えめに、合計 400ms 以内） */
+@keyframes fade-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .centered-404 .kicker,
+  .centered-404 .notfound-title,
+  .centered-404 .lead,
+  .centered-404 .notfound-actions {
+    animation: fade-rise var(--dur-3) var(--ease-out) both;
+  }
+  .centered-404 .notfound-title { animation-delay: 40ms; }
+  .centered-404 .lead { animation-delay: 80ms; }
+  .centered-404 .notfound-actions { animation-delay: 120ms; }
+}
