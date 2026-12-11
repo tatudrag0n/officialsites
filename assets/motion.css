@@ -1,0 +1,105 @@
+/* ============================================================
+   motion.css — 「動き」の体系（styles.css のあとに読み込む）
+   根拠: ~/research/motion-design（2026-12-11 の imozuru 調査、原文10本）
+     - 時間の目安: 単純な反応 0.1s / 画面の変化 0.2–0.3s / 大きな移動 0.4s まで
+       （NN/g "Executing UX Animations" / "Response Times: The 3 Important Limits"、
+        Material Design 3 の duration トークン short1 50ms〜extra-long 1000ms）
+     - 曲線: M3 の emphasized 系。入る＝減速 cubic-bezier(.05,.7,.1,1)、
+       出る＝加速 cubic-bezier(.3,0,.8,.15)
+     - 入る動きは出る動きより長く（NN/g "a popup window may take 300ms to appear,
+       but only 200 or 250ms to disappear"）
+     - 前庭系への配慮: 動きは無効化できること（WCAG 2.3.3 / prefers-reduced-motion）
+   方針: 値はトークンに集約し、既存の transition は「時間と曲線」だけ差し替える。
+   ============================================================ */
+
+:root {
+  --dur-0: 90ms;   /* 押下の即応答 */
+  --dur-1: 120ms;  /* ホバー・小さな状態変化（頻度が高いので短く） */
+  --dur-2: 200ms;  /* カード・小さなパネル */
+  --dur-3: 280ms;  /* メニュー・モーダル（入る側） */
+  --dur-4: 400ms;  /* 大きな移動 */
+  --ease-out: cubic-bezier(.05, .7, .1, 1);
+  --ease-in: cubic-bezier(.3, 0, .8, .15);
+  --ease-inout: cubic-bezier(.4, 0, .2, 1);
+}
+
+/* 1) 頻度の高い操作ほど短く（ホバー・押下の反応を 120ms に揃える） */
+.btn,
+.copy-button,
+.filter-btn,
+.nav-links a,
+.footer-links a,
+.brand-card .go span,
+.quick-card .go span {
+  transition-duration: var(--dur-1);
+  transition-timing-function: var(--ease-out);
+}
+
+.btn:active,
+.copy-button:active,
+.filter-btn:active {
+  transition-duration: var(--dur-0);
+}
+
+/* 2) カードの浮き上がりは 200ms（NN/g の 200–300ms 帯、M3 medium 相当） */
+.brand-card,
+.quick-card {
+  transition-duration: var(--dur-2);
+  transition-timing-function: var(--ease-out);
+}
+
+/* 3) ヘッダーの影は最初のスクロールで速く出し、戻りは控えめに */
+.site-header {
+  transition-duration: var(--dur-2);
+  transition-timing-function: var(--ease-out);
+}
+
+/* 4) モバイルメニューは開くとき 280ms で落ち着かせる（表示の切替なので animation で入れる） */
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (max-width: 899px) {
+  .nav-links.open {
+    animation: menu-in var(--dur-3) var(--ease-out) both;
+  }
+}
+
+/* 5) スクロールで現れる要素は減速カーブで止める（linear は進捗表示だけに残す） */
+.reveal {
+  animation-timing-function: var(--ease-out);
+}
+
+/* 6) タッチ端末ではホバーの浮き上がりを止める（触ったあと浮いたままにならない） */
+@media (hover: none) {
+  .brand-card:hover,
+  .quick-card:hover,
+  .btn:hover,
+  .btn.primary:hover {
+    transform: none;
+  }
+}
+
+/* 7) 「透明を減らす」設定ではヘッダーのすりガラスをやめる（可読性を優先） */
+@media (prefers-reduced-transparency: reduce) {
+  .site-header {
+    background: var(--paper);
+    backdrop-filter: none;
+  }
+}
+
+/* 8) 動きを減らす設定では、ここで足した動きも出さない（WCAG 2.3.3） */
+@media (prefers-reduced-motion: reduce) {
+  .nav-links.open { animation: none; }
+  .brand-card:hover,
+  .quick-card:hover,
+  .btn:hover,
+  .brand-card,
+  .quick-card,
+  .site-header,
+  .reveal {
+    transition-duration: 0ms;
+    animation-duration: 0ms;
+  }
+}

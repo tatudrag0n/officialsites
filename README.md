@@ -139,6 +139,15 @@ Mifronの各ページは、共通デザインシステムを統合した `mifron
 
 `mifron/assets/styles.css` 末尾の「スタジオサイト」節は、`body.studio-page` を付けたページ（トップページ、`minecraft.html`、`tutorial.html`）だけが対象のダークテーマです。トークン（`--paper` / `--card` / `--ink` / `--mifron` など）を差し替えて既存コンポーネントを転用しているため、プロジェクトを増やしたページにも同じクラスを付ければ同じ見た目になります。クエスト・提案・管理画面は操作性を優先して明るい配色のまま維持しています。
 
+### 動きのトークン（`assets/motion.css`）
+
+MCTポータルは `assets/styles.css` に続けて `assets/motion.css` を読み込みます。時間と曲線の値はここに集約しています（`--dur-0` 90ms / `--dur-1` 120ms / `--dur-2` 200ms / `--dur-3` 280ms / `--dur-4` 400ms、`--ease-out` は M3 の emphasized decelerate）。根拠は `~/research/motion-design/`（NN/g の UI アニメーション時間、Material Design 3 の duration トークン、WCAG 2.3.3、Xbox アクセシビリティ ガイドライン117）。
+
+- ホバー・押下は 120ms、カードの浮き上がりは 200ms、モバイルメニューの開閉は 280ms。
+- タッチ端末（`hover: none`）では浮き上がりの変形を止める。
+- `prefers-reduced-motion: reduce` と `prefers-reduced-transparency: reduce` を尊重する。
+- **Mifron 配下（`mifron/assets/styles.css`）にはまだ入れていません。**同じトークンを移植すると両ブランドで動きの印象が揃います。
+
 ## 本番への公開
 
 本番への反映は **Cloudflare Workers Builds**（Cloudflare の GitHub 連携）が `main` へ push された時点で自動実行します。これが本番デプロイの唯一の経路です。
