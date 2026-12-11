@@ -54,15 +54,44 @@
   transition-timing-function: var(--ease-out);
 }
 
-/* 4) モバイルメニューは開くとき 280ms で落ち着かせる（表示の切替なので animation で入れる） */
-@keyframes menu-in {
-  from { opacity: 0; transform: translateY(-8px); }
-  to   { opacity: 1; transform: none; }
-}
-
+/* 4) モバイルメニューは「入る 280ms・出る 200ms」の非対称にする
+   （NN/g: 出る動きは入る動きより短く。表示の切替だけでは出る動きが作れないため、
+     閉じている状態も visibility で残し、レイアウトは .open と同じ値を base にも置く） */
 @media (max-width: 899px) {
+  .nav-links {
+    display: flex;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px var(--shell-pad) 18px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 18px 30px rgba(0, 0, 0, .07);
+    max-height: calc(100vh - 64px);
+    max-height: calc(100dvh - 64px);
+    overflow: auto;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition:
+      opacity var(--dur-2) var(--ease-in),
+      transform var(--dur-2) var(--ease-in),
+      visibility 0s linear var(--dur-2);
+  }
+
   .nav-links.open {
-    animation: menu-in var(--dur-3) var(--ease-out) both;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+    transition:
+      opacity var(--dur-3) var(--ease-out),
+      transform var(--dur-3) var(--ease-out),
+      visibility 0s;
   }
 }
 
@@ -91,7 +120,11 @@
 
 /* 8) 動きを減らす設定では、ここで足した動きも出さない（WCAG 2.3.3） */
 @media (prefers-reduced-motion: reduce) {
-  .nav-links.open { animation: none; }
+  .nav-links,
+  .nav-links.open {
+    transition-duration: 0ms;
+    animation: none;
+  }
   .brand-card:hover,
   .quick-card:hover,
   .btn:hover,

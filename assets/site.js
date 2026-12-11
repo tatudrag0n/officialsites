@@ -143,3 +143,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
+// 追加 2026-12-11: Esc でメニューを閉じる（キーボードだけで開閉できるように）
+(() => {
+  const menu = document.querySelector('.menu');
+  const nav = document.querySelector('.nav-links');
+  if (!menu || !nav) return;
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !nav.classList.contains('open')) return;
+    nav.classList.remove('open');
+    menu.setAttribute('aria-expanded', 'false');
+    menu.focus();
+  });
+})();

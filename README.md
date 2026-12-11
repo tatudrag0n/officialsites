@@ -146,7 +146,9 @@ MCTポータルは `assets/styles.css` に続けて `assets/motion.css` を読�
 - ホバー・押下は 120ms、カードの浮き上がりは 200ms、モバイルメニューの開閉は 280ms。
 - タッチ端末（`hover: none`）では浮き上がりの変形を止める。
 - `prefers-reduced-motion: reduce` と `prefers-reduced-transparency: reduce` を尊重する。
-- **Mifron 配下（`mifron/assets/styles.css`）にはまだ入れていません。**同じトークンを移植すると両ブランドで動きの印象が揃います。
+- Mifron 配下も同じ内容の `mifron/assets/motion.css` を読み込みます（トークンは `:root` 共通）。ページ固有の CSS（`quests.css` / `store.css` など）より後ろに置くため、最後のスタイルシートとして読み込んでください。
+- モバイルメニューは「開く 280ms・閉じる 200ms」の非対称。閉じている間は `visibility: hidden` で残すため、`display: none` に戻さないこと（戻すと閉じる動きが作れません）。
+- `Esc` キーでメニューを閉じます（`assets/site.js` の末尾）。
 
 ## 本番への公開
 

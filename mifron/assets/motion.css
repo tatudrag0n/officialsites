@@ -1,0 +1,157 @@
+/* Mifron 配下でも同じ動きのトークンを使う（assets/motion.css と同内容） */
+/* ============================================================
+   motion.css — 「動き」の体系（styles.css のあとに読み込む）
+   根拠: ~/research/motion-design（2026-12-11 の imozuru 調査、原文10本）
+     - 時間の目安: 単純な反応 0.1s / 画面の変化 0.2–0.3s / 大きな移動 0.4s まで
+       （NN/g "Executing UX Animations" / "Response Times: The 3 Important Limits"、
+        Material Design 3 の duration トークン short1 50ms〜extra-long 1000ms）
+     - 曲線: M3 の emphasized 系。入る＝減速 cubic-bezier(.05,.7,.1,1)、
+       出る＝加速 cubic-bezier(.3,0,.8,.15)
+     - 入る動きは出る動きより長く（NN/g "a popup window may take 300ms to appear,
+       but only 200 or 250ms to disappear"）
+     - 前庭系への配慮: 動きは無効化できること（WCAG 2.3.3 / prefers-reduced-motion）
+   方針: 値はトークンに集約し、既存の transition は「時間と曲線」だけ差し替える。
+   ============================================================ */
+
+:root {
+  --dur-0: 90ms;   /* 押下の即応答 */
+  --dur-1: 120ms;  /* ホバー・小さな状態変化（頻度が高いので短く） */
+  --dur-2: 200ms;  /* カード・小さなパネル */
+  --dur-3: 280ms;  /* メニュー・モーダル（入る側） */
+  --dur-4: 400ms;  /* 大きな移動 */
+  --ease-out: cubic-bezier(.05, .7, .1, 1);
+  --ease-in: cubic-bezier(.3, 0, .8, .15);
+  --ease-inout: cubic-bezier(.4, 0, .2, 1);
+}
+
+/* 1) 頻度の高い操作ほど短く（ホバー・押下の反応を 120ms に揃える） */
+.btn,
+.copy-button,
+.filter-btn,
+.nav-links a,
+.footer-links a,
+.brand-card .go span,
+.quick-card .go span {
+  transition-duration: var(--dur-1);
+  transition-timing-function: var(--ease-out);
+}
+
+.btn:active,
+.copy-button:active,
+.filter-btn:active {
+  transition-duration: var(--dur-0);
+}
+
+/* 2) カードの浮き上がりは 200ms（NN/g の 200–300ms 帯、M3 medium 相当） */
+.brand-card,
+.quick-card {
+  transition-duration: var(--dur-2);
+  transition-timing-function: var(--ease-out);
+}
+
+/* 3) ヘッダーの影は最初のスクロールで速く出し、戻りは控えめに */
+.site-header {
+  transition-duration: var(--dur-2);
+  transition-timing-function: var(--ease-out);
+}
+
+/* 4) モバイルメニューは「入る 280ms・出る 200ms」の非対称にする
+   （NN/g: 出る動きは入る動きより短く。表示の切替だけでは出る動きが作れないため、
+     閉じている状態も visibility で残し、レイアウトは .open と同じ値を base にも置く） */
+@media (max-width: 899px) {
+  .nav-links {
+    display: flex;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px var(--shell-pad) 18px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 18px 30px rgba(0, 0, 0, .07);
+    max-height: calc(100vh - 64px);
+    max-height: calc(100dvh - 64px);
+    overflow: auto;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition:
+      opacity var(--dur-2) var(--ease-in),
+      transform var(--dur-2) var(--ease-in),
+      visibility 0s linear var(--dur-2);
+  }
+
+  .nav-links.open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+    transition:
+      opacity var(--dur-3) var(--ease-out),
+      transform var(--dur-3) var(--ease-out),
+      visibility 0s;
+  }
+}
+
+/* 5) スクロールで現れる要素は減速カーブで止める（linear は進捗表示だけに残す） */
+.reveal {
+  animation-timing-function: var(--ease-out);
+}
+
+/* 6) タッチ端末ではホバーの浮き上がりを止める（触ったあと浮いたままにならない） */
+@media (hover: none) {
+  .brand-card:hover,
+  .quick-card:hover,
+  .btn:hover,
+  .btn.primary:hover {
+    transform: none;
+  }
+}
+
+/* 7) 「透明を減らす」設定ではヘッダーのすりガラスをやめる（可読性を優先） */
+@media (prefers-reduced-transparency: reduce) {
+  .site-header {
+    background: var(--paper);
+    backdrop-filter: none;
+  }
+}
+
+/* 8) 動きを減らす設定では、ここで足した動きも出さない（WCAG 2.3.3） */
+@media (prefers-reduced-motion: reduce) {
+  .nav-links,
+  .nav-links.open {
+    transition-duration: 0ms;
+    animation: none;
+  }
+  .brand-card:hover,
+  .quick-card:hover,
+  .btn:hover,
+  .brand-card,
+  .quick-card,
+  .site-header,
+  .reveal {
+    transition-duration: 0ms;
+    animation-duration: 0ms;
+  }
+}
+
+/* 9) 404 ページは短い入場だけ（読ませるための動きは控えめに、合計 400ms 以内） */
+@keyframes fade-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .centered-404 .kicker,
+  .centered-404 .notfound-title,
+  .centered-404 .lead,
+  .centered-404 .notfound-actions {
+    animation: fade-rise var(--dur-3) var(--ease-out) both;
+  }
+  .centered-404 .notfound-title { animation-delay: 40ms; }
+  .centered-404 .lead { animation-delay: 80ms; }
+  .centered-404 .notfound-actions { animation-delay: 120ms; }
+}
