@@ -154,3 +154,8 @@
   .centered-404 .lead { animation-delay: 80ms; }
   .centered-404 .notfound-actions { animation-delay: 120ms; }
 }
+
+/* 10) ヒーローの入場は 560ms に詰める（M3 long 帯 450–600ms。NN/g の 400ms 上限に寄せる） */
+.m-line-inner.is-in { animation-duration: .56s; }
+.m-char.is-in { animation-duration: .52s; }
+.hero .lead { animation-delay: .26s; }
