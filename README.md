@@ -8,23 +8,13 @@ MCTのメインサイトです。Mifron・CREWMATE・TEXROOT・開発者ペー�
 - `https://mifron.mct-official.com/` Mifron
 - `https://crewmate.mct-official.com/` CREWMATE
 - `https://texroot.mct-official.com/` TEXROOT
-- `https://tatudragon.mct-official.com/` 開発者ページ（tatudragon）
 
 旧URLの `/mifron/`、`/crewmate/`、`/texroot/` は各独立サイトへ301リダイレクトします。
 
 ## 開発者ページ（tatudragon）
 
-運営者の個人チャンネルの紹介ページで、`tatudragon/` 配下で完結しています。3つのブランド（Mifron / CREWMATE / TEXROOT）とは別枠で、ポータルのナビゲーションとフッターからのみリンクします。
+2026-12-12 に独立プロジェクト `repos/tatudragon` へ移しました（このリポジトリには含まれません）。
 
-- 対応ホスト: `tatudragon.mct-official.com`
-- 公開ページは `tatudragon/index.html` のみ。チャンネルURLは `tatudragon/index.html` の `<!-- チャンネルURLはここを編集してください -->` の直下にあるリンクカードで管理します。
-- 配色はMCTポータルの白ベースを継承しつつ、アクセントのみ開発者ページ専用のローズ（`--dragon: #c02b6b`）にしています。Mifron（インディゴ）/ CREWMATE（グリーン）/ TEXROOT（オレンジ）と識別色として衝突しません。
-- `_headers` でMifronサイトと同じCSPとHSTSを適用しています。`style-src 'self'` のためインラインスタイルは使えず、フォントも `assets/fonts/` に自前ホストしています。
-- JavaScriptは使用していません。チャンネルリンクはHTMLに直書きなので、JSが失敗してもリンクとSEOは維持されます。
-
-ホスト名とディレクトリの対応は `src/index.js` の `SITE_ROOTS` に集約しています。可変サイト（Mifronと開発者ページ）は `serveSite()` が共通処理します。
-
-`tatudragon.mct-official.com` の Custom Domain はWranglerではなくダッシュボードで管理してください（`wrangler.toml` のコメントの通り、ルート設定の上書きを避けるためです）。
 
 ## Discordリンク
 
@@ -37,10 +27,9 @@ MCTのメインサイトです。Mifron・CREWMATE・TEXROOT・開発者ペー�
 - `assets/hero-loop.{mp4,webm}`: MCTポータルのヒーロー（白ベース）
 - `mifron/assets/hero-loop.{mp4,webm}`: MifronスタジオとMinecraftページのヒーロー（濃紺）
 - `mifron/assets/minecraft-loop.{mp4,webm}`: Minecraftページの紹介動画セクション（緑）
-- `tatudragon/assets/hero-loop.{mp4,webm}`: tatudragonのヒーロー（白ベース＋ローズ）
 - いずれも `*-poster.webp` をポスターとして併置し、動画の読み込み前と省モーション設定時に表示します。
 
-映像は `tools/render_hero_videos.py` で再生成できます（Pillow / numpy / imageio-ffmpeg が必要）。`tools/` は `.assetsignore` で公開対象から外しています。`tatudragon` は従来通りJavaScriptを使わず、CSSのみでポスター表示に切り替えます。
+映像は `tools/render_hero_videos.py` で再生成できます（Pillow / numpy / imageio-ffmpeg が必要）。`tools/` は `.assetsignore` で公開対象から外しています。開発者ページは `repos/tatudragon` を参照してください。
 
 ## クエストの評価と運営レビュー
 
@@ -158,7 +147,7 @@ GitHub Actions にはデプロイ用ワークフローを置きません。同�
 
 反映の確認は GitHub Actions の `Verify production sites` を手動実行してください。トークンは不要で、以下を実測します。
 
-- 全5ホスト（`mct-official.com` / `mifron` / `crewmate` / `texroot` / `tatudragon`）が 200 を返し、期待するビルド内容を含んでいること
+- 全4ホスト（`mct-official.com` / `mifron` / `crewmate` / `texroot`）が 200 を返し、期待するビルド内容を含んでいること
 - 存在しないパスが 404 を返すこと（200 のまま返ると、検索エンジンが存在しないURLをインデックスする）
 - CSP / HSTS / `X-Content-Type-Options` が返っていること
 
