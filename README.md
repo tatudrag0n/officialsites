@@ -173,3 +173,6 @@ GitHub Actions にはデプロイ用ワークフローを置きません。同�
 
 `production` 環境に設定してある所有者の承認と `main` ブランチ制限は、参照するワークフローが無くなったため現在発生しません。`Verify production sites` は `workflow_dispatch` のみで、承認を要求しません。
 
+## tatudragon の分離（2026-12-12）
+
+`tatudragon/` は MCT の配下から外し、独立プロジェクト `C:\root\repos\tatudragon` に移しました。MCT 側はナビ・フッター・`sitemap.xml`・Worker のホスト名マップから外しています。切り替えの順序は `repos/tatudragon/README.md` を参照してください（新しい Worker を先に公開してから、このホスト名マップを外した版を deploy する）。
