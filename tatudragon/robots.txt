@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://tatudragon.mct-official.com/sitemap.xml

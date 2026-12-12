@@ -8,23 +8,13 @@ MCTのメインサイトです。Mifron・CREWMATE・TEXROOT・開発者ペー�
 - `https://mifron.mct-official.com/` Mifron
 - `https://crewmate.mct-official.com/` CREWMATE
 - `https://texroot.mct-official.com/` TEXROOT
-- `https://tatudragon.mct-official.com/` 開発者ページ（tatudragon）
 
 旧URLの `/mifron/`、`/crewmate/`、`/texroot/` は各独立サイトへ301リダイレクトします。
 
 ## 開発者ページ（tatudragon）
 
-運営者の個人チャンネルの紹介ページで、`tatudragon/` 配下で完結しています。3つのブランド（Mifron / CREWMATE / TEXROOT）とは別枠で、ポータルのナビゲーションとフッターからのみリンクします。
+2026-12-12 に独立プロジェクト `repos/tatudragon` へ移しました（このリポジトリには含まれません）。
 
-- 対応ホスト: `tatudragon.mct-official.com`
-- 公開ページは `tatudragon/index.html` のみ。チャンネルURLは `tatudragon/index.html` の `<!-- チャンネルURLはここを編集してください -->` の直下にあるリンクカードで管理します。
-- 配色はMCTポータルの白ベースを継承しつつ、アクセントのみ開発者ページ専用のローズ（`--dragon: #c02b6b`）にしています。Mifron（インディゴ）/ CREWMATE（グリーン）/ TEXROOT（オレンジ）と識別色として衝突しません。
-- `_headers` でMifronサイトと同じCSPとHSTSを適用しています。`style-src 'self'` のためインラインスタイルは使えず、フォントも `assets/fonts/` に自前ホストしています。
-- JavaScriptは使用していません。チャンネルリンクはHTMLに直書きなので、JSが失敗してもリンクとSEOは維持されます。
-
-ホスト名とディレクトリの対応は `src/index.js` の `SITE_ROOTS` に集約しています。可変サイト（Mifronと開発者ページ）は `serveSite()` が共通処理します。
-
-`tatudragon.mct-official.com` の Custom Domain はWranglerではなくダッシュボードで管理してください（`wrangler.toml` のコメントの通り、ルート設定の上書きを避けるためです）。
 
 ## Discordリンク
 
@@ -37,10 +27,9 @@ MCTのメインサイトです。Mifron・CREWMATE・TEXROOT・開発者ペー�
 - `assets/hero-loop.{mp4,webm}`: MCTポータルのヒーロー（白ベース）
 - `mifron/assets/hero-loop.{mp4,webm}`: MifronスタジオとMinecraftページのヒーロー（濃紺）
 - `mifron/assets/minecraft-loop.{mp4,webm}`: Minecraftページの紹介動画セクション（緑）
-- `tatudragon/assets/hero-loop.{mp4,webm}`: tatudragonのヒーロー（白ベース＋ローズ）
 - いずれも `*-poster.webp` をポスターとして併置し、動画の読み込み前と省モーション設定時に表示します。
 
-映像は `tools/render_hero_videos.py` で再生成できます（Pillow / numpy / imageio-ffmpeg が必要）。`tools/` は `.assetsignore` で公開対象から外しています。`tatudragon` は従来通りJavaScriptを使わず、CSSのみでポスター表示に切り替えます。
+映像は `tools/render_hero_videos.py` で再生成できます（Pillow / numpy / imageio-ffmpeg が必要）。`tools/` は `.assetsignore` で公開対象から外しています。開発者ページは `repos/tatudragon` を参照してください。
 
 ## クエストの評価と運営レビュー
 
@@ -139,6 +128,17 @@ Mifronの各ページは、共通デザインシステムを統合した `mifron
 
 `mifron/assets/styles.css` 末尾の「スタジオサイト」節は、`body.studio-page` を付けたページ（トップページ、`minecraft.html`、`tutorial.html`）だけが対象のダークテーマです。トークン（`--paper` / `--card` / `--ink` / `--mifron` など）を差し替えて既存コンポーネントを転用しているため、プロジェクトを増やしたページにも同じクラスを付ければ同じ見た目になります。クエスト・提案・管理画面は操作性を優先して明るい配色のまま維持しています。
 
+### 動きのトークン（`assets/motion.css`）
+
+MCTポータルは `assets/styles.css` に続けて `assets/motion.css` を読み込みます。時間と曲線の値はここに集約しています（`--dur-0` 90ms / `--dur-1` 120ms / `--dur-2` 200ms / `--dur-3` 280ms / `--dur-4` 400ms、`--ease-out` は M3 の emphasized decelerate）。根拠は `~/research/motion-design/`（NN/g の UI アニメーション時間、Material Design 3 の duration トークン、WCAG 2.3.3、Xbox アクセシビリティ ガイドライン117）。
+
+- ホバー・押下は 120ms、カードの浮き上がりは 200ms、モバイルメニューの開閉は 280ms。
+- タッチ端末（`hover: none`）では浮き上がりの変形を止める。
+- `prefers-reduced-motion: reduce` と `prefers-reduced-transparency: reduce` を尊重する。
+- Mifron 配下も同じ内容の `mifron/assets/motion.css` を読み込みます（トークンは `:root` 共通）。ページ固有の CSS（`quests.css` / `store.css` など）より後ろに置くため、最後のスタイルシートとして読み込んでください。
+- モバイルメニューは「開く 280ms・閉じる 200ms」の非対称。閉じている間は `visibility: hidden` で残すため、`display: none` に戻さないこと（戻すと閉じる動きが作れません）。
+- `Esc` キーでメニューを閉じます（`assets/site.js` の末尾）。
+
 ## 本番への公開
 
 本番への反映は **Cloudflare Workers Builds**（Cloudflare の GitHub 連携）が `main` へ push された時点で自動実行します。これが本番デプロイの唯一の経路です。
@@ -147,7 +147,7 @@ GitHub Actions にはデプロイ用ワークフローを置きません。同�
 
 反映の確認は GitHub Actions の `Verify production sites` を手動実行してください。トークンは不要で、以下を実測します。
 
-- 全5ホスト（`mct-official.com` / `mifron` / `crewmate` / `texroot` / `tatudragon`）が 200 を返し、期待するビルド内容を含んでいること
+- 全4ホスト（`mct-official.com` / `mifron` / `crewmate` / `texroot`）が 200 を返し、期待するビルド内容を含んでいること
 - 存在しないパスが 404 を返すこと（200 のまま返ると、検索エンジンが存在しないURLをインデックスする）
 - CSP / HSTS / `X-Content-Type-Options` が返っていること
 
@@ -162,3 +162,6 @@ GitHub Actions にはデプロイ用ワークフローを置きません。同�
 
 `production` 環境に設定してある所有者の承認と `main` ブランチ制限は、参照するワークフローが無くなったため現在発生しません。`Verify production sites` は `workflow_dispatch` のみで、承認を要求しません。
 
+## tatudragon の分離（2026-12-12）
+
+`tatudragon/` は MCT の配下から外し、独立プロジェクト `C:\root\repos\tatudragon` に移しました。MCT 側はナビ・フッター・`sitemap.xml`・Worker のホスト名マップから外しています。切り替えの順序は `repos/tatudragon/README.md` を参照してください（新しい Worker を先に公開してから、このホスト名マップを外した版を deploy する）。
