@@ -9,7 +9,7 @@
 1. `wrangler.toml` が現行のWorkers Static Assets構成（Worker名 `officialsites`、`main = "src/index.js"`）と一致することを確認する。
 2. PRを `main` へ merge する。`Validate Mifron Pages` が通っていることを確認する。
 3. Workers Builds がデプロイを完了させる（マージ後 1〜3 分）。
-4. `Verify production sites` ワークフローを手動実行し、全5ホスト（`mct-official.com` / `mifron` / `crewmate` / `texroot` / `tatudragon`）が成功するまで完了扱いにしない。
+4. `Verify production sites` ワークフローを手動実行し、全5ホスト（`mct-official.com` / `mifron` / `crewmate` / `texroot` / `tatudragon`＝2026-12-12以降は独立プロジェクト側で確認）が成功するまで完了扱いにしない。
 5. 反映に時間がかかり、`Verify production sites` のリトライ（既定 12 x 10 秒）が尽きる場合は時間を置いて再実行する。
 
 現行の公開基盤はCloudflare PagesではなくWorkers Static Assetsです。`MIFRON_PAGES_PROJECT` の設定やPages専用のデプロイ手順は使用しません。`CLOUDFLARE_API_TOKEN` を使った `Deploy officialsites Worker` は、`officialsites` Worker への `Workers Scripts: Edit` 権限がなく `No access to the specified service.` で失敗するため、2026-09-26 に削除しました（PR #81参照）。不要再になった `production` 環境のsecretと承認ルールは `Settings` → `Environments` から削除できます。
