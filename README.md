@@ -13,7 +13,7 @@ MCTのメインサイトです。Mifron・CREWMATE・TEXROOT・開発者ペー�
 
 ## 開発者ページ（tatudragon）
 
-2026-12-12 に独立プロジェクト `repos/tatudragon` へ移しました（このリポジトリには含まれません）。
+2026-12-12 に独立プロジェクト `repos/tatudragon` へ分離しました（このリポジトリには含まれません）。サブドメイン `tatudragon.mct-official.com` は同プロジェクトの Worker が配信しています。
 
 
 ## Discordリンク
@@ -162,6 +162,6 @@ GitHub Actions にはデプロイ用ワークフローを置きません。同�
 
 `production` 環境に設定してある所有者の承認と `main` ブランチ制限は、参照するワークフローが無くなったため現在発生しません。`Verify production sites` は `workflow_dispatch` のみで、承認を要求しません。
 
-## tatudragon の分離（2026-12-12）
+## tatudragon の分離（2026-12-12・完了）
 
-`tatudragon/` は MCT の配下から外し、独立プロジェクト `C:\root\repos\tatudragon` に移しました。MCT 側はナビ・フッター・`sitemap.xml`・Worker のホスト名マップから外しています。切り替えの順序は `repos/tatudragon/README.md` を参照してください（新しい Worker を先に公開してから、このホスト名マップを外した版を deploy する）。
+`tatudragon/` を `repos/tatudragon` へ移し、MCT 側のナビ・フッター・`sitemap.xml`・Worker のホスト名マップから外しました。`tatudragon.mct-official.com` の Custom Domain は新しい `tatudragon` Worker に付け替え済みで、MCT 側に移転案内ページは残していません。
