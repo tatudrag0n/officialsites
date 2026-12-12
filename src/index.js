@@ -126,7 +126,6 @@ async function fetchAsset(env, pathname) {
 // Custom domains that serve a site directory: hostname -> directory in assets.
 const SITE_ROOTS = {
   "mifron.mct-official.com": "/mifron",
-  "tatudragon.mct-official.com": "/tatudragon-moved",
 };
 
 // The URL parser collapses plain dot segments, but percent-encoded ones
