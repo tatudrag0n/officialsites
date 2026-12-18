@@ -42,13 +42,13 @@ a{color:inherit}
 :where(a):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .page{min-height:100vh;display:flex;flex-direction:column}
 .page::before{content:"";height:4px;background:var(--accent)}
-.nav{width:min(1140px,calc(100% - 40px));margin:0 auto;padding:20px 0;display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line)}
+.nav{width:min(1140px,calc(100% - 40px));margin:0 auto;padding:6px 0;min-height:56px;display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700}
 .brand-logo{height:24px;width:auto;display:block}
 .brand-name{font-size:16px;font-weight:700;letter-spacing:.06em}
 .nav-link{text-decoration:none;color:var(--muted);font-size:13px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
 .nav-link:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
-main{width:min(1140px,calc(100% - 40px));margin:0 auto;flex:1;display:grid;align-items:center;padding:64px 0 88px}
+main{width:min(1140px,calc(100% - 40px));margin:0 auto;flex:1;display:grid;align-items:start;padding:56px 0 64px}
 .hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,.7fr);gap:clamp(36px,7vw,88px);align-items:center}
 h1{font-size:clamp(52px,9vw,100px);line-height:1.05;letter-spacing:.01em;margin:0 0 22px;font-weight:700}
 h1 .logo{display:block;width:min(560px,100%);height:auto}
@@ -86,10 +86,12 @@ footer a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:
 }
 @media (prefers-reduced-motion:reduce){.hero>div,.panel{animation:none}.btn:hover,.btn:active{transform:none}}
 @media(max-width:760px){
-.nav{width:calc(100% - 40px);padding:16px 0}
-main{width:calc(100% - 40px);padding:48px 0 64px}
-.hero{grid-template-columns:1fr;gap:32px}
-h1{font-size:clamp(44px,15vw,72px)}
+.nav{width:calc(100% - 40px);padding:6px 0}
+main{width:calc(100% - 40px);padding:36px 0 48px}
+.hero{grid-template-columns:1fr;gap:28px}
+h1{font-size:clamp(38px,11vw,54px);margin-bottom:16px}
+.lead{font-size:18px}
+.actions{margin-top:22px}
 .panel{padding:20px}
 .actions .btn{flex:1 1 auto}
 footer{width:calc(100% - 40px);flex-direction:column;gap:6px}
@@ -111,13 +113,13 @@ footer{width:calc(100% - 40px);flex-direction:column;gap:6px}
 .orbit-deco .core{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--accent-soft);border:1px solid var(--line);animation:breath 3.4s ease-in-out infinite}
 @keyframes orbit-spin{to{transform:rotate(360deg)}}
 @keyframes breath{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
-h1{animation:logo-in 1.05s cubic-bezier(.22,.61,.24,1) both}
-@keyframes logo-in{from{opacity:0;transform:translateY(42px) scale(.96);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
-.lead{animation:logo-in .95s cubic-bezier(.22,.61,.24,1) .18s both}
-.copy{animation:logo-in .95s cubic-bezier(.22,.61,.24,1) .32s both}
-.actions{animation:logo-in .95s cubic-bezier(.22,.61,.24,1) .46s both}
-.panel{animation:panel-in 1s cubic-bezier(.34,1.4,.64,1) .3s both}
-@keyframes panel-in{from{opacity:0;transform:translateY(46px) rotate(1.2deg)}to{opacity:1;transform:none}}
+h1{animation:logo-in .55s cubic-bezier(.22,.61,.24,1) both}
+@keyframes logo-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none;filter:blur(0)}}
+.lead{animation:logo-in .55s cubic-bezier(.22,.61,.24,1) .1s both}
+.copy{animation:logo-in .55s cubic-bezier(.22,.61,.24,1) .18s both}
+.actions{animation:logo-in .55s cubic-bezier(.22,.61,.24,1) .26s both}
+.panel{animation:panel-in .55s cubic-bezier(.22,.61,.24,1) .2s both}
+@keyframes panel-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .mark-sq{position:relative;animation:breath 2.2s ease-in-out infinite}
 .mark-sq::before,.mark-sq::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--accent) 55%,transparent);animation:ring-pulse 2.4s ease-out infinite}
 .mark-sq::after{animation-delay:1.2s}
@@ -149,7 +151,6 @@ h1{animation:logo-in 1.05s cubic-bezier(.22,.61,.24,1) both}
 </header>
 <main>
 <section class="hero">
-  <div class="orbit-deco" aria-hidden="true"><span class="ring"><span class="dot d1"></span><span class="dot d2"></span></span><span class="ring ring2"><span class="dot d3"></span></span><span class="core"></span></div>
   <div>
     <h1>${heading}</h1>
     <p class="lead">${lead}</p>
@@ -161,7 +162,7 @@ h1{animation:logo-in 1.05s cubic-bezier(.22,.61,.24,1) both}
     </div>
   </div>
   <aside class="panel">
-    <div class="status"><span class="mark-sq" aria-hidden="true"></span>準備中<span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+    <div class="status"><span class="mark-sq" aria-hidden="true"></span>準備中</div>
     <div class="meta">
       <div class="meta-row"><span>ブランド</span><span>${name}</span></div>
       <div class="meta-row"><span>運営</span><span>MCT</span></div>
@@ -170,7 +171,6 @@ h1{animation:logo-in 1.05s cubic-bezier(.22,.61,.24,1) both}
   </aside>
 </section>
 </main>
-<div class="marquee" aria-hidden="true"><div class="marquee-track"><span>${name}</span><span><b>●</b></span><span>MCT</span><span><b>●</b></span><span>Mifron</span><span><b>●</b></span><span>${name}</span><span><b>●</b></span><span>MCT</span><span><b>●</b></span><span>Mifron</span><span><b>●</b></span><span>${name}</span><span><b>●</b></span><span>MCT</span><span><b>●</b></span><span>Mifron</span><span><b>●</b></span><span>${name}</span><span><b>●</b></span><span>MCT</span><span><b>●</b></span><span>Mifron</span><span><b>●</b></span></div></div>
 <footer><span>© 2026 MCT. All rights reserved.</span><a href="https://mct-official.com/">mct-official.com</a></footer>
 </div>
 <script>
