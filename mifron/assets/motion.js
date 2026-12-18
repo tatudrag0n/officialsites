@@ -274,16 +274,19 @@
         var m = e.target.textContent.match(/^(\d+)(.*)$/);
         if (!m) return;
         var target = parseInt(m[1], 10), suffix = m[2], t0 = null;
+        var idx = Array.prototype.indexOf.call(nums, e.target);
+        var delay = idx * 180, dur = 1300;
+        e.target.textContent = "0" + suffix;
         function tick(ts) {
           if (!t0) t0 = ts;
-          var k = Math.min(1, (ts - t0) / 800);
-          var eased = 1 - Math.pow(1 - k, 3);
+          var k = Math.min(1, Math.max(0, (ts - t0 - delay) / dur));
+          var eased = 1 - Math.pow(1 - k, 2);
           e.target.textContent = Math.round(target * eased) + suffix;
           if (k < 1) requestAnimationFrame(tick);
         }
         requestAnimationFrame(tick);
       });
-    }, { threshold: 0.4 });
+    }, { threshold: 0.6 });
     nums.forEach(function (n) { io.observe(n); });
   }
 })();
