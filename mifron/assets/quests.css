@@ -238,7 +238,7 @@
   background:
     radial-gradient(rgba(22, 24, 29, .08) 1px, transparent 1.5px);
   background-size: 24px 24px;
-  background-color: #fcfcfa;
+  background-color: #f4f5f7;
   overflow: hidden;
   touch-action: none; /* タッチ操作をボードに委任 */
   user-select: none;
