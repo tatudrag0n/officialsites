@@ -167,6 +167,12 @@ h1{animation-delay:.06s}.lead{animation-delay:.16s}.copy{animation-delay:.24s}.a
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 }
 
+/* 実ブラウザ目視の修正（2026-12-18）: ロゴが切り取られて/見えなくなる瞬間をなくす */
+@media(prefers-reduced-motion:no-preference){
+.hero,h1,.lead,.copy,.actions,.panel{animation:rise .42s cubic-bezier(.22,.61,.24,1) both}
+h1{animation-delay:.02s}.lead{animation-delay:.06s}.copy{animation-delay:.09s}.actions{animation-delay:.12s}.panel{animation-delay:.08s}
+@keyframes rise{from{opacity:.55;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
 </style>
 </head>
 <body>
