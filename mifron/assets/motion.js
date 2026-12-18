@@ -26,7 +26,7 @@
 
   var brandCards = Array.prototype.slice.call(document.querySelectorAll(".brand-card"));
   var projectCards = Array.prototype.slice.call(document.querySelectorAll(".project-card"));
-  var cards = brandCards.length ? brandCards : projectCards;
+  var cards = brandCards;
   var names = namesFromCards(cards);
   var isMCT = brandCards.length > 0;
 
@@ -151,4 +151,61 @@
     update();
   })();
 
+})();
+
+/* プロジェクトのタブ切り替え＋横スクロール（2026-12-18 本人指示） */
+(function () {
+  "use strict";
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".project-tab"));
+  if (!tabs.length) return;
+  var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute("aria-controls")); });
+  function select(i, focus) {
+    tabs.forEach(function (t, j) {
+      t.classList.toggle("is-on", j === i);
+      t.setAttribute("aria-selected", j === i ? "true" : "false");
+      t.tabIndex = j === i ? 0 : -1;
+      if (panels[j]) panels[j].hidden = j !== i;
+    });
+    if (focus) tabs[i].focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { select(i, false); });
+    t.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") select((i + 1) % tabs.length, true);
+      if (e.key === "ArrowLeft") select((i - 1 + tabs.length) % tabs.length, true);
+    });
+  });
+  select(0, false);
+  function visibleRow() {
+    var panel = panels.filter(function (p) { return p && !p.hidden; })[0];
+    return panel ? panel.querySelector("[data-row]") : null;
+  }
+  var prev = document.querySelector("[data-row-prev]");
+  var next = document.querySelector("[data-row-next]");
+  function step(dir) {
+    var row = visibleRow(); if (!row) return;
+    var card = row.querySelector(".row-card");
+    var w = card ? card.getBoundingClientRect().width + 16 : 320;
+    row.scrollBy({ left: dir * w, behavior: "smooth" });
+  }
+  if (prev) prev.addEventListener("click", function () { step(-1); });
+  if (next) next.addEventListener("click", function () { step(1); });
+  /* デスクトップでもドラッグで横スクロール */
+  document.querySelectorAll("[data-row]").forEach(function (row) {
+    var down = false, startX = 0, startLeft = 0, moved = false;
+    row.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "mouse") return;
+      down = true; moved = false; startX = e.clientX; startLeft = row.scrollLeft;
+    });
+    row.addEventListener("pointermove", function (e) {
+      if (!down) return;
+      var dx = e.clientX - startX;
+      if (Math.abs(dx) > 6) { moved = true; row.classList.add("is-dragging"); }
+      if (moved) row.scrollLeft = startLeft - dx;
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
+      row.addEventListener(ev, function () { down = false; row.classList.remove("is-dragging"); });
+    });
+    row.addEventListener("click", function (e) { if (moved) { e.preventDefault(); moved = false; } }, true);
+  });
 })();

@@ -1844,3 +1844,59 @@ body::after { content: none !important; animation: none !important; }
     }
   }
 }
+
+/* プロジェクト: タブ＋横スクロール（2026-12-18 本人指示）
+   「MifronSMP GAMES APPSはタブに分けたほうが分かりやすいし、
+     プロジェクトは横スクロールできたほうが見やすい」 */
+.project-tabs {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 8px 0 20px;
+}
+.project-tab {
+  min-height: 48px; padding: 0 22px; border-radius: 999px;
+  border: 1.5px solid var(--line-strong, #c6c9d1); background: #fff;
+  font: inherit; font-size: 15px; font-weight: 700; color: var(--ink);
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s cubic-bezier(.22,.61,.24,1);
+}
+.project-tab:hover { border-color: var(--mifron); color: var(--mifron); transform: translateY(-1px); }
+.project-tab.is-on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.project-tab:active { transform: scale(.97); }
+.project-arrows { margin-left: auto; display: inline-flex; gap: 8px; }
+.row-arrow {
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 1.5px solid var(--line-strong, #c6c9d1); background: #fff;
+  font-size: 18px; font-weight: 700; color: var(--ink); cursor: pointer;
+  transition: border-color .18s ease, color .18s ease, transform .18s ease;
+}
+.row-arrow:hover { border-color: var(--mifron); color: var(--mifron); }
+.row-arrow:active { transform: scale(.94); }
+.project-panel-lead { margin: 0 0 16px; font-size: 15.5px; color: var(--muted); }
+.project-row {
+  display: flex; gap: 16px; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity; padding: 4px 4px 18px;
+  scrollbar-width: thin; scrollbar-color: #c6c9d1 transparent;
+  cursor: grab;
+}
+.project-row.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+.project-row::-webkit-scrollbar { height: 8px; }
+.project-row::-webkit-scrollbar-thumb { background: #c6c9d1; border-radius: 999px; }
+.project-row .row-card {
+  flex: 0 0 min(340px, 84vw); scroll-snap-align: start;
+  display: flex; flex-direction: column; gap: 10px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: #fff; padding: 24px;
+}
+.project-row .row-card-wide { flex-basis: min(560px, 88vw); padding: 0; overflow: hidden; }
+.project-row .row-card h4 { margin: 0; font-size: 20px; line-height: 1.35; }
+.project-row .row-card p { margin: 0; font-size: 14.5px; line-height: 1.8; color: var(--muted); }
+.project-row .row-card p:last-child { margin-top: auto; padding-top: 8px; }
+.project-panel .project-meta { margin-top: 4px; }
+@media (max-width: 639px) {
+  .project-tab { padding: 0 16px; font-size: 14px; }
+  .project-arrows { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-tab, .row-arrow { transition: none; }
+  .project-row { scroll-behavior: auto; }
+}

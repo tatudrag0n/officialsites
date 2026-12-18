@@ -26,7 +26,7 @@
 
   var brandCards = Array.prototype.slice.call(document.querySelectorAll(".brand-card"));
   var projectCards = Array.prototype.slice.call(document.querySelectorAll(".project-card"));
-  var cards = brandCards.length ? brandCards : projectCards;
+  var cards = brandCards;
   var names = namesFromCards(cards);
   var isMCT = brandCards.length > 0;
 

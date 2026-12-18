@@ -45,11 +45,11 @@
   <link rel="icon" href="assets/mifron-favicon.png">
   <link rel="icon" type="image/webp" href="assets/mifron-favicon-64.webp">
   <link rel="preload" href="assets/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/styles.css?v=20261218f">
-  <link rel="stylesheet" href="assets/motion.css?v=20261218f">
+  <link rel="stylesheet" href="assets/styles.css?v=20261218g">
+  <link rel="stylesheet" href="assets/motion.css?v=20261218g">
   <script src="assets/config.js" defer></script>
   <script src="assets/site.js" defer></script>
-  <script src="assets/motion.js?v=20261218f" defer></script>
+  <script src="assets/motion.js?v=20261218g" defer></script>
 </head>
 <body class="studio-page">
   <a class="skip" href="#main">本文へ移動</a>
@@ -122,8 +122,19 @@
           </div>
           <p>公開中のプロジェクトの一覧です。ブラウザゲームはそれぞれ専用サイトで遊べます。</p>
         </div>
-        <div class="project-grid">
-          <article class="project-card reveal">
+        <div class="project-tabs" role="tablist" aria-label="プロジェクトの分類">
+          <button class="project-tab is-on" type="button" role="tab" id="tab-smp" aria-selected="true" aria-controls="panel-smp" data-tab="smp">Mifron SMP</button>
+          <button class="project-tab" type="button" role="tab" id="tab-games" aria-selected="false" aria-controls="panel-games" data-tab="games">GAMES</button>
+          <button class="project-tab" type="button" role="tab" id="tab-apps" aria-selected="false" aria-controls="panel-apps" data-tab="apps">APPS</button>
+          <span class="project-arrows">
+            <button class="row-arrow" type="button" data-row-prev aria-label="前のプロジェクトへ">←</button>
+            <button class="row-arrow" type="button" data-row-next aria-label="次のプロジェクトへ">→</button>
+          </span>
+        </div>
+        <div class="project-panel" id="panel-smp" role="tabpanel" aria-labelledby="tab-smp">
+          <p class="project-panel-lead">Minecraftサーバー「Mifron Minecraft」を公開しています。</p>
+          <div class="project-row" data-row>
+          <article class="project-card row-card row-card-wide">
             <div class="project-art mc">
               <span class="project-status released">公開中</span>
             </div>
@@ -138,98 +149,87 @@
               <p class="project-foot"><a class="go" href="./minecraft.html" aria-label="Mifron Minecraft のプロジェクトページを見る">プロジェクトを見る</a></p>
             </div>
           </article>
-          <article class="project-card reveal">
-            <div class="project-art games">
-              <span class="project-status released">公開中</span>
-            </div>
-            <div class="project-body">
-              <h3>GAMES</h3>
-              <p>インストールなしで、ブラウザから遊べるゲームです。</p>
-              <div class="game-list">
-                <div class="game-item">
-                  <h4>ONI PROTOCOL</h4>
-                  <p>鬼狩りをテーマにしたブラウザFPS風サバイバル。</p>
-                  <p><a class="go" href="https://oni-protocol.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="ONI PROTOCOL のゲームページを開く（外部サイト）">プレイする</a></p>
-                </div>
-                <div class="game-item">
-                  <h4>フライングディスク</h4>
-                  <p>描いた形がそのままディスクになるブラウザゲーム。形状・回転・加速度で飛距離が変わり、ランキングで競えます。</p>
-                  <p><a class="go" href="https://discgame.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="フライングディスクのゲームページを開く（外部サイト）">プレイする</a></p>
-                </div>
-                <div class="game-item">
-                  <h4>らくがきダッシュ</h4>
-                  <p>描いたタイヤがそのまま車になるブラウザゲーム。タイミングタップで加速し、ジャンプで障害物をよけて距離を競います。</p>
-                  <p><a class="go" href="https://ohmycar.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="らくがきダッシュのゲームページを開く（外部サイト）">プレイする</a></p>
-                </div>
-                <div class="game-item">
-                  <h4>音撃 OTOGUN</h4>
-                  <p>7レーンのリズム×シューティング。タップでレーン移動＆射撃し、ビートに合わせて敵を撃ち落とすブラウザゲーム。全6曲＋チュートリアル付き。</p>
-                  <p><a class="go" href="https://otogun.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="音撃 OTOGUN のゲームページを開く（外部サイト）">プレイする</a></p>
-                </div>
-                <div class="game-item">
-                  <h4>ワードローグ</h4>
-                  <p>言葉を組み合わせて武装する2Dローグライク。並べた語で作った「文」が成立しなければ武器は無効になる、ブラウザゲームです。</p>
-                  <p><a class="go" href="https://wordrogue.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="ワードローグのゲームページを開く（外部サイト）">プレイする</a></p>
-                </div>
-                <div class="game-item">
-                  <h4>Showater</h4>
-                  <p>シャワーの水圧を調整してコップに水を満たすブラウザゲーム。80%以上ためればクリアで、風や壁、動くコップなど全30ステージ。</p>
-                  <p><a class="go" href="https://showater.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="Showater のゲームページを開く（外部サイト）">プレイする</a></p>
-                </div>
-                <div class="game-item">
-                  <h4>bakudance（バクダンス）</h4>
-                  <p>爆弾を持ったまま捕まると爆発するオンラインホットポテト。友達との部屋対戦とランダムマッチ・レート戦対応のブラウザゲーム。</p>
-                  <p><a class="go" href="https://bakudance.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="bakudance のゲームページを開く（外部サイト）">プレイする</a></p>
-                </div>
-                <div class="game-item">
-                  <h4>人狼GM</h4>
-                  <p>人狼ゲーム。1台を回すローカルと、部屋コードで遊ぶオンラインの2モード。役職の配布とGM進行はアプリが担当し、チャット機能はありません。4〜30人対応。</p>
-                  <p><a class="go" href="https://jinrou.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="人狼GM のゲームページを開く（外部サイト）">プレイする</a></p>
-                </div>
-                <div class="game-item">
-                  <h4>モブゲート</h4>
-                  <p>ゲートで兵士を増やして大軍とぶつかる3Dモブゲーム。</p>
-                  <p><a class="go" href="https://mobgates.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="モブゲート のゲームページを開く（外部サイト）">プレイする</a></p>
-                </div>
-                <div class="game-item">
-                  <h4>斬鞠（きりまり）</h4>
-                  <p>斬撃を打ち返し合うドット絵サムライ対戦。最大6人のオンライン乱戦、ランダムマッチ＆レート戦、登録なしで、ブラウザから対戦できます。</p>
-                  <p><a class="go" href="https://kirimari.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="斬鞠（きりまり）のゲームページを開く（外部サイト）">プレイする</a></p>
-                </div>
-              </div>
-              <dl class="project-meta">
-                <div><dt>カテゴリ</dt><dd>ブラウザゲーム</dd></div>
-                <div><dt>対応</dt><dd>デスクトップ / モバイル</dd></div>
-                <div><dt>リリース</dt><dd>公開中</dd></div>
-              </dl>
-            </div>
+          </div>
+        </div>
+        <div class="project-panel" id="panel-games" role="tabpanel" aria-labelledby="tab-games" hidden>
+          <p class="project-panel-lead">インストールなしで、ブラウザから遊べるゲームです。</p>
+          <div class="project-row" data-row>
+          <article class="project-card row-card">
+            <h4>ONI PROTOCOL</h4>
+            <p>鬼狩りをテーマにしたブラウザFPS風サバイバル。</p>
+            <p><a class="go" href="https://oni-protocol.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="ONI PROTOCOL のゲームページを開く（外部サイト）">プレイする</a></p>
           </article>
-          <article class="project-card reveal">
-            <div class="project-art apps">
-              <span class="project-status released">公開中</span>
-            </div>
-            <div class="project-body">
-              <h3>Apps</h3>
-              <p>インストールなしで、ブラウザから使えるWebツールです。</p>
-              <div class="game-list">
-                <div class="game-item">
-                  <h4>OnlyOnePenIt</h4>
-                  <p>文房具の消耗と物理をシミュレーションするペイントツール。文房具屋で道具を買い、消しカスを捨てて稼ぎ、100,000円で液タブを買うとクリア。</p>
-                  <p><a class="go" href="https://onlyonepenit.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="OnlyOnePenIt のページを開く（外部サイト）">開く</a></p>
-                </div>
-                <div class="game-item">
-                  <h4>HanautAI Mix Studio</h4>
-                  <p>ピッチ補正（Melodyne / Auto-Tune風）とマルチトラックミキシングができる、ブラウザの音楽制作ツールです。EQ・コンプ・リバーブなどのエフェクトや書き出しに対応。</p>
-                  <p><a class="go" href="https://hanautai.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="HanautAI Mix Studio のページを開く（外部サイト）">開く</a></p>
-                </div>
-              </div>
-              <dl class="project-meta">
-                <div><dt>カテゴリ</dt><dd>ウェブ / アプリ</dd></div>
-                <div><dt>提供形態</dt><dd>無料想定</dd></div>
-                <div><dt>リリース</dt><dd>公開中</dd></div>
-              </dl>
-            </div>
+          <article class="project-card row-card">
+            <h4>フライングディスク</h4>
+            <p>描いた形がそのままディスクになるブラウザゲーム。形状・回転・加速度で飛距離が変わり、ランキングで競えます。</p>
+            <p><a class="go" href="https://discgame.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="フライングディスクのゲームページを開く（外部サイト）">プレイする</a></p>
           </article>
+          <article class="project-card row-card">
+            <h4>らくがきダッシュ</h4>
+            <p>描いたタイヤがそのまま車になるブラウザゲーム。タイミングタップで加速し、ジャンプで障害物をよけて距離を競います。</p>
+            <p><a class="go" href="https://ohmycar.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="らくがきダッシュのゲームページを開く（外部サイト）">プレイする</a></p>
+          </article>
+          <article class="project-card row-card">
+            <h4>音撃 OTOGUN</h4>
+            <p>7レーンのリズム×シューティング。タップでレーン移動＆射撃し、ビートに合わせて敵を撃ち落とすブラウザゲーム。全6曲＋チュートリアル付き。</p>
+            <p><a class="go" href="https://otogun.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="音撃 OTOGUN のゲームページを開く（外部サイト）">プレイする</a></p>
+          </article>
+          <article class="project-card row-card">
+            <h4>ワードローグ</h4>
+            <p>言葉を組み合わせて武装する2Dローグライク。並べた語で作った「文」が成立しなければ武器は無効になる、ブラウザゲームです。</p>
+            <p><a class="go" href="https://wordrogue.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="ワードローグのゲームページを開く（外部サイト）">プレイする</a></p>
+          </article>
+          <article class="project-card row-card">
+            <h4>Showater</h4>
+            <p>シャワーの水圧を調整してコップに水を満たすブラウザゲーム。80%以上ためればクリアで、風や壁、動くコップなど全30ステージ。</p>
+            <p><a class="go" href="https://showater.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="Showater のゲームページを開く（外部サイト）">プレイする</a></p>
+          </article>
+          <article class="project-card row-card">
+            <h4>bakudance（バクダンス）</h4>
+            <p>爆弾を持ったまま捕まると爆発するオンラインホットポテト。友達との部屋対戦とランダムマッチ・レート戦対応のブラウザゲーム。</p>
+            <p><a class="go" href="https://bakudance.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="bakudance のゲームページを開く（外部サイト）">プレイする</a></p>
+          </article>
+          <article class="project-card row-card">
+            <h4>人狼GM</h4>
+            <p>人狼ゲーム。1台を回すローカルと、部屋コードで遊ぶオンラインの2モード。役職の配布とGM進行はアプリが担当し、チャット機能はありません。4〜30人対応。</p>
+            <p><a class="go" href="https://jinrou.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="人狼GM のゲームページを開く（外部サイト）">プレイする</a></p>
+          </article>
+          <article class="project-card row-card">
+            <h4>モブゲート</h4>
+            <p>ゲートで兵士を増やして大軍とぶつかる3Dモブゲーム。</p>
+            <p><a class="go" href="https://mobgates.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="モブゲート のゲームページを開く（外部サイト）">プレイする</a></p>
+          </article>
+          <article class="project-card row-card">
+            <h4>斬鞠（きりまり）</h4>
+            <p>斬撃を打ち返し合うドット絵サムライ対戦。最大6人のオンライン乱戦、ランダムマッチ＆レート戦、登録なしで、ブラウザから対戦できます。</p>
+            <p><a class="go" href="https://kirimari.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="斬鞠（きりまり）のゲームページを開く（外部サイト）">プレイする</a></p>
+          </article>
+          </div>
+          <dl class="project-meta">
+            <div><dt>カテゴリ</dt><dd>ブラウザゲーム</dd></div>
+            <div><dt>対応</dt><dd>デスクトップ / モバイル</dd></div>
+            <div><dt>リリース</dt><dd>公開中</dd></div>
+          </dl>
+        </div>
+        <div class="project-panel" id="panel-apps" role="tabpanel" aria-labelledby="tab-apps" hidden>
+          <p class="project-panel-lead">インストールなしで、ブラウザから使えるWebツールです。</p>
+          <div class="project-row" data-row>
+          <article class="project-card row-card">
+            <h4>OnlyOnePenIt</h4>
+            <p>文房具の消耗と物理をシミュレーションするペイントツール。文房具屋で道具を買い、消しカスを捨てて稼ぎ、100,000円で液タブを買うとクリア。</p>
+            <p><a class="go" href="https://onlyonepenit.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="OnlyOnePenIt のページを開く（外部サイト）">開く</a></p>
+          </article>
+          <article class="project-card row-card">
+            <h4>HanautAI Mix Studio</h4>
+            <p>ピッチ補正（Melodyne / Auto-Tune風）とマルチトラックミキシングができる、ブラウザの音楽制作ツールです。EQ・コンプ・リバーブなどのエフェクトや書き出しに対応。</p>
+            <p><a class="go" href="https://hanautai.mct-official.com/" target="_blank" rel="noopener noreferrer" aria-label="HanautAI Mix Studio のページを開く（外部サイト）">開く</a></p>
+          </article>
+          </div>
+          <dl class="project-meta">
+            <div><dt>カテゴリ</dt><dd>ウェブ / アプリ</dd></div>
+            <div><dt>提供形態</dt><dd>無料想定</dd></div>
+            <div><dt>リリース</dt><dd>公開中</dd></div>
+          </dl>
         </div>
       </div>
     </section>
