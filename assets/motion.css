@@ -499,3 +499,16 @@ html.motion-on .reveal.in{transform:none}
   html.motion-on .reveal{opacity:1;transform:none;transition:none}
   .brand-card,.row-card,.value-card,.feature,.about-card,.summary-card,.news-item{transition:none}
 }
+
+/* 実ブラウザ目視の修正（2026-12-18）: 見出し「MCTの3つのブランド」を単語途中で割らない */
+.hero h1{font-size:clamp(42px,5.4vw,72px);line-height:1.12;word-break:keep-all;overflow-wrap:normal;text-wrap:balance}
+.hero h1 em{white-space:nowrap}
+@media(max-width:899px){.hero h1{font-size:clamp(40px,11vw,52px)}}
+
+/* 実ブラウザ目視の修正（2026-12-18）: 入場直後に見えない瞬間をなくす */
+.hero .kicker,.hero h1,.hero .lead,.hero .hero-actions{animation-duration:.42s!important}
+.hero h1{animation-delay:.03s!important}
+.hero .lead{animation-delay:.07s!important}
+.hero .hero-actions{animation-delay:.11s!important}
+@keyframes live-rise{from{opacity:.55;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.hero .kicker,.hero h1,.hero .lead,.hero .hero-actions{animation:none!important}}

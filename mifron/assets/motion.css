@@ -495,3 +495,32 @@ html.motion-on .reveal.in{transform:none}
   html.motion-on .reveal{opacity:1;transform:none;transition:none}
   .brand-card,.row-card,.value-card,.feature,.about-card,.summary-card,.news-item{transition:none}
 }
+
+/* 実ブラウザ目視の修正（2026-12-18） */
+/* 1) タブ追従: sticky範囲が短いコンテナで終わりヘッダーの下に潜り込んで
+      読めず押せなくなっていたため、sticky自体を外す（重なるよりまし） */
+.project-tabs{position:static;margin-top:0}
+/* 3) 主ボタンは「Mifron Minecraftをプレイ」だけ最強。他は副次に落とす */
+.hero-actions .btn.primary{box-shadow:0 16px 32px -14px rgba(86,70,255,.65)}
+.hero .btn.discord,.hero-status .copy-button,.nav-links .hot{
+  background:#fff!important;color:var(--ink)!important;
+  border:1.5px solid var(--line-strong)!important;box-shadow:none!important}
+.hero .btn.discord:hover,.hero-status .copy-button:hover,.nav-links .hot:hover{
+  background:var(--mist)!important;border-color:var(--mifron)!important;color:var(--mifron)!important}
+/* 4) SMPタブ: カード1枚で右が空かないよう全幅化し、PCでは横並びに */
+#panel-smp .project-row{mask-image:none;-webkit-mask-image:none;overflow-x:visible;cursor:default}
+#panel-smp .row-card-wide{flex:1 1 100%}
+@media(min-width:900px){
+  #panel-smp .row-card-wide{display:grid;grid-template-columns:minmax(280px,.9fr) 1.1fr}
+  #panel-smp .project-art{min-height:100%}
+}
+/* 5) 主力プロジェクト説明文は左揃え */
+.section-head>p{text-align:left!important}
+
+/* 実ブラウザ目視の修正（2026-12-18）: 入場直後に見えない瞬間をなくす */
+.hero .kicker,.hero h1,.hero .lead,.hero .hero-actions{animation-duration:.42s!important}
+.hero h1{animation-delay:.03s!important}
+.hero .lead{animation-delay:.07s!important}
+.hero .hero-actions{animation-delay:.11s!important}
+@keyframes live-rise{from{opacity:.55;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.hero .kicker,.hero h1,.hero .lead,.hero .hero-actions{animation:none!important}}
