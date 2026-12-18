@@ -1286,3 +1286,61 @@ html, body { overflow-x: visible; }
 @media (min-width: 900px) {
   .hero-media { margin-top: 32px; }
 }
+
+/* ============================================================
+   目視確認の修正（2026-12-18 本人「パソコンで開けばわかるやろ」）
+   - 映像パネルはドットだけの環境映像で空パネルに見えたため、
+     ロゴとブランド状態を載せたボードにする（状況パネルと統合）
+   - 進行バーは二重（CSS scroll-timeline + JS）で、最上部でも
+     全幅の紫ラインが残ることがあった。CSS側を止めJS側だけ残す
+   - 入場フェードは薄い時間が長く壊れて見えたため短く濃くする
+   ============================================================ */
+body::after { content: none !important; animation: none !important; }
+.hero-media { overflow: hidden; aspect-ratio: 1 / 1; }
+.hero-video { position: absolute; inset: 0; }
+.hero-board {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: clamp(22px, 4vw, 34px);
+  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.18) 45%, rgba(255,255,255,.72));
+}
+.hero-board-logo { width: min(190px, 55%); height: auto; display: block; }
+.hero-board-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.hero-board-list li {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 2px; border-top: 1px solid rgba(22,24,29,.16);
+  font-weight: 700; font-size: 16px; letter-spacing: .02em;
+}
+.board-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.dot-mifron { background: var(--mifron); }
+.dot-crewmate { background: var(--crew, #03624c); }
+.dot-texroot { background: #c25e00; }
+.board-name { flex: 1; }
+.board-state { font-size: 12px; font-weight: 700; color: var(--muted); }
+.board-state.is-live { color: #146c3c; }
+@media (max-width: 899px) {
+  .hero-media { aspect-ratio: 4 / 3; }
+  .hero-board-logo { width: min(150px, 50%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero .kicker, .hero h1, .hero .lead, .hero .hero-actions,
+  .hero .hero-status, .hero .hero-media {
+    animation: polish-rise .38s cubic-bezier(.22,.61,.24,1) both !important;
+  }
+  .hero .kicker { animation-delay: 0s !important; }
+  .hero h1 { animation-delay: .04s !important; }
+  .hero .lead { animation-delay: .08s !important; }
+  .hero .hero-actions { animation-delay: .12s !important; }
+  .hero .hero-status, .hero .hero-media { animation-delay: .08s !important; }
+  @keyframes polish-rise {
+    from { opacity: .3; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @supports (animation-timeline: view()) {
+    @keyframes polish-reveal {
+      from { opacity: .3; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+  }
+}
+.hero-board-sub { margin: 10px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
