@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#fafaf7">
+  <meta name="theme-color" content="#ffffff">
   <title>MCT Official | Mifron・CREWMATE・TEXROOT</title>
   <meta name="description" content="MCTの公式サイトです。公開中のゲームスタジオ「Mifron」と、準備中のクリエイターコミュニティ「CREWMATE」、テックブランド「TEXROOT」を紹介しています。">
   <link rel="icon" href="assets/mct-icon.png">
@@ -33,12 +33,6 @@
   <main id="main">
     <!-- 視線の起点: 左上 -->
     <section class="hero">
-      <div class="hero-media" aria-hidden="true">
-        <video class="hero-video" autoplay muted loop playsinline preload="metadata" tabindex="-1" data-smart-video>
-          <source src="assets/hero-loop.webm" type="video/webm">
-          <source src="assets/hero-loop.mp4" type="video/mp4">
-        </video>
-      </div>
       <div class="shell hero-grid">
         <div class="hero-copy">
           <p class="kicker">MCT | Minerva Creative Technologies</p>
@@ -49,6 +43,13 @@
             <a class="btn" href="https://mifron.mct-official.com/">Mifronで遊ぶ</a>
           </div>
         </div>
+        <div class="hero-side">
+          <div class="hero-media" aria-hidden="true">
+            <video class="hero-video" autoplay muted loop playsinline preload="metadata" tabindex="-1" data-smart-video poster="assets/hero-poster.webp">
+              <source src="assets/hero-loop.webm" type="video/webm">
+              <source src="assets/hero-loop.mp4" type="video/mp4">
+            </video>
+          </div>
         <!-- 視線の着地点: 右下に稼働状況 -->
         <aside class="hero-status" aria-label="現在の状況">
           <p class="status-line"><span class="dot dot-live" aria-hidden="true"></span>稼働中</p>
@@ -58,6 +59,7 @@
             <div><dt>TEXROOT</dt><dd>準備中</dd></div>
           </dl>
         </aside>
+        </div>
       </div>
       <div class="scroll-cue" aria-hidden="true"><span class="scroll-cue-label">SCROLL</span><span class="scroll-cue-line"></span></div>
     </section>
@@ -74,27 +76,27 @@
         <div class="brand-grid">
           <a class="brand-card mifron reveal" href="https://mifron.mct-official.com/">
             <div class="brand-card-head">
-              <span class="brand-tag">ゲーム / デジタルサービス</span>
+              <span class="brand-tag">ゲーム / デジタルサービス</span><span class="brand-state is-live">公開中</span>
             </div>
             <h3>Mifron</h3>
             <p>Minecraftサーバー「Mifron Minecraft」とブラウザゲームを公開しているゲームスタジオです。</p>
-            <span class="go">Mifron公式サイトへ</span>
+            <span class="go">Mifron公式サイトへ<span aria-hidden="true">→</span></span>
           </a>
           <a class="brand-card crewmate reveal" href="https://crewmate.mct-official.com/">
             <div class="brand-card-head">
-              <span class="brand-tag">クリエイターコミュニティ</span>
+              <span class="brand-tag">クリエイターコミュニティ</span><span class="brand-state">準備中</span>
             </div>
             <h3><img class="brand-logo" src="assets/crewmate-wordmark.png" alt="CREWMATE" width="1434" height="316"></h3>
             <p>クリエイター向けのコミュニティです。準備中で、公開日は決まっていません。</p>
-            <span class="go">詳細を見る</span>
+            <span class="go">詳細を見る<span aria-hidden="true">→</span></span>
           </a>
           <a class="brand-card texroot reveal" href="https://texroot.mct-official.com/">
             <div class="brand-card-head">
-              <span class="brand-tag">PC &amp; テクノロジー</span>
+              <span class="brand-tag">PC &amp; テクノロジー</span><span class="brand-state">準備中</span>
             </div>
             <h3>TEXROOT</h3>
             <p>PCや電化製品を扱うブランドとして準備中です。公開日は決まっていません。</p>
-            <span class="go">詳細を見る</span>
+            <span class="go">詳細を見る<span aria-hidden="true">→</span></span>
           </a>
         </div>
       </div>
