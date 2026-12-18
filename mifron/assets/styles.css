@@ -36,13 +36,13 @@
 
 :root {
   /* 基本色 */
-  --paper: #fafaf7;
+  --paper: #ffffff;
   --card: #ffffff;
   --ink: #16181d;
   --muted: #545962;
-  --line: #e3e4e0;
-  --line-strong: #c9cac5;
-  --mist: #f1f1ec;
+  --line: #e2e4e8;
+  --line-strong: #c6c9d1;
+  --mist: #f4f5f7;
   --white: #ffffff;
 
   /* ブランドカラー */
@@ -329,7 +329,7 @@ h3 { font-size: 19px; font-weight: 700; }
 .hero-video { width: 100%; height: 100%; object-fit: cover; opacity: .55; }
 .hero-media::after {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(250,250,247,.35) 0%, rgba(250,250,247,.78) 60%, var(--paper) 100%);
+  background: linear-gradient(180deg, rgba(255,255,255,.35) 0%, rgba(255,255,255,.78) 60%, var(--paper) 100%);
 }
 .hero-grid { position: relative; z-index: 1; }
 .hero::before { z-index: 2; }
@@ -1548,25 +1548,25 @@ input, select, textarea { border-radius: 3px; }
      配色にする。暗い面と、暗色前提で書かれた文字色をここで寄せる
    ============================================================ */
 .studio-page {
-  --paper: #fafaf7;
+  --paper: #ffffff;
   --card: #ffffff;
-  --card-2: #f1f1ec;
+  --card-2: #f4f5f7;
   --ink: #16181d;
   --muted: #545962;
-  --line: #e3e4e0;
-  --line-strong: #c9cac5;
-  --mist: #f1f1ec;
+  --line: #e2e4e8;
+  --line-strong: #c6c9d1;
+  --mist: #f4f5f7;
   --mifron: #5646ff;
   --mifron-soft: #eeecff;
   --gold: #d9a400;
 }
-html:has(body.studio-page) { background: #fafaf7; }
-.studio-page .site-header { background: rgba(250, 250, 247, .88); }
+html:has(body.studio-page) { background: #ffffff; }
+.studio-page .site-header { background: rgba(255, 255, 255, .92); }
 .studio-page .lead { color: var(--muted); }
 .studio-page .eyebrow, .studio-page .kicker { color: var(--mifron); }
 .studio-page .hero-video { opacity: .55; }
 .studio-page .hero-media::after {
-  background: linear-gradient(180deg, rgba(250,250,247,.35) 0%, rgba(250,250,247,.78) 60%, var(--paper) 100%);
+  background: linear-gradient(180deg, rgba(255,255,255,.35) 0%, rgba(255,255,255,.78) 60%, var(--paper) 100%);
 }
 .studio-page .section.dark, .studio-page .dark, .dark { background: var(--mist); }
 .dark .section-head > p { color: var(--muted); }
@@ -1584,3 +1584,76 @@ html:has(body.studio-page) { background: #fafaf7; }
 /* 横はみ出し対策（2026-11-24）: ヒーローのグロー（.hero::after、左右-12%）が
    ページのスクロール領域を広げ、スマホで右側に空白ができていた */
 .hero { overflow-x: clip; }
+
+/* ============================================================
+   Mifron デザイン最適化（2026-12-18）
+   MCT/CREWMATE/TEXROOTと共通: 白基調・墨色・アクセント1色
+   （Mifronはインディゴ #5646FF）。ゲームスタジオらしく
+   ヒーロー動画は枠付きショーケースとして見せる。
+   ============================================================ */
+:root, .studio-page { --radius: 12px; }
+body { font-size: 16px; }
+.site-header { background: rgba(255,255,255,.92); border-bottom: 1px solid var(--line); }
+.nav-links a { position: relative; }
+.nav-links a::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: 8px;
+  height: 2px; background: var(--mifron);
+  transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform .22s cubic-bezier(.22,.61,.24,1);
+}
+.nav-links a:hover { background: none; }
+.nav-links a:hover::after, .nav-links a[aria-current="page"]::after { transform: scaleX(1); }
+.btn {
+  border-radius: 10px !important;
+  transition: transform .18s cubic-bezier(.22,.61,.24,1), background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -14px rgba(86,70,255,.55); }
+.btn:active { transform: translateY(0) scale(.98); box-shadow: none; }
+
+/* ヒーロー: 白地に文字、動画は下段の枠付きショーケース */
+.hero { display: flex; flex-direction: column; background: var(--white); }
+.hero-grid { order: 1; width: 100%; }
+.hero-media {
+  order: 2; position: relative; inset: auto; z-index: auto;
+  width: min(1140px, calc(100% - 80px));
+  margin: 40px auto 0;
+  aspect-ratio: 21 / 9;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--mist) url("hero-poster.webp") center / cover no-repeat;
+  box-shadow: 0 24px 48px -28px rgba(22,24,29,.35);
+}
+.hero-video { opacity: 1 !important; }
+.hero-media::after { content: none !important; }
+.hero-status { border-radius: var(--radius) !important; }
+@media (max-width: 639px) {
+  .hero-media { width: calc(100% - 40px); aspect-ratio: 16 / 10; margin-top: 28px; }
+}
+
+/* カード類: 角丸統一、ホバーで浮く */
+.project-card, .brand-card, .value-card, .feature, .quick-card, .join-card,
+.detail-card, .proposal-card, .system-panel, .contact-panel, .video-frame {
+  border-radius: var(--radius) !important;
+}
+.project-card, .brand-card, .quick-card {
+  transition: transform .2s cubic-bezier(.22,.61,.24,1), border-color .2s ease, box-shadow .2s ease;
+}
+.project-card:hover, .brand-card:hover, .quick-card:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: 0 20px 40px -24px rgba(22,24,29,.35) !important;
+}
+.project-art { border-radius: var(--radius) var(--radius) 0 0; }
+.section.alt { background: var(--mist); }
+.footer { background: var(--white); }
+.footer-brand img {
+  height: auto; width: 132px;
+  background: none; border: 0; border-radius: 0; padding: 0;
+}
+.footer-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover, .btn:active, .project-card:hover, .brand-card:hover, .quick-card:hover { transform: none !important; }
+  .nav-links a::after { transition: none; }
+  .hero-video { display: none; }
+}
