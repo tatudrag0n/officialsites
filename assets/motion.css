@@ -332,7 +332,7 @@ body.studio-page .orbit { top: 92px; bottom: auto; right: 56px; }
   pointer-events: none; z-index: 0; opacity: 0; transition: opacity .45s ease;
   background: radial-gradient(circle, rgba(86,70,255,.13), rgba(3,98,76,.07) 45%, transparent 68%);
 }
-.nav-links { position: relative; }
+@media (min-width: 900px) { .nav-links { position: relative; } }
 .nav-pill {
   position: absolute; left: 0; top: 50%; height: 38px; margin-top: -19px; border-radius: 999px;
   background: #f0f1f4; opacity: 0; pointer-events: none; z-index: -1;
