@@ -153,6 +153,20 @@ main{align-items:center;padding:40px 0 48px}
 .lead{animation-delay:.05s}.copy{animation-delay:.09s}.actions{animation-delay:.13s}.panel{animation-delay:.08s}
 @keyframes rise{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:none}}
 }
+/* 訪問者視点（2026-12-18）: 答えは「準備中・公開日未定・次に押すもの」。
+   左に名前と説明、右に状態。動きは読む順の入場と触覚反応だけ。 */
+body{background:radial-gradient(640px 420px at 85% -80px,color-mix(in srgb,var(--accent) 12%,transparent),transparent 65%),radial-gradient(rgba(22,24,29,.10) 1px,transparent 1.4px);background-size:auto,22px 22px}
+.hero{background:#fff;border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:22px;padding:clamp(32px,5vw,60px);box-shadow:0 34px 64px -38px rgba(22,24,29,.45)}
+.panel{background:var(--accent-soft);border-radius:16px;box-shadow:0 20px 40px -30px rgba(22,24,29,.45)}
+.btn.primary{background:var(--accent);border-color:var(--accent);box-shadow:0 14px 28px -14px color-mix(in srgb,var(--accent) 70%,transparent)}
+.btn.primary:hover{background:var(--ink);border-color:var(--ink)}
+.meta-row{padding:4px 0}
+@media(prefers-reduced-motion:no-preference){
+.hero{animation:rise .62s cubic-bezier(.22,.61,.24,1) both}
+h1{animation-delay:.06s}.lead{animation-delay:.16s}.copy{animation-delay:.24s}.actions{animation-delay:.34s}.panel{animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+}
+
 </style>
 </head>
 <body>
@@ -168,9 +182,7 @@ main{align-items:center;padding:40px 0 48px}
     <p class="lead">${lead}</p>
     <p class="copy">${copy}</p>
     <div class="actions">
-      <a class="btn primary" href="https://mct-official.com/">MCT公式サイト</a>
-      <a class="btn" href="https://mifron.mct-official.com/">Mifronを見る</a>
-      ${xAccount ? `<a class="btn" href="${xAccount.url}" target="_blank" rel="noopener noreferrer">X ${xAccount.label}</a>` : ""}
+      ${xAccount ? `<a class="btn primary" href="${xAccount.url}" target="_blank" rel="noopener noreferrer">X ${xAccount.label}</a><a class="btn" href="https://mifron.mct-official.com/">Mifronを見る</a><a class="btn" href="https://mct-official.com/">MCT公式サイト</a>` : `<a class="btn primary" href="https://mifron.mct-official.com/">Mifronを見る</a><a class="btn" href="https://mct-official.com/">MCT公式サイト</a>`}
     </div>
   </div>
   <aside class="panel">

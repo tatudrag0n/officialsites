@@ -141,9 +141,7 @@
       ticking = false;
       var max = document.documentElement.scrollHeight - innerHeight;
       bar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, scrollY / max) : 0) + ")";
-      if (video && !reduced && scrollY < innerHeight) {
-        video.style.transform = "translateY(" + (scrollY * 0.12).toFixed(1) + "px) scale(1.08)";
-      }
+      /* 映像の動きはCSSのゆっくりしたズームに任せる（配置を壊さない） */
     }
     addEventListener("scroll", function () {
       if (!ticking) { ticking = true; requestAnimationFrame(update); }
