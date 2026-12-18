@@ -98,6 +98,47 @@ footer{width:calc(100% - 40px);flex-direction:column;gap:6px}
 .btn{transition:none}
 .btn:hover,.btn:active{transform:none}
 }
+
+/* 生きて動くUI（2026-12-18）: Orbit装飾 / Breath / Wave / Magnetic */
+.hero{position:relative}
+.orbit-deco{position:absolute;right:-30px;top:-70px;width:230px;height:230px;pointer-events:none;z-index:-1}
+.orbit-deco .ring{position:absolute;inset:0;border:1.5px dashed color-mix(in srgb,var(--accent) 45%,transparent);border-radius:50%;animation:orbit-spin 22s linear infinite}
+.orbit-deco .ring2{inset:38px;animation-duration:15s;animation-direction:reverse}
+.orbit-deco .dot{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--accent)}
+.orbit-deco .d1{transform:rotate(0deg) translateY(-115px)}
+.orbit-deco .d2{transform:rotate(140deg) translateY(-115px);width:8px;height:8px;margin:-4px;opacity:.6}
+.orbit-deco .d3{transform:rotate(260deg) translateY(-77px);width:9px;height:9px;margin:-4.5px;opacity:.8}
+.orbit-deco .core{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--accent-soft);border:1px solid var(--line);animation:breath 3.4s ease-in-out infinite}
+@keyframes orbit-spin{to{transform:rotate(360deg)}}
+@keyframes breath{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+h1{animation:logo-in 1.05s cubic-bezier(.22,.61,.24,1) both}
+@keyframes logo-in{from{opacity:0;transform:translateY(42px) scale(.96);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+.lead{animation:logo-in .95s cubic-bezier(.22,.61,.24,1) .18s both}
+.copy{animation:logo-in .95s cubic-bezier(.22,.61,.24,1) .32s both}
+.actions{animation:logo-in .95s cubic-bezier(.22,.61,.24,1) .46s both}
+.panel{animation:panel-in 1s cubic-bezier(.34,1.4,.64,1) .3s both}
+@keyframes panel-in{from{opacity:0;transform:translateY(46px) rotate(1.2deg)}to{opacity:1;transform:none}}
+.mark-sq{position:relative;animation:breath 2.2s ease-in-out infinite}
+.mark-sq::before,.mark-sq::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--accent) 55%,transparent);animation:ring-pulse 2.4s ease-out infinite}
+.mark-sq::after{animation-delay:1.2s}
+@keyframes ring-pulse{from{transform:scale(.45);opacity:1}to{transform:scale(1.6);opacity:0}}
+.wave{display:inline-flex;align-items:flex-end;gap:2.5px;height:14px;margin-left:4px}
+.wave i{width:3px;border-radius:2px;background:var(--accent);transform-origin:bottom;animation:wave-bar 1.1s ease-in-out infinite}
+.wave i:nth-child(1){height:45%}.wave i:nth-child(2){height:90%;animation-delay:.14s}
+.wave i:nth-child(3){height:60%;animation-delay:.28s}.wave i:nth-child(4){height:100%;animation-delay:.42s}
+.wave i:nth-child(5){height:50%;animation-delay:.56s}
+@keyframes wave-bar{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
+.btn{transition:transform .45s cubic-bezier(.34,1.56,.64,1),background .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease}
+.btn:active{transform:scale(.93)}
+.marquee{overflow:hidden;border-top:1px solid var(--line);padding:12px 0;font-family:"Chakra Petch",sans-serif;font-weight:700;letter-spacing:.16em;font-size:14px}
+.marquee-track{display:flex;gap:36px;width:max-content;animation:marquee-run 20s linear infinite;align-items:center}
+.marquee-track b{color:var(--accent);font-size:8px}
+@keyframes marquee-run{to{transform:translateX(-50%)}}
+@media(max-width:760px){.orbit-deco{width:170px;height:170px;right:-16px;top:-46px}.orbit-deco .d1{transform:rotate(0deg) translateY(-85px)}.orbit-deco .d2{transform:rotate(140deg) translateY(-85px)}.orbit-deco .d3{transform:rotate(260deg) translateY(-47px)}}
+@media(prefers-reduced-motion:reduce){
+.orbit-deco .ring,.orbit-deco .core,.mark-sq,.mark-sq::before,.mark-sq::after,.wave i,.marquee-track,h1,.lead,.copy,.actions,.panel{animation:none!important}
+.btn{transition:none}
+}
 </style>
 </head>
 <body>
@@ -108,6 +149,7 @@ footer{width:calc(100% - 40px);flex-direction:column;gap:6px}
 </header>
 <main>
 <section class="hero">
+  <div class="orbit-deco" aria-hidden="true"><span class="ring"><span class="dot d1"></span><span class="dot d2"></span></span><span class="ring ring2"><span class="dot d3"></span></span><span class="core"></span></div>
   <div>
     <h1>${heading}</h1>
     <p class="lead">${lead}</p>
@@ -119,7 +161,7 @@ footer{width:calc(100% - 40px);flex-direction:column;gap:6px}
     </div>
   </div>
   <aside class="panel">
-    <div class="status"><span class="mark-sq" aria-hidden="true"></span>準備中</div>
+    <div class="status"><span class="mark-sq" aria-hidden="true"></span>準備中<span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
     <div class="meta">
       <div class="meta-row"><span>ブランド</span><span>${name}</span></div>
       <div class="meta-row"><span>運営</span><span>MCT</span></div>
@@ -128,8 +170,19 @@ footer{width:calc(100% - 40px);flex-direction:column;gap:6px}
   </aside>
 </section>
 </main>
+<div class="marquee" aria-hidden="true"><div class="marquee-track"><span>${name}</span><span><b>●</b></span><span>MCT</span><span><b>●</b></span><span>Mifron</span><span><b>●</b></span><span>${name}</span><span><b>●</b></span><span>MCT</span><span><b>●</b></span><span>Mifron</span><span><b>●</b></span><span>${name}</span><span><b>●</b></span><span>MCT</span><span><b>●</b></span><span>Mifron</span><span><b>●</b></span><span>${name}</span><span><b>●</b></span><span>MCT</span><span><b>●</b></span><span>Mifron</span><span><b>●</b></span></div></div>
 <footer><span>© 2026 MCT. All rights reserved.</span><a href="https://mct-official.com/">mct-official.com</a></footer>
 </div>
+<script>
+(function(){if(matchMedia("(prefers-reduced-motion: reduce)").matches||!matchMedia("(hover: hover) and (pointer: fine)").matches)return;
+document.querySelectorAll(".btn").forEach(function(b){
+b.addEventListener("pointermove",function(e){var r=b.getBoundingClientRect();b.style.transform="translate("+((e.clientX-r.left-r.width/2)*.16).toFixed(1)+"px,"+((e.clientY-r.top-r.height/2)*.28).toFixed(1)+"px)";});
+b.addEventListener("pointerleave",function(){b.style.transform="";});});
+var panel=document.querySelector(".panel");
+if(panel){panel.addEventListener("pointermove",function(e){var r=panel.getBoundingClientRect();var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;panel.style.transform="perspective(800px) rotateX("+(-y*6).toFixed(2)+"deg) rotateY("+(x*8).toFixed(2)+"deg)";});
+panel.addEventListener("pointerleave",function(){panel.style.transform="";});}
+})();
+</script>
 </body>
 </html>`;
   return new Response(html, {
