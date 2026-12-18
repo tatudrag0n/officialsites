@@ -324,3 +324,31 @@ body.studio-page .orbit { top: 92px; bottom: auto; right: 56px; }
   body.studio-page .orbit-chip-1 { transform: rotate(120deg) translateY(-52px); }
   body.studio-page .orbit-chip-2 { transform: rotate(240deg) translateY(-52px); }
 }
+
+/* 12) カーソル追従・pressの質感（Scrolltide参考、発想のみ） */
+.hero { position: relative; overflow: hidden; }
+.cursor-glow {
+  position: absolute; left: 0; top: 0; width: 380px; height: 380px; border-radius: 50%;
+  pointer-events: none; z-index: 0; opacity: 0; transition: opacity .45s ease;
+  background: radial-gradient(circle, rgba(86,70,255,.13), rgba(3,98,76,.07) 45%, transparent 68%);
+}
+.nav-links { position: relative; }
+.nav-pill {
+  position: absolute; left: 0; top: 50%; height: 38px; margin-top: -19px; border-radius: 999px;
+  background: #f0f1f4; opacity: 0; pointer-events: none; z-index: -1;
+  transition: transform .5s var(--spring), width .5s var(--spring), opacity .3s ease;
+}
+.btn, .copy-button { position: relative; overflow: hidden; }
+.btn::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.45) 50%, transparent 65%);
+  transform: translateX(-130%); transition: transform .7s cubic-bezier(.22,.61,.24,1);
+}
+.btn:hover::after { transform: translateX(130%); }
+.brand-card:active, .project-card:active, .value-card:active { transform: scale(.975); transition-duration: .1s; }
+.seg-btn:active { transform: scale(.94); }
+.seg-btn { transition: color .3s ease, transform .35s var(--spring); }
+@media (prefers-reduced-motion: reduce) {
+  .cursor-glow, .nav-pill { display: none; }
+  .btn::after { display: none; }
+}

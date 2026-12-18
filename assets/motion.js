@@ -232,4 +232,45 @@
     }, { passive: true });
     update();
   })();
+
+/* Scrolltide的な触覚: カーソル追従グロー＋ナビの滑るピル（2026-12-18） */
+(function cursorLife() {
+  if (reduced) return;
+  var hero = document.querySelector(".hero");
+  if (hero && fine) {
+    var glow = document.createElement("div");
+    glow.className = "cursor-glow";
+    glow.setAttribute("aria-hidden", "true");
+    hero.appendChild(glow);
+    var tx = -400, ty = -400, x = tx, y = ty, raf = null;
+    function loop() {
+      x += (tx - x) * 0.14; y += (ty - y) * 0.14;
+      glow.style.transform = "translate(" + (x - 190) + "px," + (y - 190) + "px)";
+      if (Math.abs(tx - x) > 0.5 || Math.abs(ty - y) > 0.5) raf = requestAnimationFrame(loop);
+      else raf = null;
+    }
+    hero.addEventListener("pointermove", function (ev) {
+      var r = hero.getBoundingClientRect();
+      tx = ev.clientX - r.left; ty = ev.clientY - r.top;
+      glow.style.opacity = "1";
+      if (!raf) raf = requestAnimationFrame(loop);
+    });
+    hero.addEventListener("pointerleave", function () { glow.style.opacity = "0"; });
+  }
+  var nav = document.querySelector(".nav-links");
+  if (nav && fine) {
+    var pill = document.createElement("span");
+    pill.className = "nav-pill";
+    pill.setAttribute("aria-hidden", "true");
+    nav.appendChild(pill);
+    nav.querySelectorAll("a").forEach(function (a) {
+      a.addEventListener("pointerenter", function () {
+        pill.style.width = a.offsetWidth + "px";
+        pill.style.transform = "translateX(" + a.offsetLeft + "px)";
+        pill.style.opacity = "1";
+      });
+    });
+    nav.addEventListener("pointerleave", function () { pill.style.opacity = "0"; });
+  }
+})();
 })();
