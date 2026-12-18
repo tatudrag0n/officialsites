@@ -69,17 +69,15 @@
       if (manual) pausedUntil = Date.now() + 14000;
     }
     select(0, false);
-    if (!reduced) {
-      new IntersectionObserver(function (es) {
-        visible = es[0].isIntersecting;
-      }, { threshold: 0.25 }).observe(grid);
-      timer = setInterval(function () {
-        if (!visible || Date.now() < pausedUntil || document.hidden) return;
-        select((current + 1) % items.length, false);
-      }, 3200);
-      seg.addEventListener("pointerenter", function () { pausedUntil = Date.now() + 6000; });
-      grid.addEventListener("pointerenter", function () { pausedUntil = Date.now() + 6000; });
-    }
+    /* 自動巡回はしない（2026-12-19 磨き上げ）。触れた・選んだブランドだけが前に出る。 */
+    btns.forEach(function (b, i) {
+      b.addEventListener("pointerenter", function () { select(i, false); });
+      b.addEventListener("focus", function () { select(i, false); });
+    });
+    items.forEach(function (c, i) {
+      c.addEventListener("pointerenter", function () { select(i, false); });
+      c.addEventListener("focus", function () { select(i, false); });
+    });
   }
   buildSegmented(document.querySelector(".brand-grid, .project-grid"), cards, names);
 
@@ -112,6 +110,8 @@
         card.style.transform = "perspective(900px) rotateX(" + (-y * 7).toFixed(2) + "deg) rotateY(" + (x * 9).toFixed(2) + "deg) translateY(-4px)";
         glare.style.background = "radial-gradient(420px circle at " + ((x + 0.5) * 100) + "% " + ((y + 0.5) * 100) + "%, rgba(255,255,255,.55), transparent 60%)";
         glare.style.opacity = "1";
+        card.style.setProperty("--mx", ((x + 0.5) * 100) + "%");
+        card.style.setProperty("--my", ((y + 0.5) * 100) + "%");
       });
       card.addEventListener("pointerleave", function () {
         card.style.transform = "";
@@ -206,4 +206,84 @@
     });
     row.addEventListener("click", function (e) { if (moved) { e.preventDefault(); moved = false; } }, true);
   });
+})();
+
+/* 磨き上げ（2026-12-19）: タブの滑るピル / 横スクロール進捗 / 数字カウントアップ */
+(function () {
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".project-tab"));
+  var bar = document.querySelector(".project-tabs");
+  if (tabs.length && bar) {
+    var pill = document.createElement("span");
+    pill.className = "tab-pill";
+    pill.setAttribute("aria-hidden", "true");
+    bar.insertBefore(pill, bar.firstChild);
+    bar.classList.add("has-pill");
+    function place() {
+      var on = bar.querySelector(".project-tab.is-on") || tabs[0];
+      pill.style.width = on.offsetWidth + "px";
+      pill.style.height = on.offsetHeight + "px";
+      pill.style.transform = "translate(" + on.offsetLeft + "px," + on.offsetTop + "px)";
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { requestAnimationFrame(place); }); });
+    addEventListener("resize", place);
+    place();
+    setTimeout(place, 350); /* フォント読込後の幅ずれを直す */
+  }
+  /* 横スクロール: 進み具合バーと矢印の有効/無効 */
+  document.querySelectorAll("[data-row]").forEach(function (row) {
+    var track = document.createElement("div");
+    track.className = "row-progress";
+    track.setAttribute("aria-hidden", "true");
+    track.innerHTML = "<i></i>";
+    row.parentNode.insertBefore(track, row.nextSibling);
+    var fill = track.querySelector("i");
+    function sync() {
+      var max = row.scrollWidth - row.clientWidth;
+      var ratio = max > 4 ? Math.min(1, Math.max(0, row.scrollLeft / max)) : 1;
+      fill.style.transform = "scaleX(" + (max > 4 ? 0.12 + ratio * 0.88 : 1) + ")";
+      track.style.display = max > 4 ? "" : "none";
+    }
+    row.addEventListener("scroll", sync, { passive: true });
+    addEventListener("resize", sync);
+    sync();
+  });
+  var prev = document.querySelector("[data-row-prev]");
+  var next = document.querySelector("[data-row-next]");
+  function syncArrows() {
+    var panel = document.querySelector(".project-panel:not([hidden])");
+    var row = panel ? panel.querySelector("[data-row]") : null;
+    if (!row) return;
+    var max = row.scrollWidth - row.clientWidth;
+    if (prev) prev.disabled = row.scrollLeft <= 4;
+    if (next) next.disabled = row.scrollLeft >= max - 4;
+  }
+  document.querySelectorAll("[data-row]").forEach(function (row) {
+    row.addEventListener("scroll", syncArrows, { passive: true });
+  });
+  tabs.forEach(function (t) { t.addEventListener("click", function () { setTimeout(syncArrows, 60); }); });
+  syncArrows();
+  /* 数字カウントアップ: 実数値（data-spec）だけ。見えたときに一度だけ数える */
+  var nums = document.querySelectorAll(".summary-card b[data-spec]");
+  if (nums.length && !reduced && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        var m = e.target.textContent.match(/^(\d+)(.*)$/);
+        if (!m) return;
+        var target = parseInt(m[1], 10), suffix = m[2], t0 = null;
+        function tick(ts) {
+          if (!t0) t0 = ts;
+          var k = Math.min(1, (ts - t0) / 800);
+          var eased = 1 - Math.pow(1 - k, 3);
+          e.target.textContent = Math.round(target * eased) + suffix;
+          if (k < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+    }, { threshold: 0.4 });
+    nums.forEach(function (n) { io.observe(n); });
+  }
 })();

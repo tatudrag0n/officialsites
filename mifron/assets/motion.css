@@ -540,3 +540,117 @@ html.motion-on .reveal.in{transform:none}
   #panel-smp .row-card-wide{display:flex;flex-direction:column}
   #panel-smp .project-art{width:100%;min-width:0}
 }
+
+/* ============================================================
+   磨き上げ（2026-12-19 本人の好み）
+   「インタラクティブなUI、モーショングラフィックス、
+     無駄なく配置された精錬されたデザイン」
+   配置は変えない。無駄を削り、触れるものは全部反応させ、
+   情報が動いて伝わる表現だけを足す。
+   ============================================================ */
+:root{
+  --spring:cubic-bezier(.34,1.4,.64,1);
+  --r-card:16px; --r-panel:20px; --r-btn:12px;
+}
+/* --- 精錬: 角丸・影・罫のスケール統一 --- */
+.btn,.copy-button{border-radius:var(--r-btn)}
+.brand-card,.row-card,.value-card,.summary-card,.quick-card,.feature,.about-card{border-radius:var(--r-card)}
+.hero-media,.hero-status,.contact-panel{border-radius:var(--r-panel)}
+/* 重複する状態表示は1つに寄せる: ボード内の状態チップだけ残し、
+   カード側チップは小さく静かに（情報は同じ、主従を付ける） */
+.brand-card .brand-state{opacity:.75}
+
+/* --- インタラクティブ: カーソル追従スポットライト（JSが --mx/--my を入れる） --- */
+.brand-card,.row-card,.value-card,.summary-card{isolation:isolate}
+.brand-card::after,.row-card::after,.summary-card::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+  background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),
+    color-mix(in srgb,var(--brand,var(--mifron,#5646ff)) 10%,transparent),transparent 65%);
+  opacity:0;transition:opacity .3s ease}
+.brand-card:hover::after,.row-card:hover::after,.summary-card:hover::after{opacity:1}
+.brand-card>*,.row-card>*,.value-card>*,.summary-card>*{position:relative;z-index:1}
+/* リンクの矢印は進む方向へ滑る */
+.go{display:inline-flex;align-items:center;gap:6px}
+.go span{transition:transform .35s var(--spring)}
+a:hover .go span,.brand-card:hover .go span,.row-card:hover .go span{transform:translateX(5px)}
+/* ナビ・フッターの下線が描かれる */
+.nav-links a,.footer-links a{position:relative}
+.nav-links a::after,.footer-links a::after{
+  content:"";position:absolute;left:0;right:0;bottom:-3px;height:2px;border-radius:2px;
+  background:currentColor;transform:scaleX(0);transform-origin:right;
+  transition:transform .35s cubic-bezier(.22,.61,.24,1)}
+.nav-links a:hover::after,.footer-links a:hover::after{transform:scaleX(1);transform-origin:left}
+/* 押した感触は全ボタン共通（タッチでも反応する） */
+.btn:active,.copy-button:active,.project-tab:active,.row-arrow:active,.seg-btn:active{
+  transform:scale(.96);transition-duration:.08s}
+.row-arrow[disabled]{opacity:.32;pointer-events:none}
+
+/* --- モーショングラフィックス: 情報が組み上がる --- */
+/* MCT状態ボード: 3ブランドを結ぶ線が描かれ、点が順に灯る */
+.hero-board-list{position:relative}
+.hero-board-list::before{
+  content:"";position:absolute;left:11px;top:14px;bottom:14px;width:2px;border-radius:2px;
+  background:linear-gradient(180deg,#5646ff,#03624c,#c25e00);
+  transform-origin:top;animation:rail-draw .9s cubic-bezier(.22,.61,.24,1) .35s both}
+@keyframes rail-draw{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.hero-board-list li{animation:board-in .5s cubic-bezier(.22,.61,.24,1) both}
+.hero-board-list li:nth-child(1){animation-delay:.45s}
+.hero-board-list li:nth-child(2){animation-delay:.6s}
+.hero-board-list li:nth-child(3){animation-delay:.75s}
+@keyframes board-in{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+/* 見出しの強調語に線が引かれる（読む順の最後に着地） */
+.hero h1 em{position:relative;z-index:0}
+.hero h1 em::after{
+  content:"";position:absolute;left:0;right:0;bottom:.04em;height:.14em;border-radius:999px;
+  background:linear-gradient(90deg,#5646ff,#03624c,#c25e00);opacity:.28;z-index:-1;
+  transform-origin:left;animation:rail-draw-x .7s cubic-bezier(.22,.61,.24,1) .55s both}
+@keyframes rail-draw-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* 数字カード: 下線バーが伸びて量を伝える（カウントアップはJS） */
+.summary-card{overflow:hidden}
+.summary-card::before{
+  content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;
+  background:var(--mifron,#5646ff);transform-origin:left;transform:scaleX(0);
+  transition:transform .9s cubic-bezier(.22,.61,.24,1) .15s}
+.summary-card.in::before{transform:scaleX(1)}
+/* 価値カード: 出現時に上辺の線が描かれる */
+.value-card::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--ink,#16181d);opacity:.85;transform-origin:left;transform:scaleX(0);
+  transition:transform .7s cubic-bezier(.22,.61,.24,1)}
+.value-card.in::before{transform:scaleX(1)}
+/* タブ切替: カードが順にモーフして入る */
+.project-panel .row-card{animation:card-in .5s cubic-bezier(.22,.61,.24,1) both}
+.project-panel .row-card:nth-child(2){animation-delay:.05s}
+.project-panel .row-card:nth-child(3){animation-delay:.1s}
+.project-panel .row-card:nth-child(4){animation-delay:.15s}
+.project-panel .row-card:nth-child(5){animation-delay:.2s}
+.project-panel .row-card:nth-child(n+6){animation-delay:.25s}
+@keyframes card-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+/* タブの滑るピル（JSが位置を入れる） */
+.project-tabs{position:relative}
+.tab-pill{
+  display:none;position:absolute;left:0;top:0;height:48px;border-radius:999px;background:var(--ink,#16181d);
+  transition:transform .45s var(--spring),width .45s var(--spring);
+  pointer-events:none;z-index:0}
+.project-tab{position:relative;z-index:1}
+.project-tabs.has-pill .tab-pill{display:block}
+.project-tabs.has-pill .project-tab.is-on{background:transparent;border-color:transparent;color:#fff}
+.project-tab:not(.is-on):hover{background:var(--mist,#f4f5f7)}
+/* 横スクロールの進み具合バー（JSが scaleX を入れる） */
+.row-progress{height:3px;border-radius:999px;background:var(--line,#e2e4e8);
+  margin-top:2px;overflow:hidden}
+.row-progress i{display:block;height:100%;border-radius:999px;
+  background:var(--mifron,#5646ff);transform-origin:left;transform:scaleX(0);
+  transition:transform .18s ease-out}
+@media(max-width:899px){
+  .tab-pill{height:48px}
+  .hero-board-list::before{left:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-board-list::before,.hero-board-list li,.hero h1 em::after,
+  .project-panel .row-card{animation:none!important}
+  .summary-card::before,.value-card::before{transition:none;transform:scaleX(1)}
+  .tab-pill,.row-progress i,.go span,
+  .nav-links a::after,.footer-links a::after{transition:none}
+  .brand-card::after,.row-card::after,.summary-card::after{display:none}
+}

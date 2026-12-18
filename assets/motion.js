@@ -69,17 +69,15 @@
       if (manual) pausedUntil = Date.now() + 14000;
     }
     select(0, false);
-    if (!reduced) {
-      new IntersectionObserver(function (es) {
-        visible = es[0].isIntersecting;
-      }, { threshold: 0.25 }).observe(grid);
-      timer = setInterval(function () {
-        if (!visible || Date.now() < pausedUntil || document.hidden) return;
-        select((current + 1) % items.length, false);
-      }, 3200);
-      seg.addEventListener("pointerenter", function () { pausedUntil = Date.now() + 6000; });
-      grid.addEventListener("pointerenter", function () { pausedUntil = Date.now() + 6000; });
-    }
+    /* 自動巡回はしない（2026-12-19 磨き上げ）。触れた・選んだブランドだけが前に出る。 */
+    btns.forEach(function (b, i) {
+      b.addEventListener("pointerenter", function () { select(i, false); });
+      b.addEventListener("focus", function () { select(i, false); });
+    });
+    items.forEach(function (c, i) {
+      c.addEventListener("pointerenter", function () { select(i, false); });
+      c.addEventListener("focus", function () { select(i, false); });
+    });
   }
   buildSegmented(document.querySelector(".brand-grid, .project-grid"), cards, names);
 
@@ -112,6 +110,8 @@
         card.style.transform = "perspective(900px) rotateX(" + (-y * 7).toFixed(2) + "deg) rotateY(" + (x * 9).toFixed(2) + "deg) translateY(-4px)";
         glare.style.background = "radial-gradient(420px circle at " + ((x + 0.5) * 100) + "% " + ((y + 0.5) * 100) + "%, rgba(255,255,255,.55), transparent 60%)";
         glare.style.opacity = "1";
+        card.style.setProperty("--mx", ((x + 0.5) * 100) + "%");
+        card.style.setProperty("--my", ((y + 0.5) * 100) + "%");
       });
       card.addEventListener("pointerleave", function () {
         card.style.transform = "";
