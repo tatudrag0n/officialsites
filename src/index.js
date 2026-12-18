@@ -70,6 +70,21 @@ h1 .logo{display:block;width:min(560px,100%);height:auto}
 footer{width:min(1140px,calc(100% - 40px));margin:0 auto;padding:20px 0 26px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--line)}
 footer a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 footer a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.btn{min-height:48px;padding:0 20px;font-size:15px}
+.nav-link{display:inline-flex;align-items:center;min-height:44px}
+.lead{line-height:1.7}
+.copy{font-size:15.5px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+::selection{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+@media (prefers-reduced-motion:no-preference){
+.hero>div,.panel{animation:rise .6s cubic-bezier(.22,.61,.24,1) both}
+.panel{animation-delay:.14s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.btn{transition:transform .18s cubic-bezier(.22,.61,.24,1),background .18s ease,color .18s ease,border-color .18s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.98)}
+}
+@media (prefers-reduced-motion:reduce){.hero>div,.panel{animation:none}.btn:hover,.btn:active{transform:none}}
 @media(max-width:760px){
 .nav{width:calc(100% - 40px);padding:16px 0}
 main{width:calc(100% - 40px);padding:48px 0 64px}

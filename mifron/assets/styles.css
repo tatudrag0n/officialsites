@@ -1657,3 +1657,86 @@ body { font-size: 16px; }
   .nav-links a::after { transition: none; }
   .hero-video { display: none; }
 }
+
+/* ============================================================
+   UI/UX・モーション仕上げ（2026-12-18 本人指示）
+   - 見やすさ: 本文サイズ/行間/行長、タップ領域44px以上
+   - モーション: ヒーロー入場、スクロール出現、進行バー。
+     2026-11-24の「動きを付けない」上書きを本指示で解除する。
+     transform/opacityのみ。reduced-motionでは全て止まる。
+   ============================================================ */
+body { line-height: 1.78; }
+p { text-wrap: pretty; }
+.lead { font-size: clamp(17px, 2.1vw, 19px); line-height: 1.8; max-width: 38em; }
+.section-head > p { font-size: 15px; line-height: 1.8; }
+.brand-card p, .value-card p, .feature p, .quick-card span:last-of-type,
+.notice p, .summary-card p, .about-card p { font-size: 14.5px; line-height: 1.8; }
+.disclaimer, .legal { font-size: 12.5px; }
+.btn { min-height: 48px; padding-inline: 22px; font-size: 15px; }
+.nav-links a { min-height: 44px; display: inline-flex; align-items: center; }
+.menu { width: 44px; height: 44px; }
+.project-toc a { min-height: 44px; display: inline-flex; align-items: center; }
+.footer-links a { font-size: 13.5px; }
+::selection { background: rgba(86, 70, 255, .18); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ヒーロー入場: 下から順に浮かぶ（stagger） */
+  .hero .kicker, .hero h1, .hero .lead, .hero .hero-actions,
+  .hero .hero-status, .hero .hero-media {
+    animation: polish-rise .6s cubic-bezier(.22,.61,.24,1) both !important;
+  }
+  .hero .kicker { animation-delay: .02s !important; }
+  .hero h1 { animation-delay: .08s !important; }
+  .hero .lead { animation-delay: .16s !important; }
+  .hero .hero-actions { animation-delay: .24s !important; }
+  .hero .hero-status { animation-delay: .2s !important; }
+  .hero .hero-media { animation-delay: .18s !important; }
+  @keyframes polish-rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  /* スクロール出現（対応ブラウザのみ。未対応では常時表示） */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: polish-reveal linear both !important;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    .reveal:nth-child(2) { animation-range: entry 4% entry 59%; }
+    .reveal:nth-child(3) { animation-range: entry 8% entry 63%; }
+    .reveal:nth-child(4) { animation-range: entry 12% entry 67%; }
+    @keyframes polish-reveal {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: none; }
+    }
+    /* 読書の進行バー */
+    body::after {
+      content: "" !important;
+      position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 120;
+      pointer-events: none; transform-origin: 0 50%; transform: scaleX(0);
+      background: linear-gradient(90deg, var(--mifron), var(--gold));
+      animation: polish-progress linear both !important;
+      animation-timeline: scroll(root block);
+    }
+    @keyframes polish-progress { to { transform: scaleX(1); } }
+  }
+  /* カード内の矢印が進む */
+  .brand-card .go span, .quick-card .go span, .project-card .go span {
+    display: inline-block; transition: transform .2s cubic-bezier(.22,.61,.24,1);
+  }
+  .brand-card:hover .go span, .quick-card:hover .go span,
+  .project-card:hover .go span { transform: translateX(4px); }
+  /* モバイルメニューの開閉 */
+  @media (max-width: 899px) {
+    .nav-links.open { animation: polish-menu .24s cubic-bezier(.22,.61,.24,1) both; }
+    @keyframes polish-menu {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: none; }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero .kicker, .hero h1, .hero .lead, .hero .hero-actions,
+  .hero .hero-status, .hero .hero-media, .reveal { animation: none !important; }
+  body::after { content: none !important; }
+}
