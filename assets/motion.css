@@ -400,3 +400,102 @@ html.motion-on .reveal {
   transform: translateY(10px);
   transition: opacity .45s cubic-bezier(.22,.61,.24,1), transform .45s cubic-bezier(.22,.61,.24,1);
 }
+
+/* ============================================================
+   訪問者視点の再設計（2026-12-18）
+   訪問者は「何のサイトか→次に押すもの」を3秒で決める。
+   配置: 左の言葉（何か）→右の状態（いま）→下の選択肢、のZ型。
+   動き: 読む順を示す入場、触ると応える部品、生きている状態表示。
+   配置を壊す常時アニメーションは入れない。
+   ============================================================ */
+:root{--spring:cubic-bezier(.34,1.4,.64,1);--ease:cubic-bezier(.22,.61,.24,1)}
+body{background:
+  radial-gradient(720px 420px at 88% -120px,rgba(86,70,255,.10),transparent 65%),
+  radial-gradient(560px 380px at -120px 240px,rgba(3,98,76,.07),transparent 65%),
+  #fff}
+.hero{padding:clamp(40px,6vw,76px) 0 clamp(44px,6vw,72px)}
+.hero-grid{align-items:center}
+@media(min-width:900px){.hero-grid{grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr);gap:clamp(40px,5vw,72px)}}
+.kicker{display:inline-flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:26px;height:3px;border-radius:2px;background:var(--mifron,#5646ff);transform-origin:left;animation:kicker-line .7s var(--ease) both}
+@keyframes kicker-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.hero h1{font-size:clamp(46px,7.2vw,84px);line-height:1.08;letter-spacing:.005em}
+.hero .lead{font-size:clamp(16.5px,1.6vw,19px);line-height:1.85;max-width:33em}
+.hero-actions{margin-top:34px;align-items:center}
+.hero-actions .btn{min-height:54px;padding:0 26px;font-size:15.5px;border-radius:12px}
+.btn.primary{box-shadow:0 14px 28px -14px rgba(22,24,29,.55)}
+.btn.primary:hover{box-shadow:0 18px 34px -14px rgba(86,70,255,.55)}
+.hero-media{border-radius:20px;box-shadow:0 34px 64px -32px rgba(22,24,29,.45)}
+body:not(.studio-page) .hero-media{aspect-ratio:4/3}
+.hero-video{animation:hero-zoom 18s ease-in-out infinite alternate}
+@keyframes hero-zoom{from{transform:scale(1.02)}to{transform:scale(1.12) translateY(-1.5%)}}
+body:not(.studio-page) .hero-board{animation:board-float 6.5s ease-in-out infinite}
+@keyframes board-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.hero-board-list li{transition:transform .35s var(--spring),background .25s ease;border-radius:10px}
+.hero-board-list li:hover{transform:translateX(5px)}
+.board-dot{position:relative}
+.board-dot.dot-mifron::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid rgba(31,160,90,.55);animation:ring-pulse 2.4s ease-out infinite}
+.hero-status{border-radius:16px;box-shadow:0 24px 48px -30px rgba(22,24,29,.4)}
+.scroll-cue-line{animation:cue-drop 2.2s var(--ease) infinite;transform-origin:top}
+@keyframes cue-drop{0%{transform:scaleY(0)}45%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.section{padding:clamp(52px,7vw,88px) 0}
+.section-head{margin-bottom:36px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:22px;height:3px;border-radius:2px;background:currentColor;opacity:.85}
+@media(min-width:900px){
+  .brand-grid{grid-template-columns:1.35fr 1fr 1fr;gap:18px}
+}
+.brand-card{display:flex;flex-direction:column;min-height:230px;border-radius:16px;padding:26px;box-shadow:0 16px 36px -28px rgba(22,24,29,.4)!important}
+.brand-card::before{height:4px;transform-origin:left;transition:transform .5s var(--ease)}
+.brand-card:hover::before{transform:scaleX(1)}
+.brand-card p{flex:1;font-size:14.5px;line-height:1.85}
+.brand-card .go{margin-top:20px;font-weight:700}
+.brand-card.mifron{background:linear-gradient(160deg,rgba(86,70,255,.08),#fff 55%)}
+.brand-card.crewmate{background:linear-gradient(160deg,rgba(3,98,76,.07),#fff 55%)}
+.brand-card.texroot{background:linear-gradient(160deg,rgba(194,94,0,.07),#fff 55%)}
+.brand-card.is-dim,.project-card.is-dim{opacity:1;filter:none}
+.brand-card.is-focus{border-color:var(--brand,var(--ink));transform:translateY(-5px)}
+.seg{margin-bottom:22px;box-shadow:inset 0 1px 0 rgba(22,24,29,.04)}
+.value-card,.feature,.about-card,.summary-card{border-radius:14px;box-shadow:0 14px 32px -28px rgba(22,24,29,.4)!important;transition:transform .45s var(--spring),box-shadow .35s ease}
+.value-card:hover,.feature:hover,.about-card:hover,.summary-card:hover{transform:translateY(-4px)}
+.value-grid{counter-reset:value}
+.value-card{counter-increment:value}
+.value-card::after{content:"0" counter(value);position:absolute;top:14px;right:18px;font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:13px;letter-spacing:.12em;color:#b9bcc4}
+html.motion-on .reveal{transform:translateY(22px);transition:opacity .65s var(--ease),transform .65s var(--ease)}
+html.motion-on .reveal.in{transform:none}
+.hero .kicker,.hero h1,.hero .lead,.hero .hero-actions{animation-duration:.62s!important}
+.hero h1{animation-delay:.08s!important}
+.hero .lead{animation-delay:.2s!important}
+.hero .hero-actions{animation-delay:.32s!important}
+@keyframes live-rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+/* Mifron: 遊びたい人が来る。参加導線とプロジェクトが主役 */
+.project-tabs{position:sticky;top:72px;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);padding:10px 0;border-radius:0 0 14px 14px}
+.project-tab{transition:transform .4s var(--spring),background .25s ease,color .25s ease}
+.project-tab:active{transform:scale(.94)}
+.project-row{scroll-snap-type:x mandatory;scroll-padding:4px;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.row-card{scroll-snap-align:start;border-radius:16px;transition:transform .45s var(--spring),box-shadow .35s ease}
+.row-card:hover{transform:translateY(-5px);box-shadow:0 24px 44px -28px rgba(22,24,29,.45)}
+.project-panel{animation:panel-swap .45s var(--ease) both}
+@keyframes panel-swap{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.summary-card b{font-size:clamp(26px,3.6vw,36px)}
+.news-item{transition:transform .4s var(--spring),background .25s ease;border-radius:12px;padding-inline:12px}
+.news-item:hover{transform:translateX(6px)}
+.contact-panel{border-radius:20px;box-shadow:0 30px 60px -34px rgba(22,24,29,.55)}
+@media(max-width:899px){
+  .hero{padding:30px 0 40px}
+  .hero-grid{gap:28px}
+  .hero h1{font-size:clamp(42px,12vw,56px)}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:10px}
+  .hero-actions .btn{flex:1 1 0}
+  .hero-actions .btn.primary{flex:1 1 100%}
+  body:not(.studio-page) .hero-media{aspect-ratio:16/10}
+  .brand-card{min-height:0}
+  .project-tabs{top:57px;overflow-x:auto;flex-wrap:nowrap}
+  .section{padding:48px 0}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-video,.hero-board,.kicker::before,.scroll-cue-line,.board-dot.dot-mifron::after,.project-panel{animation:none!important}
+  .hero .kicker,.hero h1,.hero .lead,.hero .hero-actions{animation:none!important}
+  html.motion-on .reveal{opacity:1;transform:none;transition:none}
+  .brand-card,.row-card,.value-card,.feature,.about-card,.summary-card,.news-item{transition:none}
+}
