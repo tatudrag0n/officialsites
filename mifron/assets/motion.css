@@ -524,3 +524,19 @@ html.motion-on .reveal.in{transform:none}
 .hero .hero-actions{animation-delay:.11s!important}
 @keyframes live-rise{from{opacity:.55;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.hero .kicker,.hero h1,.hero .lead,.hero .hero-actions{animation:none!important}}
+
+/* SMPカード重なり修正（2026-12-18）: .project-artのaspect-ratio(16/10)と
+   min-height:100%が競合し、アート幅が高さから逆算されて列幅を超え、
+   position:relativeのアートが本文の上に描画されていた。
+   アートは列幅いっぱいに固定し、本文列はminmax(0,...)で縮小可能にする。 */
+#panel-smp .row-card-wide{min-width:0}
+#panel-smp .project-body{min-width:0}
+#panel-smp .project-card:hover .project-art{transform:none}
+@media(min-width:900px){
+  #panel-smp .row-card-wide{grid-template-columns:minmax(280px,.9fr) minmax(0,1.1fr)}
+  #panel-smp .project-art{aspect-ratio:auto;width:100%;height:100%;min-height:0;min-width:0}
+}
+@media(max-width:899px){
+  #panel-smp .row-card-wide{display:flex;flex-direction:column}
+  #panel-smp .project-art{width:100%;min-width:0}
+}
