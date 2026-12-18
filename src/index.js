@@ -141,6 +141,18 @@ h1{animation:logo-in .55s cubic-bezier(.22,.61,.24,1) both}
 .orbit-deco .ring,.orbit-deco .core,.mark-sq,.mark-sq::before,.mark-sq::after,.wave i,.marquee-track,h1,.lead,.copy,.actions,.panel{animation:none!important}
 .btn{transition:none}
 }
+
+/* 目視確認の修正（2026-12-18）: 下半分の大きな白い空白で間延びして見えたため、
+   コンテンツを縦中央に置き、淡色の枠でまとめる。入場は短く濃く。 */
+main{align-items:center;padding:40px 0 48px}
+.hero{background:var(--mist);border:1px solid var(--line);border-radius:20px;padding:clamp(28px,5vw,56px);width:100%}
+.panel{background:var(--card)}
+@media(max-width:760px){main{padding:24px 0 36px}.hero{padding:28px 22px;border-radius:16px}}
+@media(prefers-reduced-motion:no-preference){
+.hero>div,.panel,h1,.lead,.copy,.actions{animation:rise .38s cubic-bezier(.22,.61,.24,1) both}
+.lead{animation-delay:.05s}.copy{animation-delay:.09s}.actions{animation-delay:.13s}.panel{animation-delay:.08s}
+@keyframes rise{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:none}}
+}
 </style>
 </head>
 <body>
