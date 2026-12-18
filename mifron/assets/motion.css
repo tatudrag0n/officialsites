@@ -155,3 +155,168 @@
   .centered-404 .lead { animation-delay: 80ms; }
   .centered-404 .notfound-actions { animation-delay: 120ms; }
 }
+
+/* ============================================================
+   11) 生きて動くUI（2026-12-18 再設計）
+   部品そのものが呼吸する: Segmented / Orbit / Text Reveal /
+   Tilt / Magnetic / Breath Rings / Wave Bars / Heartbeat / マーキー。
+   白基調のまま、実コンテンツに結びつける。transform/opacity中心。
+   ============================================================ */
+:root { --spring: cubic-bezier(.34, 1.56, .64, 1); }
+
+/* スクロール出現はJSの .in で駆動（animation-timeline依存をやめる） */
+html.motion-on .reveal {
+  animation: none !important;
+  opacity: 0;
+  transform: translateY(34px) scale(.985);
+  transition: opacity .85s cubic-bezier(.22,.61,.24,1), transform .85s cubic-bezier(.22,.61,.24,1);
+}
+html.motion-on .reveal.in { opacity: 1; transform: none; }
+html.motion-on .brand-grid .reveal:nth-child(2),
+html.motion-on .project-grid .reveal:nth-child(2),
+html.motion-on .value-grid .reveal:nth-child(2) { transition-delay: .12s; }
+html.motion-on .brand-grid .reveal:nth-child(3),
+html.motion-on .project-grid .reveal:nth-child(3),
+html.motion-on .value-grid .reveal:nth-child(3) { transition-delay: .24s; }
+
+/* ヒーロー入場をはっきりさせる */
+.hero .kicker, .hero h1, .hero .lead, .hero .hero-actions, .hero .rotator {
+  animation: live-rise .95s cubic-bezier(.22,.61,.24,1) both !important;
+}
+.hero h1 { animation-delay: .12s !important; }
+.hero .rotator { animation-delay: .28s !important; }
+.hero .lead { animation-delay: .4s !important; }
+.hero .hero-actions { animation-delay: .54s !important; }
+@keyframes live-rise {
+  from { opacity: 0; transform: translateY(38px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+
+/* Text Reveal */
+.rotator { margin: 6px 0 2px; font-family: "Chakra Petch", sans-serif; font-weight: 700; font-size: clamp(20px, 3vw, 28px); letter-spacing: .04em; min-height: 1.4em; overflow: hidden; }
+.rotator-word { display: inline-block; transition: transform .32s cubic-bezier(.3,0,.8,.15), opacity .32s ease; }
+.rotator-word.is-out { transform: translateY(-110%); opacity: 0; }
+.rotator-word.is-in { transform: translateY(110%); opacity: 0; transition: none; }
+
+/* Orbit */
+.hero-media { position: relative; }
+.orbit { position: absolute; right: 52px; bottom: 22px; width: 148px; height: 148px; z-index: 3; pointer-events: none; }
+.orbit-ring { position: absolute; inset: 0; border: 1px dashed rgba(22,24,29,.35); border-radius: 50%; animation: orbit-spin 16s linear infinite; }
+.orbit-core {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+  width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  background: #fff; border: 1px solid var(--line, #e3e4e0); font-family: "Chakra Petch", sans-serif;
+  font-weight: 700; font-size: 13px; box-shadow: 0 10px 24px -12px rgba(22,24,29,.45);
+  animation: breath 3.2s ease-in-out infinite;
+}
+.orbit-chip { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.orbit-chip i {
+  position: absolute; transform: translate(-50%,-50%); white-space: nowrap; font-style: normal;
+  font-family: "Chakra Petch", sans-serif; font-weight: 700; font-size: 11px; letter-spacing: .03em;
+  background: #fff; border: 1px solid var(--line, #e3e4e0); border-radius: 999px; padding: 4px 10px;
+  box-shadow: 0 8px 20px -10px rgba(22,24,29,.5); animation: orbit-counter 16s linear infinite;
+}
+.orbit-chip-0 { transform: rotate(0deg) translateY(-74px); }
+.orbit-chip-1 { transform: rotate(120deg) translateY(-74px); }
+.orbit-chip-2 { transform: rotate(240deg) translateY(-74px); }
+@keyframes orbit-spin { to { transform: rotate(360deg); } }
+@keyframes orbit-counter { from { transform: translate(-50%,-50%) rotate(var(--counter-from,0deg)); } to { transform: translate(-50%,-50%) rotate(calc(var(--counter-from,0deg) - 360deg)); } }
+.orbit-chip-1 i { --counter-from: -120deg; }
+.orbit-chip-2 i { --counter-from: -240deg; }
+@keyframes breath { 0%,100% { scale: 1; } 50% { scale: 1.09; } }
+@media (max-width: 640px) { .orbit { width: 118px; height: 118px; right: 10px; bottom: 10px; }
+  .orbit-chip-0 { transform: rotate(0deg) translateY(-59px); }
+  .orbit-chip-1 { transform: rotate(120deg) translateY(-59px); }
+  .orbit-chip-2 { transform: rotate(240deg) translateY(-59px); } }
+
+/* Segmented */
+.seg {
+  position: relative; display: grid; grid-template-columns: repeat(var(--seg-n, 3), 1fr);
+  max-width: 560px; margin: 0 0 26px; padding: 5px; border: 1px solid var(--line, #e3e4e0);
+  border-radius: 999px; background: #f4f5f7;
+}
+.seg-pill {
+  position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / var(--seg-n, 3));
+  border-radius: 999px; background: #16181d; transition: transform .55s var(--spring);
+}
+.seg-btn {
+  position: relative; z-index: 1; border: 0; background: none; cursor: pointer; min-height: 44px;
+  font: inherit; font-weight: 700; font-size: 14px; color: #545962; border-radius: 999px;
+  transition: color .3s ease; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.seg-btn.is-on { color: #fff; }
+.brand-card, .project-card { transition: transform .5s var(--spring), opacity .5s ease, filter .5s ease, box-shadow .5s ease, border-color .3s ease; will-change: transform; }
+.brand-card.is-focus, .project-card.is-focus { transform: translateY(-6px) scale(1.015); box-shadow: 0 30px 56px -28px rgba(22,24,29,.45) !important; }
+.brand-card.is-dim, .project-card.is-dim { opacity: .58; filter: saturate(.65); transform: scale(.985); }
+.brand-card.is-dim:hover, .project-card.is-dim:hover { opacity: 1; filter: none; }
+
+/* Tilt glare */
+.tilt-glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s ease; }
+.brand-card, .project-card, .value-card, .quick-card { position: relative; overflow: hidden; }
+
+/* Magnetic / springy press */
+.btn, .copy-button { transition: transform .45s var(--spring), background-color .2s ease, color .2s ease, border-color .2s ease; }
+.btn:active, .copy-button:active { transform: scale(.94) !important; transition-duration: .09s; }
+
+/* Breath Rings（状態ドット） */
+.dot-live { position: relative; }
+.dot-live::before, .dot-live::after {
+  content: ""; position: absolute; inset: -5px; border-radius: 50%;
+  border: 1.5px solid rgba(31,160,90,.55); animation: ring-pulse 2.4s ease-out infinite;
+}
+.dot-live::after { animation-delay: 1.2s; }
+@keyframes ring-pulse { from { transform: scale(.45); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+
+/* Wave Bars */
+.wave { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 14px; margin-left: auto; }
+.wave i { width: 3px; border-radius: 2px; background: #1fa05a; animation: wave-bar 1.1s ease-in-out infinite; }
+.wave i:nth-child(1) { height: 45%; } .wave i:nth-child(2) { height: 90%; animation-delay: .14s; }
+.wave i:nth-child(3) { height: 60%; animation-delay: .28s; } .wave i:nth-child(4) { height: 100%; animation-delay: .42s; }
+.wave i:nth-child(5) { height: 50%; animation-delay: .56s; }
+@keyframes wave-bar { 0%,100% { transform: scaleY(.45); } 50% { transform: scaleY(1); } }
+.wave i { transform-origin: bottom; }
+
+/* Heartbeat */
+.heartbeat { margin-top: 14px; height: 30px; overflow: hidden; }
+.heartbeat svg { width: 100%; height: 100%; }
+.heartbeat path {
+  fill: none; stroke: #1fa05a; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round;
+  stroke-dasharray: 90 260; animation: heartbeat-run 2.6s linear infinite;
+}
+@keyframes heartbeat-run { from { stroke-dashoffset: 350; } to { stroke-dashoffset: 0; } }
+
+/* マーキー */
+.marquee { overflow: hidden; border-block: 1px solid var(--line, #e3e4e0); background: #fff; padding: 12px 0; }
+.marquee-track { display: flex; gap: 34px; width: max-content; animation: marquee-run 24s linear infinite; font-family: "Chakra Petch", sans-serif; font-weight: 700; letter-spacing: .14em; font-size: 15px; align-items: center; }
+.marquee-track b { color: #b9bcc4; font-size: 8px; }
+@keyframes marquee-run { to { transform: translateX(-50%); } }
+
+/* スクロール進行バー */
+.motion-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60; background: #16181d; transform: scaleX(0); transform-origin: left; pointer-events: none; }
+
+/* ナビの滑る下線 */
+.nav-links a { position: relative; }
+.nav-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .4s var(--spring); }
+.nav-links a:hover::after, .nav-links a[aria-current="page"]::after { transform: scaleX(1); transform-origin: left; }
+
+/* 状態チップの呼吸 */
+.brand-state.is-live, .project-status.released { animation: breath 2.8s ease-in-out infinite; display: inline-block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-ring, .orbit-chip i, .orbit-core, .wave i, .heartbeat path, .marquee-track,
+  .dot-live::before, .dot-live::after, .brand-state.is-live, .project-status.released,
+  .hero .kicker, .hero h1, .hero .lead, .hero .hero-actions, .hero .rotator { animation: none !important; }
+  html.motion-on .reveal { opacity: 1; transform: none; transition: none; }
+  .seg-pill, .brand-card, .project-card, .btn, .copy-button { transition: none; }
+  .brand-card.is-dim, .project-card.is-dim { opacity: 1; filter: none; transform: none; }
+}
+
+/* Mifron: 映像がヒーロー全面背景なのでOrbitは右上に置く */
+body.studio-page .orbit { top: 92px; bottom: auto; right: 56px; }
+@media (max-width: 640px) {
+  .orbit { right: 40px; bottom: 18px; }
+  body.studio-page .orbit { width: 104px; height: 104px; top: 74px; right: 34px; opacity: .92; }
+  body.studio-page .orbit-chip-0 { transform: rotate(0deg) translateY(-52px); }
+  body.studio-page .orbit-chip-1 { transform: rotate(120deg) translateY(-52px); }
+  body.studio-page .orbit-chip-2 { transform: rotate(240deg) translateY(-52px); }
+}
