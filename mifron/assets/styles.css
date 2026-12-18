@@ -1787,3 +1787,60 @@ html, body { overflow-x: visible; }
 @media (min-width: 900px) {
   .hero-media { margin-top: 32px; }
 }
+
+/* ============================================================
+   目視確認の修正（2026-12-18 本人「パソコンで開けばわかるやろ」）
+   - 暗い星空パネルはロゴも文字もなく空パネルに見えたため、
+     アイコンとプロジェクト名を載せ、縦幅も詰める
+   - ヘッダー下の全幅の紫ライン（.hero::before）を消す
+   - 進行バーの二重実装（CSS scroll-timeline + JS）をJS側だけに
+   - 入場フェードは薄い時間が長く壊れて見えたため短く濃くする
+   ============================================================ */
+body::after { content: none !important; animation: none !important; }
+.hero::before { background: none !important; content: none !important; }
+.hero { padding-bottom: 40px; }
+#projects { padding-top: 56px; }
+.hero-media { aspect-ratio: 21 / 8; margin-top: 36px; }
+.hero-video { position: absolute; inset: 0; }
+.hero-board {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; align-items: center; gap: clamp(18px, 3vw, 30px);
+  padding: clamp(22px, 4vw, 44px);
+  background: linear-gradient(90deg, rgba(11,12,20,.55), rgba(11,12,20,.08) 65%);
+  color: #fff;
+}
+.hero-board-icon {
+  width: clamp(72px, 10vw, 112px); height: auto; display: block;
+  border-radius: 22%; box-shadow: 0 18px 36px -16px rgba(0,0,0,.65);
+}
+.hero-board-name {
+  margin: 0; font-size: clamp(34px, 5vw, 56px); font-weight: 700;
+  line-height: 1.05; letter-spacing: .01em;
+}
+.hero-board-sub { margin: 8px 0 0; font-size: clamp(13px, 1.6vw, 16px); font-weight: 600; color: #d7d9e6; }
+@media (max-width: 899px) {
+  .hero-media { aspect-ratio: 16 / 10; margin-top: 24px; }
+  .hero { padding-bottom: 36px; }
+  #projects { padding-top: 44px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero .kicker, .hero h1, .hero .lead, .hero .hero-actions,
+  .hero .hero-status, .hero .hero-media {
+    animation: polish-rise .38s cubic-bezier(.22,.61,.24,1) both !important;
+  }
+  .hero .kicker { animation-delay: 0s !important; }
+  .hero h1 { animation-delay: .04s !important; }
+  .hero .lead { animation-delay: .08s !important; }
+  .hero .hero-actions { animation-delay: .12s !important; }
+  .hero .hero-status, .hero .hero-media { animation-delay: .08s !important; }
+  @keyframes polish-rise {
+    from { opacity: .3; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @supports (animation-timeline: view()) {
+    @keyframes polish-reveal {
+      from { opacity: .3; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+  }
+}

@@ -45,11 +45,11 @@
   <link rel="icon" href="assets/mifron-favicon.png">
   <link rel="icon" type="image/webp" href="assets/mifron-favicon-64.webp">
   <link rel="preload" href="assets/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/styles.css?v=20261218d">
-  <link rel="stylesheet" href="assets/motion.css?v=20261218d">
+  <link rel="stylesheet" href="assets/styles.css?v=20261218e">
+  <link rel="stylesheet" href="assets/motion.css?v=20261218e">
   <script src="assets/config.js" defer></script>
   <script src="assets/site.js" defer></script>
-  <script src="assets/motion.js?v=20261218d" defer></script>
+  <script src="assets/motion.js?v=20261218e" defer></script>
 </head>
 <body class="studio-page">
   <a class="skip" href="#main">本文へ移動</a>
@@ -75,11 +75,18 @@
   <main id="main">
     <!-- 左上: ブランド → 右下: スタジオの現在地 -->
     <section class="hero">
-      <div class="hero-media" aria-hidden="true">
-        <video class="hero-video" autoplay muted loop playsinline preload="metadata" tabindex="-1" data-smart-video>
+      <div class="hero-media">
+        <video class="hero-video" autoplay muted loop playsinline preload="metadata" tabindex="-1" data-smart-video poster="assets/hero-poster.webp" aria-hidden="true">
           <source src="assets/hero-loop.webm" type="video/webm">
           <source src="assets/hero-loop.mp4" type="video/mp4">
         </video>
+        <div class="hero-board">
+          <img class="hero-board-icon" src="./assets/mifron-icon.webp" alt="" width="512" height="512">
+          <div class="hero-board-text">
+            <p class="hero-board-name">Mifron</p>
+            <p class="hero-board-sub">Mifron Minecraft / GAMES / Apps</p>
+          </div>
+        </div>
       </div>
       <div class="shell hero-grid">
         <div class="hero-copy">
