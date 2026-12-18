@@ -348,3 +348,29 @@ body.studio-page .orbit { top: 92px; bottom: auto; right: 56px; }
   .cursor-glow, .nav-pill { display: none; }
   .btn::after { display: none; }
 }
+
+/* ============================================================
+   動きの整理（2026-12-18 本人指摘で配置優先に）
+   削る: Orbit / マーキー / カーソルグロー / Wave Bars /
+         Heartbeat / Text Reveal（rotator）/ ナビピル / shine
+   残す: 入場（短く）/ スクロール出現 / Segmented /
+         hover・press / 状態ドットのpulse / 進行バー
+   ============================================================ */
+.orbit, .marquee, .wave, .heartbeat, .rotator,
+.cursor-glow, .nav-pill { display: none !important; }
+.btn::after { display: none !important; }
+.hero .kicker, .hero h1, .hero .lead, .hero .hero-actions {
+  animation-duration: .5s !important;
+}
+.hero h1 { animation-delay: .06s !important; }
+.hero .lead { animation-delay: .14s !important; }
+.hero .hero-actions { animation-delay: .22s !important; }
+@keyframes live-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+html.motion-on .reveal {
+  transform: translateY(16px);
+  transition: opacity .6s cubic-bezier(.22,.61,.24,1), transform .6s cubic-bezier(.22,.61,.24,1);
+}
+.brand-card.is-dim, .project-card.is-dim { opacity: .72; filter: none; transform: none; }
