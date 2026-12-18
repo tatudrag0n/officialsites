@@ -9,6 +9,7 @@ function preparationResponse(name) {
     ? "CREWMATEはMCTのクリエイター向けコミュニティです。準備中で、公開日は決まっていません。"
     : "TEXROOTはPCや電化製品を扱うMCTのブランドです。準備中で、公開日は決まっていません。";
   const accent = isCrewmate ? "#03624c" : "#c25e00";
+  const accentSoft = isCrewmate ? "#e4f4ee" : "#fdeee0";
   const lead = isCrewmate
     ? "MCTのクリエイター向けコミュニティです。"
     : "PCや電化製品を扱う、MCTのブランドです。";
@@ -26,51 +27,61 @@ function preparationResponse(name) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#fafaf7">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="https://mct-official.com/assets/mct-icon.png">
 <meta name="description" content="${description}">
 <title>${name} | MCT Official</title>
 <style>
-:root{--accent:${accent};--paper:#fafaf7;--card:#fff;--ink:#16181d;--muted:#545962;--line:#e3e4e0;--line-strong:#c9cac5}
+@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:600;font-display:swap;src:url("https://mct-official.com/assets/fonts/chakra-petch-600.woff2") format("woff2")}
+@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:700;font-display:swap;src:url("https://mct-official.com/assets/fonts/chakra-petch-700.woff2") format("woff2")}
+:root{--accent:${accent};--accent-soft:${accentSoft};--paper:#ffffff;--card:#fff;--ink:#16181d;--muted:#4b515b;--line:#e2e4e8;--line-strong:#c6c9d1;--mist:#f4f5f7}
 *{box-sizing:border-box}
 html{background:var(--paper)}
-body{margin:0;min-height:100vh;color:var(--ink);background:var(--paper);font-family:"Chakra Petch","Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",Meiryo,system-ui,sans-serif;line-height:1.8}
+body{margin:0;min-height:100vh;color:var(--ink);background:var(--paper);font-family:"Chakra Petch","Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",Meiryo,system-ui,sans-serif;font-size:16px;line-height:1.8}
 a{color:inherit}
+:where(a):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .page{min-height:100vh;display:flex;flex-direction:column}
-.nav{width:min(1140px,calc(100% - 40px));margin:auto;padding:18px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.page::before{content:"";height:4px;background:var(--accent)}
+.nav{width:min(1140px,calc(100% - 40px));margin:0 auto;padding:20px 0;display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700}
 .brand-logo{height:24px;width:auto;display:block}
-.brand-name{font-size:15px;font-weight:700;letter-spacing:.06em}
-.nav-link{text-decoration:none;color:var(--muted);font-size:13px;font-weight:600}
-.nav-link:hover{color:var(--ink);text-decoration:underline}
-main{width:min(1140px,calc(100% - 40px));margin:auto;flex:1;display:grid;align-items:center;padding:64px 0 88px}
+.brand-name{font-size:16px;font-weight:700;letter-spacing:.06em}
+.nav-link{text-decoration:none;color:var(--muted);font-size:13px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.nav-link:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+main{width:min(1140px,calc(100% - 40px));margin:0 auto;flex:1;display:grid;align-items:center;padding:64px 0 88px}
 .hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,.7fr);gap:clamp(36px,7vw,88px);align-items:center}
 h1{font-size:clamp(52px,9vw,100px);line-height:1.05;letter-spacing:.01em;margin:0 0 22px;font-weight:700}
 h1 .logo{display:block;width:min(560px,100%);height:auto}
 .lead{font-size:clamp(18px,2.2vw,24px);line-height:1.6;margin:0;font-weight:600}
 .copy{color:var(--muted);line-height:1.8;max-width:620px;margin:16px 0 0;font-size:15px}
-.panel{border:1px solid var(--line-strong);background:var(--card);border-radius:3px;padding:24px}
-.status{display:flex;align-items:center;gap:10px;padding-bottom:16px;border-bottom:1px solid var(--line);font-weight:700;font-size:14px}
-.mark-sq{width:9px;height:9px;background:var(--accent);flex:none}
-.meta{display:grid;gap:12px;padding-top:16px}
+.panel{border:1px solid var(--line);background:var(--accent-soft);border-radius:12px;padding:24px}
+.status{display:inline-flex;align-items:center;gap:10px;padding:6px 14px;border-radius:999px;background:var(--card);font-weight:700;font-size:13px}
+.mark-sq{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
+.meta{display:grid;gap:12px;padding-top:18px;margin-top:18px;border-top:1px solid var(--line)}
 .meta-row{display:flex;justify-content:space-between;gap:20px;font-size:13px}
 .meta-row span:first-child{color:var(--muted)}
-.meta-row span:last-child{text-align:right}
+.meta-row span:last-child{text-align:right;font-weight:600}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:3px;border:1px solid var(--ink);background:var(--card);color:var(--ink);text-decoration:none;font-size:14px;font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 20px;border-radius:10px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);text-decoration:none;font-size:14px;font-weight:700;transition:transform .18s cubic-bezier(.22,.61,.24,1),background .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease}
 .btn.primary{background:var(--ink);color:#fff}
-.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn:hover{transform:translateY(-2px);border-color:var(--accent);color:var(--accent);box-shadow:0 12px 24px -14px rgba(22,24,29,.45)}
 .btn.primary:hover{background:var(--accent);border-color:var(--accent);color:#fff}
-footer{width:min(1140px,calc(100% - 40px));margin:auto;padding:20px 0 26px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--line)}
-footer a{text-decoration:none}
-footer a:hover{text-decoration:underline}
+.btn:active{transform:translateY(0) scale(.98);box-shadow:none}
+footer{width:min(1140px,calc(100% - 40px));margin:0 auto;padding:20px 0 26px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--line)}
+footer a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+footer a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 @media(max-width:760px){
-.nav{width:calc(100% - 28px);padding:16px 0}
-main{width:calc(100% - 28px);padding:48px 0 64px}
+.nav{width:calc(100% - 40px);padding:16px 0}
+main{width:calc(100% - 40px);padding:48px 0 64px}
 .hero{grid-template-columns:1fr;gap:32px}
 h1{font-size:clamp(44px,15vw,72px)}
 .panel{padding:20px}
-footer{width:calc(100% - 28px);flex-direction:column;gap:6px}
+.actions .btn{flex:1 1 auto}
+footer{width:calc(100% - 40px);flex-direction:column;gap:6px}
+}
+@media(prefers-reduced-motion:reduce){
+.btn{transition:none}
+.btn:hover,.btn:active{transform:none}
 }
 </style>
 </head>
