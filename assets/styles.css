@@ -1239,3 +1239,50 @@ p { text-wrap: pretty; }
   .hero .hero-status, .hero .hero-media, .reveal { animation: none !important; }
   body::after { content: none !important; }
 }
+
+/* ============================================================
+   配置優先の見直し（2026-12-18 本人指摘）
+   「画面の半分をメニューが支配してて邪魔。何でも動きを
+   入れたらいいわけじゃない。その前に文字やパネルの配置を
+   最適化すべき」
+   - ヘッダーはコンパクトに固定（モバイル56px / PC64px）
+   - ファーストビューは 見出し→リード→ボタン→映像→状況パネル
+   - 配置を邪魔する常時アニメーション（Orbit/マーキー/グロー/
+     Wave/Heartbeat/Text Reveal）は motion.css 側で停止
+   ============================================================ */
+html, body { overflow-x: visible; }
+.site-header { position: sticky; top: 0; z-index: 50; }
+.nav { min-height: 56px; gap: 12px; }
+@media (min-width: 900px) { .nav { min-height: 64px; } }
+.brand img, .brand .brand-icon { height: 28px; }
+.brand-text { font-size: 15px; }
+.menu { width: 44px; height: 44px; flex: none; }
+.hero::after { background: none !important; }
+.scroll-cue { display: none !important; }
+.hero { padding: 36px 0 44px; }
+@media (min-width: 900px) { .hero { padding: 64px 0 56px; } }
+.hero-grid { gap: 28px; }
+.kicker { margin-bottom: 12px; }
+.lead { margin-top: 14px; }
+.hero-actions { margin-top: 22px; gap: 10px; }
+.hero-status { padding: 18px 20px; }
+.status-list { gap: 10px; padding-top: 12px; }
+.section { padding: 52px 0; }
+@media (min-width: 900px) { .section { padding: 80px 0; } }
+@media (max-width: 899px) {
+  h1, .studio-page .hero h1 { font-size: clamp(38px, 11vw, 50px); line-height: 1.15; }
+  .lead { font-size: 16px; line-height: 1.75; }
+  .hero-actions .btn { flex: 1 1 140px; }
+  /* Mifron: 状況パネルより映像を先に（見出し→ボタン→映像→状況） */
+  .hero { display: flex; flex-direction: column; }
+  .hero-grid { display: contents; }
+  .hero-copy { order: 1; width: calc(100% - 40px); max-width: 1140px; margin: 0 auto; }
+  .hero-media { order: 2; width: calc(100% - 40px); max-width: 1140px; margin: 24px auto 0; aspect-ratio: 16 / 10; }
+  .hero-status { order: 3; width: calc(100% - 40px); max-width: 1140px; margin: 16px auto 0; }
+  /* MCT: 右カラムを解いて 映像→状況 の順に積む */
+  .hero-side { display: contents; }
+  .brand-card { min-height: 0; padding: 22px; }
+}
+@media (min-width: 900px) {
+  .hero-media { margin-top: 32px; }
+}

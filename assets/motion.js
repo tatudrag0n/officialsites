@@ -1,5 +1,5 @@
 /* motion.js — 部品そのものが生きて動くUI（2026-12-18 再設計）
-   参考: 本人の参考動画（Orbit / Segmented / Text Reveal / Tilt / Magnetic /
+   参考: 本人の参考動画（Segmented / Tilt / Magnetic /
    Breath Rings / Wave Bars / Heartbeat が同時に呼吸するUI集）。
    丸コピーはせず、白基調のまま実コンテンツ（ブランド/プロジェクト/状態）に結びつける。
    - Segmented: ブランド/プロジェクトのセレクタ。ピルが滑り、選ばれたカードが前に出る。
@@ -83,88 +83,6 @@
   }
   buildSegmented(document.querySelector(".brand-grid, .project-grid"), cards, names);
 
-  /* ---------- Orbit（ヒーロー映像の上） ---------- */
-  (function orbit() {
-    var media = document.querySelector(".hero-media");
-    if (!media || names.length < 2) return;
-    var box = document.createElement("div");
-    box.className = "orbit";
-    box.setAttribute("aria-hidden", "true");
-    var ring = document.createElement("div");
-    ring.className = "orbit-ring";
-    names.slice(0, 3).forEach(function (n, i) {
-      var chip = document.createElement("span");
-      chip.className = "orbit-chip orbit-chip-" + i;
-      chip.innerHTML = "<i>" + n + "</i>";
-      ring.appendChild(chip);
-    });
-    var core = document.createElement("span");
-    core.className = "orbit-core";
-    core.textContent = isMCT ? "MCT" : "M";
-    box.appendChild(ring);
-    box.appendChild(core);
-    media.appendChild(box);
-  })();
-
-  /* ---------- Text Reveal（ブランド名の入れ替わり） ---------- */
-  (function rotator() {
-    var copy = document.querySelector(".hero-copy");
-    if (!copy || names.length < 2) return;
-    var el = document.createElement("p");
-    el.className = "rotator";
-    el.setAttribute("aria-hidden", "true");
-    el.innerHTML = '<span class="rotator-word">' + names[0] + "</span>";
-    var lead = copy.querySelector(".lead");
-    copy.insertBefore(el, lead || null);
-    if (reduced) return;
-    var i = 0, word = el.querySelector(".rotator-word");
-    setInterval(function () {
-      if (document.hidden) return;
-      word.classList.add("is-out");
-      setTimeout(function () {
-        i = (i + 1) % names.length;
-        word.textContent = names[i];
-        word.classList.remove("is-out");
-        word.classList.add("is-in");
-        setTimeout(function () { word.classList.remove("is-in"); }, 60);
-      }, 320);
-    }, 2600);
-  })();
-
-  /* ---------- Wave Bars＋Heartbeat（状態表示） ---------- */
-  (function statusLife() {
-    var line = document.querySelector(".status-line");
-    if (line) {
-      var wave = document.createElement("span");
-      wave.className = "wave";
-      wave.setAttribute("aria-hidden", "true");
-      wave.innerHTML = "<i></i><i></i><i></i><i></i><i></i>";
-      line.appendChild(wave);
-    }
-    var status = document.querySelector(".hero-status");
-    if (status) {
-      var hb = document.createElement("div");
-      hb.className = "heartbeat";
-      hb.setAttribute("aria-hidden", "true");
-      hb.innerHTML = '<svg viewBox="0 0 220 36" preserveAspectRatio="none"><path d="M0 18 H52 L62 6 L74 30 L84 18 H128 L138 6 L150 30 L160 18 H220"/></svg>';
-      status.appendChild(hb);
-    }
-  })();
-
-  /* ---------- マーキー（ブランド/プロジェクト名の帯） ---------- */
-  (function marquee() {
-    var hero = document.querySelector(".hero");
-    if (!hero || !names.length) return;
-    var strip = document.createElement("div");
-    strip.className = "marquee";
-    strip.setAttribute("aria-hidden", "true");
-    var seq = names.concat(names).map(function (n) {
-      return "<span>" + n + "</span><b>●</b>";
-    }).join("");
-    strip.innerHTML = '<div class="marquee-track">' + seq + seq + "</div>";
-    hero.parentNode.insertBefore(strip, hero.nextSibling);
-  })();
-
   /* ---------- スクロール出現（IntersectionObserver） ---------- */
   (function reveal() {
     var els = document.querySelectorAll(".reveal");
@@ -233,44 +151,5 @@
     update();
   })();
 
-/* Scrolltide的な触覚: カーソル追従グロー＋ナビの滑るピル（2026-12-18） */
-(function cursorLife() {
-  if (reduced) return;
-  var hero = document.querySelector(".hero");
-  if (hero && fine) {
-    var glow = document.createElement("div");
-    glow.className = "cursor-glow";
-    glow.setAttribute("aria-hidden", "true");
-    hero.appendChild(glow);
-    var tx = -400, ty = -400, x = tx, y = ty, raf = null;
-    function loop() {
-      x += (tx - x) * 0.14; y += (ty - y) * 0.14;
-      glow.style.transform = "translate(" + (x - 190) + "px," + (y - 190) + "px)";
-      if (Math.abs(tx - x) > 0.5 || Math.abs(ty - y) > 0.5) raf = requestAnimationFrame(loop);
-      else raf = null;
-    }
-    hero.addEventListener("pointermove", function (ev) {
-      var r = hero.getBoundingClientRect();
-      tx = ev.clientX - r.left; ty = ev.clientY - r.top;
-      glow.style.opacity = "1";
-      if (!raf) raf = requestAnimationFrame(loop);
-    });
-    hero.addEventListener("pointerleave", function () { glow.style.opacity = "0"; });
-  }
-  var nav = document.querySelector(".nav-links");
-  if (nav && fine) {
-    var pill = document.createElement("span");
-    pill.className = "nav-pill";
-    pill.setAttribute("aria-hidden", "true");
-    nav.appendChild(pill);
-    nav.querySelectorAll("a").forEach(function (a) {
-      a.addEventListener("pointerenter", function () {
-        pill.style.width = a.offsetWidth + "px";
-        pill.style.transform = "translateX(" + a.offsetLeft + "px)";
-        pill.style.opacity = "1";
-      });
-    });
-    nav.addEventListener("pointerleave", function () { pill.style.opacity = "0"; });
-  }
 })();
 })();
