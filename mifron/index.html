@@ -45,11 +45,11 @@
   <link rel="icon" href="assets/mifron-favicon.png">
   <link rel="icon" type="image/webp" href="assets/mifron-favicon-64.webp">
   <link rel="preload" href="assets/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/styles.css?v=20261219o">
-  <link rel="stylesheet" href="assets/motion.css?v=20261219o">
+  <link rel="stylesheet" href="assets/styles.css?v=20261219p">
+  <link rel="stylesheet" href="assets/motion.css?v=20261219p">
   <script src="assets/config.js" defer></script>
   <script src="assets/site.js" defer></script>
-  <script src="assets/motion.js?v=20261219o" defer></script>
+  <script src="assets/motion.js?v=20261219p" defer></script>
 </head>
 <body class="studio-page">
   <a class="skip" href="#main">本文へ移動</a>
@@ -456,18 +456,19 @@
       <ol class="join-steps join-steps-first">
         <li><span class="join-step-no" aria-hidden="true">01</span><div><strong>Discordに参加する</strong><p>参加認証、イベント告知、提案と投票、運営からの連絡はDiscordで行われます。</p><a class="btn primary join-step-discord" data-discord href="#">Discordに参加</a></div></li>
       </ol>
-      <p class="join-label">サーバーアドレス</p>
-      <div class="join-address-row">
-        <code class="join-address" id="join-address">play.mct-official.com</code>
-        <button class="join-copy" type="button" data-join-copy aria-live="polite">コピー</button>
-      </div>
-      <p class="join-copy-status" data-join-copy-status role="status" aria-live="polite" hidden></p>
-      <dl class="join-specs">
-        <div><dt>対応</dt><dd>Java版 / Bedrock（統合版）</dd></div>
-        <div><dt>Bedrock（統合版）ポート</dt><dd><button type="button" class="join-port-copy" data-copy-join="port" aria-label="統合版ポートをコピー"><code>19132</code><span class="copy-mark" aria-hidden="true">コピー</span></button></dd></div>
-      </dl>
       <ol class="join-steps join-steps-rest" start="2">
-        <li><span class="join-step-no" aria-hidden="true">02</span><div><strong>サーバーを追加する</strong><p>マルチプレイ → サーバー追加で上のアドレスを入力します。Bedrock（統合版）はポート19132です。</p></div></li>
+        <li><span class="join-step-no" aria-hidden="true">02</span><div><strong>サーバーを追加する</strong><p>マルチプレイ → サーバー追加で下のアドレスを入力します。Bedrock（統合版）はポート19132です。</p>
+          <p class="join-label">サーバーアドレス</p>
+          <div class="join-address-row">
+            <code class="join-address" id="join-address">play.mct-official.com</code>
+            <button class="join-copy" type="button" data-join-copy aria-live="polite">コピー</button>
+          </div>
+          <p class="join-copy-status" data-join-copy-status role="status" aria-live="polite" hidden></p>
+          <dl class="join-specs">
+            <div><dt>対応</dt><dd>Java版 / Bedrock（統合版）</dd></div>
+            <div><dt>Bedrock（統合版）ポート</dt><dd><button type="button" class="join-port-copy" data-copy-join="port" aria-label="統合版ポートをコピー"><code>19132</code><span class="copy-mark" aria-hidden="true">コピー</span></button></dd></div>
+          </dl>
+        </div></li>
         <li><span class="join-step-no" aria-hidden="true">03</span><div><strong>認証して接続する</strong><p>初回接続時のキック画面に6桁コードが表示されます。Discordの認証チャンネルへ数字だけ送信し、もう一度接続してください。</p></div></li>
       </ol>
       <nav class="join-links" aria-label="参加手順">

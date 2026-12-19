@@ -1272,3 +1272,26 @@ body.studio-page .hero-copy .join-conditions .copy-mark{min-width:72px}
   body.studio-page .hero-copy .join-conditions li.is-copy{padding:0}
   body.studio-page .hero-copy .join-conditions li.is-copy button{padding:5px 7px;font-size:11px}
 }
+
+/* PR #169確認の修正（2026-12-19）Mifron側
+   1) チップ列が左列をはみ出して概要カードに潜っていた。
+      原因は min-width:1200px で join-info を calc(100% + 120px) に
+      広げていたこと。幅は左列内に収め、条件と接続で段を分ける。
+      コピーマークの幅固定は維持し、コピー時のずれも防ぐ
+   3) ドロワーの接続情報は手順02の中に統合（HTML側で移動済み） */
+body.studio-page .hero-copy .join-info{display:grid;gap:8px;width:auto;max-width:100%}
+body.studio-page .hero-copy .join-info .join-conditions{
+  display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+body.studio-page .hero-copy .join-conditions li{flex:0 1 auto;min-width:0}
+.join-steps li>div{flex:1 1 auto;min-width:0}
+.join-steps .join-label{margin:16px 0 8px}
+.join-steps .join-specs{margin-top:16px}
+@media(max-width:899px){
+  body.studio-page .hero-copy .join-info{gap:6px}
+  body.studio-page .hero-copy .join-info .join-conditions{gap:6px}
+}
+/* 接続チップ2つを左列の1行に収める（段が増えて映像が下がらないように） */
+body.studio-page .hero-copy .join-conditions li.is-copy button{padding:7px 8px;gap:4px}
+body.studio-page .hero-copy .join-conditions .copy-mark{min-width:64px}
+/* 手順02内では幅が狭くなるため、アドレスが切れない大きさに */
+.join-steps .join-address{font-size:13.5px;padding:12px 10px}
