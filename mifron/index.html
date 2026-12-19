@@ -46,7 +46,7 @@
   <link rel="icon" type="image/webp" href="assets/mifron-favicon-64.webp">
   <link rel="preload" href="assets/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/styles.css?v=20261219p">
-  <link rel="stylesheet" href="assets/motion.css?v=20261219p">
+  <link rel="stylesheet" href="assets/motion.css?v=20261219q">
   <script src="assets/config.js" defer></script>
   <script src="assets/site.js" defer></script>
   <script src="assets/motion.js?v=20261219p" defer></script>
@@ -76,11 +76,8 @@
     <!-- 左上: ブランド → 右下: スタジオの現在地 -->
     <section class="hero">
       <div class="hero-media">
-        <video class="hero-video" autoplay muted loop playsinline preload="metadata" tabindex="-1" data-smart-video poster="assets/hero-poster.webp" aria-hidden="true">
-          <source src="assets/hero-loop.webm" type="video/webm">
-          <source src="assets/hero-loop.mp4" type="video/mp4">
-        </video>
-        <canvas class="hero-voxel" aria-hidden="true" title="ドラッグで回転"></canvas>
+        <img class="hero-world" src="assets/hero-world.webp" alt="Mifron Minecraftの実際のワールド。城と城壁、家並みが見える" width="1920" height="1080" fetchpriority="high">
+        <p class="hero-world-label">実際のワールド</p>
         <div class="hero-board">
           <img class="hero-board-icon" src="./assets/mifron-icon.webp" alt="" width="512" height="512">
           <div class="hero-board-text">
