@@ -21,11 +21,15 @@ function preparationResponse(name) {
   const heading = isCrewmate
     ? `<img class="logo" src="https://mct-official.com/assets/crewmate-wordmark.png" alt="CREWMATE" width="1434" height="316">`
     : name;
-  // Astra案: CREWMATE「つながる」/ TEXROOT「組み上がる」。図は装飾（aria-hidden）で、
-  // 静止画としても完成形に見える。動きは初回のみ（合計800ms以内）で止まる。
+  // Astra第2次: CREWMATE「つながる」は個性の異なる立体を選択でき、接続先が
+  // 少し引き寄せられる。TEXROOT「分解して観察」はスライダーで分解量を決める。
+  // どちらも常時回転せず、操作したときだけ描画する。SVGはcanvas不可時の完成形。
   const ease = isCrewmate ? "cubic-bezier(.22,1,.36,1)" : "cubic-bezier(.4,0,.2,1)";
+  const nodeButtons = Array.from({ length: 8 }, (_, i) =>
+    `<button type="button" class="node-btn" data-node="${i}" aria-pressed="false" aria-label="ノード${i + 1}を選択">${i + 1}</button>`
+  ).join("");
   const figure = isCrewmate
-    ? `<div class="figure figure-crewmate" aria-hidden="true"><canvas class="fig3d" title="ドラッグで回転"></canvas><svg viewBox="0 0 320 196" focusable="false" role="presentation">
+    ? `<div class="figure figure-crewmate"><canvas class="fig3d" tabindex="0" title="ドラッグで回転" aria-label="接続図。ドラッグまたは矢印キーで回転し、タップでノードを選択"></canvas><svg viewBox="0 0 320 196" focusable="false" role="presentation" aria-hidden="true">
 <path class="fig-link" pathLength="100" d="M58 54L128 40M128 40L205 58M205 58L262 46M58 54L88 128M128 40L168 118M205 58L168 118M205 58L239 133M88 128L168 118M168 118L239 133M239 133L292 112M262 46L292 112"/>
 <g class="node"><g class="node-in" style="--dx:-30px;--dy:-18px;--d:0s"><circle class="shape" cx="58" cy="54" r="18"/></g></g>
 <g class="node"><g class="node-in" style="--dx:-10px;--dy:-26px;--d:.04s"><rect class="shape shape-soft" x="112" y="24" width="32" height="32" rx="3"/></g></g>
@@ -35,8 +39,8 @@ function preparationResponse(name) {
 <g class="node"><g class="node-in" style="--dx:-6px;--dy:28px;--d:.1s"><polygon class="shape" points="168,96 189,111 181,136 155,136 147,111"/></g></g>
 <g class="node"><g class="node-in" style="--dx:24px;--dy:22px;--d:.12s"><rect class="shape" x="222" y="116" width="34" height="34" rx="3"/></g></g>
 <g class="node"><g class="node-in" style="--dx:34px;--dy:8px;--d:.12s"><circle class="shape shape-ink" cx="292" cy="112" r="8"/></g></g>
-</svg></div>`
-    : `<div class="figure figure-texroot" aria-hidden="true"><canvas class="fig3d" title="ドラッグで回転"></canvas><svg viewBox="0 0 320 196" focusable="false" role="presentation">
+</svg><div class="node-ctl" role="group" aria-label="ノード選択">${nodeButtons}</div></div>`
+    : `<div class="figure figure-texroot"><canvas class="fig3d" tabindex="0" title="ドラッグで回転" aria-label="分解図。ドラッグまたは矢印キーで回転"></canvas><svg viewBox="0 0 320 196" focusable="false" role="presentation" aria-hidden="true">
 <g class="guides">
 <path class="guide-line" d="M160 12V184M34 90H286"/>
 <path class="dim-line" d="M92 24H228M92 18V30M228 18V30M40 46V154M34 46H46M34 154H46"/>
@@ -48,7 +52,7 @@ function preparationResponse(name) {
 <g class="part part-base"><g class="part-in" style="--dy:20px;--d:0s"><rect class="part-shape part-soft" x="84" y="140" width="152" height="14"/><circle class="hole" cx="98" cy="147" r="3.5"/><circle class="hole" cx="222" cy="147" r="3.5"/><path class="thin" d="M104 154V164M216 154V164"/></g></g>
 <g class="part part-side"><g class="part-in" style="--dx:-16px;--d:.08s"><circle class="part-shape" cx="76" cy="90" r="9"/><path class="thin" d="M76 84V96M70 90H82"/></g></g>
 <g class="part part-side"><g class="part-in" style="--dx:16px;--d:.08s"><circle class="part-shape" cx="244" cy="90" r="9"/><path class="thin" d="M244 84V96M238 90H250"/></g></g>
-</svg></div>`;
+</svg><div class="explode-ctl"><span>組立</span><input class="explode-range" type="range" min="0" max="1" step="0.01" value="0.25" aria-label="分解量"><span>分解</span></div></div>`;
 
   const html = `<!doctype html>
 <html lang="ja">
@@ -228,7 +232,7 @@ body{background:#fff}
    描画物の広がりはほぼ正方形なので、canvasは320/300と縦に余裕を持たせる
    （320/232では回転・分解の途中で上下が切れた）。投影スケールとズームは
    分解量・傾きに応じて引くよう下のdrawCrew/drawTexで調整している。 */
-.fig3d{display:none;width:100%;height:auto;aspect-ratio:320/300;cursor:grab;touch-action:none}
+.fig3d{display:none;width:100%;height:auto;aspect-ratio:320/300;cursor:grab;touch-action:pan-y pinch-zoom}
 .fig3d:active{cursor:grabbing}
 .figure.has-3d svg{display:none}
 .figure.has-3d .fig3d{display:block}
@@ -249,15 +253,15 @@ main:has(.hero-crew){padding:28px 0 36px}
 .shape-solid{fill:var(--accent)}
 .shape-ink{stroke:var(--ink)}
 .node{transition:transform .3s cubic-bezier(.22,1,.36,1)}
-/* TEXROOT: 設計図のパーツ。外側.partはhover分解用、内側.part-inは初回組立用。 */
+/* TEXROOT: 設計図のパーツ（SVGフォールバック）。内側.part-inは初回組立用。
+   分解はhoverではなく下のスライダーで操作する。 */
 .part-shape{fill:#fff;stroke:var(--accent);stroke-width:1.5}
 .part-soft{fill:var(--accent-soft)}
 .hole{fill:#fff;stroke:var(--accent);stroke-width:1.2}
 .thin{fill:none;stroke:var(--accent);stroke-width:1;opacity:.65}
 .guide-line{fill:none;stroke:#9aa0aa;stroke-width:1;stroke-dasharray:4 4}
 .dim-line{fill:none;stroke:#9aa0aa;stroke-width:1}
-.guides{opacity:.45;transition:opacity .45s var(--ease)}
-.part{transition:transform .45s var(--ease)}
+.guides{opacity:.45}
 @media(prefers-reduced-motion:no-preference){
 .node-in{animation:gather .68s var(--ease) both;animation-delay:var(--d,0s)}
 @keyframes gather{from{opacity:0;transform:translate(var(--dx,0),var(--dy,0))}to{opacity:1;transform:none}}
@@ -266,16 +270,26 @@ main:has(.hero-crew){padding:28px 0 36px}
 .part-in{animation:assemble .72s var(--ease) both;animation-delay:var(--d,0s)}
 @keyframes assemble{from{opacity:.25;transform:translate(var(--dx,0),var(--dy,0))}to{opacity:1;transform:none}}
 }
-@media(hover:hover) and (prefers-reduced-motion:no-preference){
-.panel:hover .part-top{transform:translateY(-10px)}
-.panel:hover .part-upper{transform:translateY(-5px)}
-.panel:hover .part-lower{transform:translateY(5px)}
-.panel:hover .part-base{transform:translateY(10px)}
-.panel:hover .guides{opacity:.9}
-}
 @media(prefers-reduced-motion:reduce){
 *,*::before,*::after{animation:none!important;transition:none!important}
 }
+/* Astra第2次（2026-12-19）: 常時回転を止め、選択とスライダーで観察する。
+   CREWMATEは枠で囲わず、タイポと立体を同じ面の一構図にする。 */
+.hero-crew{grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);gap:clamp(24px,4vw,48px)}
+.hero-crew .panel{border:0;padding:0;background:transparent}
+.hero-crew .figure{border:0;padding:0;margin:0 0 6px}
+.hero-crew .status-line{border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:760px){.hero-crew{grid-template-columns:1fr;gap:20px}}
+/* ノード選択ボタン（キーボード用）。canvasが描ける場合のみ出す。 */
+.node-ctl{display:none;gap:6px;flex-wrap:wrap;margin:2px 0 12px}
+.figure.has-3d .node-ctl{display:flex}
+.node-btn{width:30px;height:30px;padding:0;border:1px solid var(--line-strong);border-radius:50%;background:#fff;color:var(--muted);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.node-btn:hover{border-color:var(--accent);color:var(--accent)}
+.node-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+/* 分解スライダー。主CTAより弱く、小さなラベルと細い操作部にする。 */
+.explode-ctl{display:none;align-items:center;gap:10px;margin:4px 2px 12px;color:var(--muted);font-size:12px;font-weight:600}
+.figure.has-3d .explode-ctl{display:flex}
+.explode-range{flex:1;min-width:0;margin:0;padding:8px 0;accent-color:var(--accent);cursor:pointer}
 </style>
 </head>
 <body>
@@ -304,8 +318,12 @@ main:has(.hero-crew){padding:28px 0 36px}
 </div>
 <script>
 
-// 3D図（ライブラリなし自前投影）: CREWMATE=3D空間の接続ノード、
-// TEXROOT=軸方向に分解する3Dパーツ。ドラッグで回転、省モーション時は静止。
+// 3D図（ライブラリなし自前投影）Astra第2次:
+// CREWMATE「つながる」= 個性の異なる立体（球/立方体/リング/多面体等）と
+// 少数の接続線。ノードを選ぶと関係線が強まり、接続先が少し引き寄せられる。
+// TEXROOT「分解して観察」= ドラッグは角度、スライダーは分解量。
+// 常時回転はしない。操作・アニメーション中だけrAFを回し、静止したら止める。
+// 省モーション時は結果を即時表示する（選択・スライダーは機能する）。
 (function(){
 var fig=document.querySelector(".figure");
 if(!fig)return;
@@ -317,98 +335,276 @@ var isCrew=fig.classList.contains("figure-crewmate");
 var accent=getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()||"#03624c";
 var soft=getComputedStyle(document.documentElement).getPropertyValue("--accent-soft").trim()||"#e4f4ee";
 var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function hexRgb(hex){hex=hex.replace("#","");
+if(hex.length===3)hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
+return[parseInt(hex.slice(0,2),16),parseInt(hex.slice(2,4),16),parseInt(hex.slice(4,6),16)];}
+var accentRgb=hexRgb(accent),softRgb=hexRgb(soft),whiteRgb=[255,255,255];
+function mix(a,b,t){t=Math.max(0,Math.min(1,t));
+return"rgb("+Math.round(a[0]+(b[0]-a[0])*t)+","+Math.round(a[1]+(b[1]-a[1])*t)+","+Math.round(a[2]+(b[2]-a[2])*t)+")";}
 var rotY=isCrew?0.5:0.65,rotX=isCrew?-0.40:0.52,targetY=rotY,targetX=rotX;
-var dragging=false,lastX=0,lastY=0,zoom=1,explode=0.35,explodeTarget=0.35,raf=0,visible=true,lastT=0;
-function resize(){var r=canvas.getBoundingClientRect();var dpr=Math.min(2,window.devicePixelRatio||1);
-canvas.width=Math.max(2,Math.round(r.width*dpr));canvas.height=Math.max(2,Math.round(r.height*dpr));}
-function project(p,w,h){var cy=Math.cos(rotY),sy=Math.sin(rotY),cx=Math.cos(rotX),sx=Math.sin(rotX);
+var dragging=false,moved=false,startX=0,startY=0,lastX=0,lastY=0;
+var zoom=1,explode=0.25,explodeTarget=0.25,raf=0,visible=true,dpr=1,selected=-1;
+var offsets=[];for(var oi=0;oi<8;oi++)offsets.push([0,0]);
+var lastPts=[],lastRadii=[];
+function resize(){var r=canvas.getBoundingClientRect();
+dpr=Math.min(2,window.devicePixelRatio||1);
+canvas.width=Math.max(2,Math.round(r.width*dpr));
+canvas.height=Math.max(2,Math.round(r.height*dpr));}
+function rotate(p){var cy=Math.cos(rotY),sy=Math.sin(rotY),cx=Math.cos(rotX),sx=Math.sin(rotX);
 var x=p[0]*cy+p[2]*sy;var z=-p[0]*sy+p[2]*cy;var y=p[1]*cx-z*sx;z=p[1]*sx+z*cx;
-var s=Math.min(w*0.40,h*0.50)*(3.6/(3.6-z))*zoom;return[w/2+x*s,h/2+y*s,z,s];}
-// CREWMATE: ノードと接続（3D座標）
-var nodes=[[-0.88,-0.38,0.18],[-0.36,-0.66,-0.45],[0.26,-0.48,0.55],[0.82,-0.58,-0.2],
-[-0.62,0.38,-0.55],[0,0.16,0.62],[0.56,0.42,-0.45],[0.96,0.1,0.35],[-0.1,0.68,-0.1],[0.36,-0.06,-0.85]];
-var edges=[[0,1],[1,2],[2,3],[0,4],[1,5],[2,5],[2,6],[3,7],[4,5],[5,6],[6,7],[5,8],[6,8],[1,9],[5,9],[9,6]];
-var shapes=[0,1,2,0,2,1,1,0,2,1]; // 0=円 1=四角 2=ひし形
-function drawCrew(w,h){zoom=1-0.10*Math.min(1,Math.abs(rotX+0.40)/0.8);
-var pts=nodes.map(function(p){return project(p,w,h);});
-edges.forEach(function(e){var a=pts[e[0]],b=pts[e[1]];
-var dn=Math.max(0,Math.min(1,((a[2]+b[2])/2+0.85)/1.7));
-ctx.globalAlpha=0.14+dn*0.82;ctx.lineWidth=Math.max(0.8,w/420)*(0.6+dn*1.5);
-ctx.strokeStyle=accent;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();});
-ctx.globalAlpha=1;
-pts.map(function(p,i){return[p,i];}).sort(function(a,b){return a[0][2]-b[0][2];}).forEach(function(pair){
-var p=pair[0],i=pair[1];var dn=Math.max(0,Math.min(1,(p[2]+0.85)/1.7));
-var r=p[3]*(0.055+dn*0.105);ctx.globalAlpha=0.42+dn*0.58;
+return[x,y,z];}
+function projView(v,w,h){var s=Math.min(w*0.40,h*0.50)*(3.6/(3.6-v[2]))*zoom;
+return[w/2+v[0]*s,h/2+v[1]*s,v[2],s];}
+function project(p,w,h){return projView(rotate(p),w,h);}
+// 面の明度差で立体感を出す。法線と光源方向の内積で白〜ブランド色を混ぜる。
+function drawSolid(center,offset,verts,faces,w,h,alpha,emphasis,baseRgb,strength){
+var items=faces.map(function(f){
+var view=f.map(function(vi){var v=verts[vi];
+return rotate([center[0]+v[0],center[1]+v[1],center[2]+v[2]]);});
+var a=view[0],b=view[1],c=view[2];
+var ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2];
+var vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+var nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+var nl=Math.hypot(nx,ny,nz)||1;
+var dot=(nx*-0.45+ny*-0.55+nz*0.70)/nl;
+var shade=Math.max(0,Math.min(1,0.30+0.70*dot));
+var pts=view.map(function(v){var p=projView(v,w,h);
+return[p[0]+offset[0],p[1]+offset[1],p[2]];});
+var z=pts.reduce(function(s,p){return s+p[2];},0)/pts.length;
+return{pts:pts,z:z,shade:shade};});
+items.sort(function(a,b){return a.z-b.z;}).forEach(function(it){
 ctx.beginPath();
-if(shapes[i]===0){ctx.arc(p[0],p[1],r,0,Math.PI*2);}
-else if(shapes[i]===1){ctx.rect(p[0]-r,p[1]-r,r*2,r*2);}
-else{ctx.moveTo(p[0],p[1]-r*1.25);ctx.lineTo(p[0]+r*1.25,p[1]);ctx.lineTo(p[0],p[1]+r*1.25);ctx.lineTo(p[0]-r*1.25,p[1]);ctx.closePath();}
-ctx.fillStyle=i%3===0?accent:(i%3===1?"#fff":soft);ctx.fill();
-ctx.strokeStyle=accent;ctx.lineWidth=Math.max(1,w/300)*(0.7+dn*0.9);ctx.stroke();});
+it.pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
+ctx.closePath();
+ctx.globalAlpha=alpha;
+ctx.fillStyle=mix(baseRgb,accentRgb,(emphasis?0.20:0.06)+strength*it.shade);
+ctx.fill();
+ctx.strokeStyle=accent;
+ctx.lineWidth=(emphasis?2:1.2)*dpr;
+ctx.stroke();});
+ctx.globalAlpha=1;}
+function circleXZ(r,y,n,phase){var pts=[];
+for(var i=0;i<n;i++){var a=(phase||0)+i/n*Math.PI*2;
+pts.push([Math.cos(a)*r,y,Math.sin(a)*r]);}return pts;}
+function boxVerts(hw,hh,hd){return[[-hw,-hh,-hd],[hw,-hh,-hd],[hw,-hh,hd],[-hw,-hh,hd],
+[-hw,hh,-hd],[hw,hh,-hd],[hw,hh,hd],[-hw,hh,hd]];}
+var BOX_FACES=[[0,3,2,1],[4,5,6,7],[3,7,6,2],[1,5,4,0],[2,6,5,1],[0,4,7,3]];
+function prismVertsFaces(r,hh,n,phase){
+var top=circleXZ(r,-hh,n,phase),bot=circleXZ(r,hh,n,phase);
+var verts=top.concat(bot),faces=[];
+var topFace=[],botFace=[];
+for(var i=0;i<n;i++){topFace.push(i);botFace.push(2*n-1-i);
+var j=(i+1)%n;faces.push([i,j,n+j,n+i]);}
+faces.push(topFace);faces.push(botFace);
+return{verts:verts,faces:faces};}
+function drawNodeShape(type,center,offset,R,w,h,alpha,emphasis){
+var c=project(center,w,h),cx=c[0]+offset[0],cy=c[1]+offset[1],r=R*c[3];
+if(type==="sphere"){
+var g=ctx.createRadialGradient(cx-r*0.35,cy-r*0.35,r*0.1,cx,cy,r);
+g.addColorStop(0,mix(whiteRgb,accentRgb,0.08));
+g.addColorStop(0.55,mix(whiteRgb,accentRgb,emphasis?0.62:0.42));
+g.addColorStop(1,accent);
+ctx.globalAlpha=alpha;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
+ctx.fillStyle=g;ctx.fill();
+ctx.strokeStyle=accent;ctx.lineWidth=(emphasis?2:1.2)*dpr;ctx.stroke();
+ctx.globalAlpha=alpha*0.65;ctx.strokeStyle="#fff";ctx.lineWidth=1*dpr;
+ctx.beginPath();
+ctx.ellipse(cx,cy,r*0.92,r*Math.max(0.16,Math.abs(Math.sin(rotX))*0.5),0,0.15*Math.PI,0.85*Math.PI);
+ctx.stroke();
+ctx.beginPath();
+ctx.ellipse(cx,cy,r*Math.max(0.16,Math.abs(Math.cos(rotY))*0.55),r*0.92,0,0,Math.PI*2);
+ctx.stroke();ctx.globalAlpha=1;return;}
+if(type==="ring"){
+var outer=[],inner=[],i,a;
+for(i=0;i<36;i++){a=i/36*Math.PI*2;
+outer.push(project([center[0]+Math.cos(a)*R,center[1]+Math.sin(a)*R,center[2]],w,h));
+inner.push(project([center[0]+Math.cos(a)*R*0.55,center[1]+Math.sin(a)*R*0.55,center[2]],w,h));}
+ctx.globalAlpha=alpha;ctx.beginPath();
+outer.forEach(function(p,j){j?ctx.lineTo(p[0]+offset[0],p[1]+offset[1]):ctx.moveTo(p[0]+offset[0],p[1]+offset[1]);});
+ctx.closePath();
+inner.forEach(function(p,j){j?ctx.lineTo(p[0]+offset[0],p[1]+offset[1]):ctx.moveTo(p[0]+offset[0],p[1]+offset[1]);});
+ctx.closePath();
+ctx.fillStyle=mix(whiteRgb,accentRgb,emphasis?0.55:0.34);
+ctx.fill("evenodd");
+ctx.strokeStyle=accent;ctx.lineWidth=(emphasis?2:1.2)*dpr;ctx.stroke();
+ctx.globalAlpha=1;return;}
+var geo;
+if(type==="cube"){var a2=R*0.80;
+geo={verts:boxVerts(a2,a2,a2),faces:BOX_FACES};}
+else if(type==="octa"){
+geo={verts:[[R,0,0],[-R,0,0],[0,-R,0],[0,R,0],[0,0,R],[0,0,-R]],
+faces:[[2,0,4],[2,4,1],[2,1,5],[2,5,0],[3,4,0],[3,1,4],[3,5,1],[3,0,5]]};}
+else if(type==="tetra"){var t=R*0.92;
+geo={verts:[[t,-t,t],[-t,t,t],[t,t,-t],[-t,-t,-t]],
+faces:[[0,1,2],[0,3,1],[0,2,3],[1,3,2]]};}
+else if(type==="cylinder"){geo=prismVertsFaces(R*0.78,R*0.82,14,0.2);}
+else if(type==="prism"){geo=prismVertsFaces(R,R*0.72,6,0.3);}
+else{ // cone
+var base=circleXZ(R*0.85,R*0.75,14,0.1);
+var verts=[[0,-R,0]].concat(base),faces=[],baseFace=[];
+for(var k=0;k<14;k++){var j=(k+1)%14;
+faces.push([0,1+j,1+k]);baseFace.push(14-k);}
+faces.push(baseFace);geo={verts:verts,faces:faces};}
+drawSolid(center,offset,geo.verts,geo.faces,w,h,alpha,emphasis,whiteRgb,0.55);}
+// CREWMATE: ノード（3D座標・立体の種類・大きさ）と少数の接続
+var nodes=[[-0.85,-0.45,0.10],[-0.30,-0.70,-0.40],[0.35,-0.55,0.45],[0.90,-0.35,-0.15],
+[-0.65,0.35,-0.50],[0,0.15,0.55],[0.65,0.40,-0.45],[0.15,0.75,-0.05]];
+var nodeTypes=["sphere","cube","ring","octa","tetra","cylinder","prism","cone"];
+var nodeSizes=[0.17,0.15,0.18,0.16,0.15,0.14,0.15,0.14];
+var edges=[[0,1],[1,2],[2,3],[0,4],[4,5],[5,6],[6,3],[5,7],[1,5]];
+function neighborsOf(i){var set={};
+edges.forEach(function(e){if(e[0]===i)set[e[1]]=true;if(e[1]===i)set[e[0]]=true;});
+return set;}
+// 引き寄せ先: 基準位置から選択ノードへ6px（4〜8pxの範囲）、上限18px。
+// 自由物理は使わず、目標位置への補間だけで動かす。
+function offsetTargets(w,h){
+var targets=nodes.map(function(){return[0,0];});
+if(selected<0||!w||!h)return targets;
+var pts=nodes.map(function(p){return project(p,w,h);});
+var sel=pts[selected],nb=neighborsOf(selected);
+Object.keys(nb).forEach(function(key){
+var i=Number(key),dx=sel[0]-pts[i][0],dy=sel[1]-pts[i][1];
+var dist=Math.hypot(dx,dy);if(dist<1)return;
+var pull=Math.min(6*dpr,18*dpr);
+targets[i]=[dx/dist*pull,dy/dist*pull];});
+return targets;}
+function snapOffsets(){offsets=offsetTargets(canvas.width,canvas.height);}
+function offsetsSettled(){
+var targets=offsetTargets(canvas.width,canvas.height);
+for(var i=0;i<nodes.length;i++){
+if(Math.hypot(targets[i][0]-offsets[i][0],targets[i][1]-offsets[i][1])>0.15*dpr)return false;}
+return true;}
+function drawCrew(w,h){
+zoom=1-0.10*Math.min(1,Math.abs(rotX+0.40)/0.8);
+var base=nodes.map(function(p){return project(p,w,h);});
+var pts=base.map(function(p,i){return[p[0]+offsets[i][0],p[1]+offsets[i][1],p[2],p[3]];});
+lastPts=pts;lastRadii=nodes.map(function(p,i){return nodeSizes[i]*pts[i][3];});
+var nb=selected>=0?neighborsOf(selected):{};
+edges.forEach(function(e){
+var a=pts[e[0]],b=pts[e[1]];
+var incident=selected>=0&&(e[0]===selected||e[1]===selected);
+var dn=Math.max(0,Math.min(1,((a[2]+b[2])/2+0.85)/1.7));
+if(incident){ctx.globalAlpha=0.95;ctx.lineWidth=2.4*dpr;}
+else if(selected>=0){ctx.globalAlpha=0.10;ctx.lineWidth=1*dpr;}
+else{ctx.globalAlpha=0.28+dn*0.35;ctx.lineWidth=1.2*dpr;}
+ctx.strokeStyle=accent;ctx.beginPath();
+ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();});
 ctx.globalAlpha=1;
+pts.map(function(p,i){return[p,i];})
+.sort(function(a,b){return a[0][2]-b[0][2];})
+.forEach(function(pair){
+var p=pair[0],i=pair[1];
+var dn=Math.max(0,Math.min(1,(p[2]+0.85)/1.7));
+var alpha=selected<0?0.78+dn*0.22:((i===selected||nb[i])?1:0.38);
+drawNodeShape(nodeTypes[i],nodes[i],offsets[i],nodeSizes[i],w,h,alpha,i===selected);
+if(i===selected){
+ctx.globalAlpha=0.9;ctx.strokeStyle=accent;ctx.lineWidth=1.4*dpr;
+ctx.beginPath();ctx.arc(p[0],p[1],lastRadii[i]+7*dpr,0,Math.PI*2);ctx.stroke();
+ctx.globalAlpha=1;}});
 }
-// TEXROOT: パーツ（中心Y, 幅, 高さ, 奥行き, 色種別）。explodeで軸方向に離れる
-var parts=[[-0.74,1.34,0.22,0.92,1],[-0.24,1.02,0.46,0.74,0],[0.34,1.2,0.24,0.84,0],[0.78,1.5,0.2,0.98,1]];
-function drawTex(w,h){zoom=(1/(0.98+explode*0.56))*(1-0.10*Math.min(1,Math.abs(rotX-0.52)/0.8));
-var faces=[];
-parts.forEach(function(part,pi){
-var cy0=part[0]*(0.48+explode*1.15),hw=part[1]/2,hh=part[2]/2,hd=part[3]/2;
-var c=[[-hw,-hh,-hd],[hw,-hh,-hd],[hw,-hh,hd],[-hw,-hh,hd],[-hw,hh,-hd],[hw,hh,-hd],[hw,hh,hd],[-hw,hh,hd]]
-.map(function(p){return project([p[0],p[1]+cy0,p[2]],w,h);});
-var quads=[[0,1,2,3,1],[4,7,6,5,0.55],[3,2,6,7,0.8],[1,0,4,5,0.62],[2,1,5,6,0.7],[0,3,7,4,0.5]];
-quads.forEach(function(q){var pts=[c[q[0]],c[q[1]],c[q[2]],c[q[3]]];
-faces.push({pts:pts,z:pts.reduce(function(s,p){return s+p[2];},0)/4,shade:q[4],soft:part[4]});});
-});
-faces.sort(function(a,b){return a.z-b.z;}).forEach(function(f){
-ctx.beginPath();f.pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});ctx.closePath();
-ctx.globalAlpha=0.25+f.shade*0.75;ctx.fillStyle=f.soft?soft:"#fff";ctx.fill();
-ctx.globalAlpha=1;ctx.strokeStyle=accent;ctx.lineWidth=Math.max(1.6,w/220);ctx.stroke();});
-// 中心軸の補助線
-var ax=0.82+explode*0.52;var a=project([0,-ax,0],w,h),b=project([0,ax,0],w,h);
-ctx.globalAlpha=0.35;ctx.strokeStyle="#9aa0aa";ctx.setLineDash([4,4]);
-ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+// TEXROOT: パーツ（組立時の中心Y, 分解方向の移動量, 幅, 高さ, 奥行き, 淡色か）。
+// explode=0で組み上がり、1で軸方向に離れる。バウンドなしの補間だけ。
+var parts=[[-0.36,-0.75,1.34,0.22,0.92,1],[-0.02,-0.25,1.02,0.46,0.74,0],
+[0.33,0.30,1.20,0.24,0.84,0],[0.55,0.70,1.50,0.20,0.98,1]];
+function drawTex(w,h){
+zoom=(1/(0.95+explode*0.50))*(1-0.08*Math.min(1,Math.abs(rotX-0.52)/0.8));
+// 中心軸の補助線（パーツの下に描く）
+var ax=0.72+explode*0.65;
+var a=project([0,-ax,0],w,h),b=project([0,ax,0],w,h);
+ctx.globalAlpha=0.35;ctx.strokeStyle="#9aa0aa";ctx.lineWidth=1*dpr;
+ctx.setLineDash([4*dpr,4*dpr]);
+ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+ctx.setLineDash([]);ctx.globalAlpha=1;
+parts.forEach(function(part){
+var cy0=part[0]+part[1]*explode;
+drawSolid([0,cy0,0],[0,0],boxVerts(part[2]/2,part[3]/2,part[4]/2),BOX_FACES,
+w,h,1,false,part[5]?softRgb:whiteRgb,part[5]?0.38:0.30);});
 }
 function draw(){var w=canvas.width,h=canvas.height;if(!w||!h)return;
 ctx.clearRect(0,0,w,h);if(isCrew)drawCrew(w,h);else drawTex(w,h);}
-function tick(t){raf=0;if(!visible)return;var dt=Math.min(50,t-(lastT||t));lastT=t;
-if(!dragging){if(!reduced)targetY+=dt*(isCrew?0.00026:0.00012);
-rotY+=(targetY-rotY)*0.06;rotX+=(targetX-rotX)*0.06;
-explode+=(explodeTarget-explode)*0.08;draw();raf=requestAnimationFrame(tick);}}
-function kick(){if(!raf&&visible&&!reduced){lastT=0;raf=requestAnimationFrame(tick);}}
-canvas.addEventListener("pointerdown",function(e){dragging=true;lastX=e.clientX;lastY=e.clientY;
-canvas.setPointerCapture(e.pointerId);});
-canvas.addEventListener("pointermove",function(e){if(!dragging)return;
+function needsFrame(){
+return Math.abs(targetY-rotY)>0.0005||Math.abs(targetX-rotX)>0.0005||
+Math.abs(explodeTarget-explode)>0.001||(isCrew&&!offsetsSettled());}
+function snapAll(){rotY=targetY;rotX=targetX;explode=explodeTarget;
+if(isCrew)snapOffsets();draw();}
+function tick(){raf=0;if(!visible)return;
+rotY+=(targetY-rotY)*0.16;rotX+=(targetX-rotX)*0.16;
+explode+=(explodeTarget-explode)*0.16;
+if(isCrew){var targets=offsetTargets(canvas.width,canvas.height);
+offsets=offsets.map(function(o,i){
+return[o[0]+(targets[i][0]-o[0])*0.18,o[1]+(targets[i][1]-o[1])*0.18];});}
+if(!needsFrame()){snapAll();return;}
+draw();raf=requestAnimationFrame(tick);}
+function kick(){
+if(reduced){snapAll();return;}
+if(!raf&&visible&&needsFrame())raf=requestAnimationFrame(tick);}
+// ノード選択（タップとボタンで共通）。同じノード再選択・空白タップで解除。
+var nodeBtns=Array.prototype.slice.call(fig.querySelectorAll(".node-btn"));
+function setSelected(i){
+selected=(selected===i?-1:i);
+nodeBtns.forEach(function(btn){
+btn.setAttribute("aria-pressed",
+Number(btn.getAttribute("data-node"))===selected?"true":"false");});
+kick();}
+nodeBtns.forEach(function(btn){
+btn.addEventListener("click",function(){
+setSelected(Number(btn.getAttribute("data-node")));});});
+// 分解スライダー（ドラッグ=角度とは役割を分ける）
+var range=fig.querySelector(".explode-range");
+if(range){range.addEventListener("input",function(){
+explodeTarget=parseFloat(range.value);kick();});}
+canvas.addEventListener("pointerdown",function(e){
+dragging=true;moved=false;startX=lastX=e.clientX;startY=lastY=e.clientY;
+try{canvas.setPointerCapture(e.pointerId);}catch(err){}});
+canvas.addEventListener("pointermove",function(e){
+if(!dragging)return;
+if(!moved&&Math.hypot(e.clientX-startX,e.clientY-startY)<5){
+lastX=e.clientX;lastY=e.clientY;return;}
+moved=true;
 rotY+=(e.clientX-lastX)*0.014;targetY=rotY;
 rotX=Math.max(-1.1,Math.min(1.1,rotX+(e.clientY-lastY)*0.01));targetX=rotX;
-lastX=e.clientX;lastY=e.clientY;draw();});
-function endDrag(){dragging=false;kick();}
-canvas.addEventListener("pointerup",endDrag);
-canvas.addEventListener("pointercancel",endDrag);
-fig.addEventListener("pointerenter",function(){explodeTarget=1;if(reduced){explode=1;draw();}else kick();});
-fig.addEventListener("pointerleave",function(){explodeTarget=0.35;if(reduced){explode=0.35;draw();}else kick();});
-if("IntersectionObserver" in window){new IntersectionObserver(function(es){
-visible=es[0].isIntersecting;if(visible){resize();draw();kick();}}).observe(canvas);}
-window.addEventListener("resize",function(){resize();draw();});
-fig.classList.add("has-3d");resize();draw();kick();
+lastX=e.clientX;lastY=e.clientY;
+if(isCrew&&selected>=0)snapOffsets();
+draw();});
+canvas.addEventListener("pointerup",function(e){
+var wasMoved=moved;dragging=false;moved=false;
+if(isCrew&&!wasMoved){
+var rect=canvas.getBoundingClientRect();
+var x=(e.clientX-rect.left)*dpr,y=(e.clientY-rect.top)*dpr;
+var hit=-1,hitDist=Infinity;
+lastPts.forEach(function(p,i){
+var dist=Math.hypot(x-p[0],y-p[1]);
+var threshold=Math.max(30*dpr,lastRadii[i]+12*dpr);
+if(dist<threshold&&dist<hitDist){hit=i;hitDist=dist;}});
+if(hit>=0)setSelected(hit);
+else if(selected>=0)setSelected(selected);
+return;}
+kick();});
+canvas.addEventListener("pointercancel",function(){
+dragging=false;moved=false;});
+canvas.addEventListener("keydown",function(e){
+var step=0.18,handled=true;
+if(e.key==="ArrowLeft")targetY-=step;
+else if(e.key==="ArrowRight")targetY+=step;
+else if(e.key==="ArrowUp")targetX=Math.max(-1.1,targetX-step);
+else if(e.key==="ArrowDown")targetX=Math.min(1.1,targetX+step);
+else handled=false;
+if(handled){e.preventDefault();kick();}});
+if("IntersectionObserver" in window){
+new IntersectionObserver(function(es){
+visible=es[0].isIntersecting;
+if(visible){resize();draw();kick();}
+else if(raf){cancelAnimationFrame(raf);raf=0;}
+}).observe(canvas);}
+window.addEventListener("resize",function(){
+resize();if(isCrew&&selected>=0)snapOffsets();draw();});
+fig.classList.add("has-3d");resize();draw();
 })();
 (function(){if(matchMedia("(prefers-reduced-motion: reduce)").matches||!matchMedia("(hover: hover) and (pointer: fine)").matches)return;
 document.querySelectorAll(".btn").forEach(function(b){
 b.addEventListener("pointermove",function(e){var r=b.getBoundingClientRect();b.style.transform="translate("+((e.clientX-r.left-r.width/2)*.16).toFixed(1)+"px,"+((e.clientY-r.top-r.height/2)*.28).toFixed(1)+"px)";});
 b.addEventListener("pointerleave",function(){b.style.transform="";});});
-var hero=document.querySelector(".hero");
-if(hero){hero.addEventListener("pointermove",function(e){var r=hero.getBoundingClientRect();hero.style.setProperty("--mx",((e.clientX-r.left)/r.width*100)+"%");hero.style.setProperty("--my",((e.clientY-r.top)/r.height*100)+"%");});}
-var panel=document.querySelector(".panel");
-if(panel){panel.addEventListener("pointermove",function(e){var r=panel.getBoundingClientRect();var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;panel.style.transform="perspective(800px) rotateX("+(-y*6).toFixed(2)+"deg) rotateY("+(x*8).toFixed(2)+"deg)";});
-panel.addEventListener("pointerleave",function(){panel.style.transform="";});}
-// CREWMATE「つながる」: カーソル近くの図形だけ最大5px寄る（このIIFE自体が
-// hover可能な精密ポインタかつreduced-motionでない場合のみ動く＝デスクトップのみ）。
-var fig=document.querySelector(".figure-crewmate svg");
-if(fig&&hero){var nodes=Array.prototype.slice.call(fig.querySelectorAll(".node"));
-hero.addEventListener("pointermove",function(e){nodes.forEach(function(n){
-var r=n.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),dist=Math.hypot(dx,dy);
-if(dist>0&&dist<96){var pull=(1-dist/96)*5;n.style.transform="translate("+(dx/dist*pull).toFixed(1)+"px,"+(dy/dist*pull).toFixed(1)+"px)";}
-else{n.style.transform="";}});});
-hero.addEventListener("pointerleave",function(){nodes.forEach(function(n){n.style.transform="";});});}
+// パネルの傾きとカーソル引き寄せは第2次で廃止（スライダー/ドラッグ操作と競合するため）。
 })();
 </script>
 </body>
