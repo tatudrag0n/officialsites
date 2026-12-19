@@ -45,11 +45,11 @@
   <link rel="icon" href="assets/mifron-favicon.png">
   <link rel="icon" type="image/webp" href="assets/mifron-favicon-64.webp">
   <link rel="preload" href="assets/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/styles.css?v=20261219l">
-  <link rel="stylesheet" href="assets/motion.css?v=20261219l">
+  <link rel="stylesheet" href="assets/styles.css?v=20261219m">
+  <link rel="stylesheet" href="assets/motion.css?v=20261219m">
   <script src="assets/config.js" defer></script>
   <script src="assets/site.js" defer></script>
-  <script src="assets/motion.js?v=20261219l" defer></script>
+  <script src="assets/motion.js?v=20261219m" defer></script>
 </head>
 <body class="studio-page">
   <a class="skip" href="#main">本文へ移動</a>
@@ -95,17 +95,20 @@
           <h1>Mifron</h1>
           <p class="lead">MCTが運営するゲームスタジオです。Minecraftサーバー「Mifron Minecraft」とブラウザゲームを公開しています。</p>
           <div class="hero-actions">
-            <a class="btn primary" href="./minecraft.html">Mifron Minecraftをプレイ</a>
-            <button class="btn join-open" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="join-drawer">参加方法</button>
+            <button class="btn primary join-open" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="join-drawer">参加方法</button>
             <a class="btn discord" data-discord href="#">Discordに参加</a>
-            <a class="btn" href="#projects">Projectsを見る</a>
+            <a class="btn btn-quiet" href="#projects">Projectsを見る</a>
           </div>
-          <ul class="join-conditions" aria-label="参加条件">
-            <li>Java版／統合版対応</li>
-            <li>参加にはDiscord認証が必要</li>
-            <li>アドレス <code>play.mct-official.com</code></li>
-            <li>統合版ポート <code>19132</code></li>
-          </ul>
+          <div class="join-info">
+            <ul class="join-conditions" aria-label="参加条件">
+              <li>Java版／統合版対応</li>
+              <li>参加にはDiscord認証が必要</li>
+            </ul>
+            <ul class="join-conditions join-connect" aria-label="接続情報">
+              <li class="is-copy"><button type="button" data-copy-join="java" aria-label="サーバーアドレスをコピー">アドレス <code>play.mct-official.com</code><span class="copy-mark" aria-hidden="true">コピー</span></button></li>
+              <li class="is-copy"><button type="button" data-copy-join="port" aria-label="統合版ポートをコピー">統合版ポート <code>19132</code><span class="copy-mark" aria-hidden="true">コピー</span></button></li>
+            </ul>
+          </div>
         </div>
         <aside class="hero-status" aria-label="概要">
           <p class="status-line"><span class="dot dot-live" aria-hidden="true"></span>概要</p>
@@ -115,7 +118,6 @@
             <div><dt>運営</dt><dd>MCT / Mifron</dd></div>
           </dl>
           <p class="status-note">参加・告知・提案はDiscordで受け付けています。</p>
-          <a class="copy-button" href="./minecraft.html">Mifron Minecraftをプレイ</a>
         </aside>
       </div>
       <div class="scroll-cue" aria-hidden="true"><span class="scroll-cue-label">SCROLL</span><span class="scroll-cue-line"></span></div>
@@ -400,17 +402,21 @@
             <p class="eyebrow">参加</p>
             <h2>参加する</h2>
             <p>参加と認証はDiscordで行います。Mifron Minecraftのサーバーアドレスは <strong data-join-value="java">play.mct-official.com</strong> です。</p>
-            <ul class="join-conditions" aria-label="参加条件">
-              <li>Java版／統合版対応</li>
-              <li>参加にはDiscord認証が必要</li>
-              <li>アドレス <code>play.mct-official.com</code></li>
-              <li>統合版ポート <code>19132</code></li>
-            </ul>
+            <div class="join-info">
+              <ul class="join-conditions" aria-label="参加条件">
+                <li>Java版／統合版対応</li>
+                <li>参加にはDiscord認証が必要</li>
+              </ul>
+              <ul class="join-conditions join-connect" aria-label="接続情報">
+                <li class="is-copy"><button type="button" data-copy-join="java" aria-label="サーバーアドレスをコピー">アドレス <code>play.mct-official.com</code><span class="copy-mark" aria-hidden="true">コピー</span></button></li>
+                <li class="is-copy"><button type="button" data-copy-join="port" aria-label="統合版ポートをコピー">統合版ポート <code>19132</code><span class="copy-mark" aria-hidden="true">コピー</span></button></li>
+              </ul>
+            </div>
           </div>
           <div class="contact-panel-actions">
-            <a class="btn primary" href="./minecraft.html">Mifron Minecraftをプレイ</a>
+            <a class="btn primary" data-discord href="#">Discordに参加</a>
             <button class="btn join-open" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="join-drawer">参加方法</button>
-            <a class="btn discord" data-discord href="#">Discordに参加</a>
+            <a class="btn btn-quiet" href="./minecraft.html">Mifron Minecraftをプレイ</a>
           </div>
         </div>
       </div>
@@ -458,7 +464,7 @@
         <div><dt>Bedrock（統合版）ポート</dt><dd>19132</dd></div>
       </dl>
       <ol class="join-steps">
-        <li><span class="join-step-no" aria-hidden="true">01</span><div><strong>Discordに参加する</strong><p>参加認証、イベント告知、提案と投票、運営からの連絡はDiscordで行われます。</p></div></li>
+        <li><span class="join-step-no" aria-hidden="true">01</span><div><strong>Discordに参加する</strong><p>参加認証、イベント告知、提案と投票、運営からの連絡はDiscordで行われます。</p><a class="btn primary join-step-discord" data-discord href="#">Discordに参加</a></div></li>
         <li><span class="join-step-no" aria-hidden="true">02</span><div><strong>サーバーを追加する</strong><p>マルチプレイ → サーバー追加で上のアドレスを入力します。Bedrock（統合版）はポート19132です。</p></div></li>
         <li><span class="join-step-no" aria-hidden="true">03</span><div><strong>認証して接続する</strong><p>初回接続時のキック画面に6桁コードが表示されます。Discordの認証チャンネルへ数字だけ送信し、もう一度接続してください。</p></div></li>
       </ol>

@@ -63,9 +63,17 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(navigator.clipboard){
         try{ await navigator.clipboard.writeText(value); ok=true; }catch(_error){ /* fallthrough */ }
       }
-      const original=button.textContent;
-      button.textContent=ok?'コピーしました':'手動でコピーしてください';
-      window.setTimeout(()=>{button.textContent=original;},1600);
+      const mark=button.querySelector('.copy-mark');
+      if(mark){
+        const original=mark.textContent;
+        mark.textContent=ok?'✓ コピーしました':'コピーできません';
+        button.classList.toggle('is-done',ok);
+        window.setTimeout(()=>{mark.textContent=original;button.classList.remove('is-done');},1600);
+      }else{
+        const original=button.textContent;
+        button.textContent=ok?'コピーしました':'手動でコピーしてください';
+        window.setTimeout(()=>{button.textContent=original;},1600);
+      }
     });
   });
 
