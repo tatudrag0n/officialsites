@@ -1009,3 +1009,9 @@ body.astra-home .brand-panel-icon{background:transparent;border-color:transparen
   .join-conditions code{font-size:11.5px}
   .join-conditions .copy-mark{padding:2px 6px}
 }
+
+/* PR #168確認の修正（2026-12-19）MCT側
+   3) 固定ヘッダーが末尾見出しに重ならないよう、idなしの末尾セクションにも
+      スクロール余白を持たせる */
+.lp-end{scroll-margin-top:76px}
+.lp-end h2{scroll-margin-top:76px}
