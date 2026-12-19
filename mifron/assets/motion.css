@@ -1035,3 +1035,35 @@ body.studio-page .project-tab.is-on{background:var(--mifron);border-color:var(--
     box-shadow:0 26px 44px -26px rgba(91,33,182,.55)}}
 @media(prefers-reduced-motion:reduce){
   #panel-games .row-card:hover,#panel-apps .row-card:hover{transform:none}}
+
+/* PR #161確認の修正（Mifron）:
+   選択タブは滑るピルごと紫にする（ピルの黒が残っていた）。
+   カード頭は紫を主軸に色相とファセット角度/位置を少しずつ変えて識別できるようにし、
+   次カードの覗きを強めて横スクロールの継続を示す。 */
+.tab-pill{background:linear-gradient(120deg,#7c3aed,#5b21b6);box-shadow:0 12px 24px -14px rgba(91,33,182,.65)}
+.project-tab.is-on{background:linear-gradient(120deg,#7c3aed,#5b21b6);border-color:#5b21b6;color:#fff}
+.project-tabs.has-pill .project-tab.is-on{background:transparent;border-color:transparent;color:#fff}
+#panel-games .row-card,#panel-apps .row-card{--card-hue:262;--facet-angle:210deg;--facet-x:78%}
+#panel-games .row-card:nth-child(6n+2),#panel-apps .row-card:nth-child(6n+2){--card-hue:238;--facet-angle:150deg;--facet-x:24%}
+#panel-games .row-card:nth-child(6n+3),#panel-apps .row-card:nth-child(6n+3){--card-hue:288;--facet-angle:255deg;--facet-x:62%}
+#panel-games .row-card:nth-child(6n+4),#panel-apps .row-card:nth-child(6n+4){--card-hue:315;--facet-angle:120deg;--facet-x:84%}
+#panel-games .row-card:nth-child(6n+5),#panel-apps .row-card:nth-child(6n+5){--card-hue:222;--facet-angle:285deg;--facet-x:38%}
+#panel-games .row-card:nth-child(6n+6),#panel-apps .row-card:nth-child(6n+6){--card-hue:275;--facet-angle:180deg;--facet-x:70%}
+#panel-games .row-card::before,#panel-apps .row-card::before{
+  background:
+    linear-gradient(115deg,transparent 58%,rgba(255,255,255,.22) 58.5%,transparent 72%),
+    conic-gradient(from var(--facet-angle) at var(--facet-x) 30%,
+      hsl(var(--card-hue) 92% 80%) 0 90deg,
+      hsl(var(--card-hue) 84% 58%) 90deg 200deg,
+      hsl(var(--card-hue) 72% 36%) 200deg 360deg),
+    linear-gradient(135deg,hsl(var(--card-hue) 84% 58%),hsl(var(--card-hue) 72% 36%))}
+#panel-apps .row-card::before{filter:saturate(.82) brightness(.86)}
+@media(min-width:900px){
+  #panel-games .row-card{flex:0 0 calc((100% - 148px)/3)}
+  #panel-games .project-row{
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent);
+    mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent)}
+}
+@media(max-width:640px){
+  #panel-games .row-card,#panel-apps .row-card{flex:0 0 82%}
+}

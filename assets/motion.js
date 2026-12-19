@@ -128,16 +128,16 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const faces = [
-      { brand: 'mifron', label: 'Mifron', fill: '#eeecff', edge: '#7c3aed', ink: '#2b1fb8' },
-      { brand: 'crewmate', label: 'CREWMATE', fill: '#e4f4ee', edge: '#03624c', ink: '#03402f' },
-      { brand: 'texroot', label: 'TEXROOT', fill: '#fdeee0', edge: '#c25e00', ink: '#8a4300' }
+      { brand: 'mifron', label: 'Mifron', fill: '#7c3aed', edge: '#4c1d95', ink: '#ffffff' },
+      { brand: 'crewmate', label: 'CREWMATE', fill: '#0a7a5c', edge: '#03402f', ink: '#ffffff' },
+      { brand: 'texroot', label: 'TEXROOT', fill: '#d97706', edge: '#8a4300', ink: '#ffffff' }
     ];
-    const REST_X = -0.16;
+    const REST_X = -0.24;
     const targetFor = (brand) => {
       const i = Math.max(0, faces.findIndex((f) => f.brand === brand));
       // 落ち着いたら正面へ吸着させる（隣の面の縁がわずかに見える微傾きだけ残し、
       // 台形の歪みで文字が読めなくなる角度では止めない）。奥行きは回転中に見せる。
-      return (60 + i * 120) * Math.PI / 180 + 0.05;
+      return (60 + i * 120) * Math.PI / 180 + 0.14;
     };
     // 角度差を [-π, π] に畳む（常に最短方向へ回すため）
     const wrapAngle = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
@@ -168,14 +168,14 @@
       let z = -p[0] * sy + p[2] * cy;
       const y = p[1] * cx - z * sx;
       z = p[1] * sx + z * cx;
-      const s = Math.min(w, h) * 0.40 * (3.4 / (3.4 - z));
+      const s = Math.min(w * 0.42, h * 0.44) * (3.4 / (3.4 - z));
       return [w / 2 + x * s, h / 2 + y * s, z, s];
     };
     const draw = () => {
       const w = canvas.width, h = canvas.height;
       if (!w || !h) return;
       ctx.clearRect(0, 0, w, h);
-      const R = 1, H = 0.62;
+      const R = 1, H = 1.02;
       const verts = [90, 210, 330].map((deg) => {
         const a = deg * Math.PI / 180;
         return [Math.cos(a) * R, Math.sin(a) * R];
@@ -192,7 +192,7 @@
       ctx.beginPath();
       cap.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
       ctx.closePath();
-      ctx.fillStyle = 'rgba(255,255,255,.82)';
+      ctx.fillStyle = 'rgba(237,233,255,.95)';
       ctx.fill();
       ctx.strokeStyle = 'rgba(22,24,29,.35)';
       ctx.lineWidth = Math.max(1, w / 330);
@@ -202,9 +202,24 @@
         ctx.beginPath();
         pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
         ctx.closePath();
-        ctx.globalAlpha = 0.10 + front * 0.90;
-        ctx.fillStyle = face.fill;
+        ctx.globalAlpha = 0.38 + front * 0.62;
+        const ys = pts.map((p) => p[1]);
+        const shade = ctx.createLinearGradient(0, Math.min(...ys), 0, Math.max(...ys));
+        shade.addColorStop(0, face.fill);
+        shade.addColorStop(1, face.edge);
+        ctx.fillStyle = shade;
         ctx.fill();
+        // 面内の光のファセットで、正面でも平面に見えないようにする
+        ctx.save();
+        ctx.clip();
+        const xs = pts.map((p) => p[0]);
+        const facet = ctx.createLinearGradient(Math.min(...xs), 0, Math.max(...xs), 0);
+        facet.addColorStop(0, 'rgba(255,255,255,.20)');
+        facet.addColorStop(.45, 'rgba(255,255,255,0)');
+        facet.addColorStop(1, 'rgba(0,0,0,.20)');
+        ctx.fillStyle = facet;
+        ctx.fillRect(Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+        ctx.restore();
         ctx.strokeStyle = face.edge;
         ctx.lineWidth = Math.max(1.2, w / 240) * (0.6 + front * 0.7);
         ctx.stroke();
