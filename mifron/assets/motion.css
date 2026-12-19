@@ -1108,3 +1108,92 @@ body.studio-page .project-tab.is-on{background:var(--mifron);border-color:var(--
   .join-conditions{gap:6px}
   .join-conditions li{padding:7px 10px;font-size:12.5px}
 }
+
+/* ============================================================
+   LP確認の修正（2026-12-19 PR #166後）
+   1) 実映像パネルを初期表示で全体が見える高さに
+   2) 主行動は参加方法（Discord認証が必須のため）。プレイ重複を外す
+   3) 条件と接続情報を分け、アドレス/ポートはクリックでコピー
+   4) 末尾CTAは Discord認証→参加方法→プレイ の順序と強弱
+   5) ドロワー手順1にDiscordボタン、背景を暗転
+   7) 固定ヘッダーに免責文等が潜らないスクロール余白
+   ============================================================ */
+html{scroll-padding-top:76px}
+section[id],.disclaimer{scroll-margin-top:76px}
+/* ヒーローを詰めて映像パネル全体をファーストビューに入れる */
+body.studio-page .hero{padding-top:36px;padding-bottom:32px;row-gap:26px}
+body.studio-page .hero h1{font-size:clamp(56px,6vw,84px)}
+body.studio-page .hero-actions{margin-top:18px}
+body.studio-page .hero-media{height:clamp(240px,27vw,320px)}
+body.studio-page .hero-video{object-position:50% 62%}
+/* 主行動=参加方法（紫）。Discord=副次。Projectsは静かなリンク */
+body.studio-page .hero-actions .btn.join-open.primary{
+  background:linear-gradient(120deg,#7c3aed,#5b21b6);color:#fff;border-color:transparent;
+  box-shadow:0 16px 32px -14px rgba(124,58,237,.65)}
+body.studio-page .hero-actions .btn.join-open.primary:hover{color:#fff;border-color:transparent}
+body.studio-page .btn-quiet{background:transparent;border-color:transparent;box-shadow:none;
+  color:var(--muted,#545962);text-decoration:underline;text-underline-offset:4px}
+body.studio-page .btn-quiet:hover{color:var(--mifron,#7c3aed);border-color:transparent;box-shadow:none}
+/* 条件と接続情報を分ける。接続情報チップはコピーボタン */
+.join-info{display:grid;gap:8px;margin-top:16px}
+.join-info .join-conditions{margin-top:0}
+.join-conditions li{white-space:nowrap}
+.join-conditions code{word-break:normal;white-space:nowrap}
+.join-conditions li.is-copy{padding:0;overflow:hidden}
+.join-conditions li.is-copy button{
+  display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:8px 12px;
+  border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;
+  line-height:1.4;color:inherit;cursor:pointer;white-space:nowrap}
+.join-conditions .copy-mark{font-size:11px;font-weight:700;color:var(--mifron,#7c3aed);
+  border:1px solid currentColor;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.join-conditions li.is-copy button:hover{background:var(--mifron-soft,#f1eaff)}
+.join-conditions li.is-copy button.is-done{background:var(--mifron-soft,#f1eaff)}
+.join-conditions li.is-copy button:focus-visible{outline:3px solid var(--mifron,#7c3aed);outline-offset:-3px}
+/* 末尾CTA: 余白を締め、順序の分かる強弱に */
+body.studio-page .contact-panel{padding:clamp(24px,3.5vw,36px)}
+.contact-panel .join-info{margin-top:14px}
+body.studio-page .contact-panel-actions{display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:240px}
+body.studio-page .contact-panel-actions .btn{justify-content:center;text-align:center}
+body.studio-page .contact-panel-actions .btn.join-open{background:#fff;color:var(--ink,#16181d);
+  border:1px solid var(--line-strong,#c6c9d1);box-shadow:none;font:inherit;font-weight:700;cursor:pointer}
+body.studio-page .contact-panel-actions .btn.join-open:hover{border-color:var(--mifron,#7c3aed);color:var(--mifron,#7c3aed)}
+/* ドロワー: 背景を暗転し、手順1にDiscordボタンを置く */
+.join-backdrop{background:rgba(16,14,28,.64);backdrop-filter:blur(3px)}
+.join-step-discord{margin-top:12px;min-height:48px;padding-inline:20px}
+@media(max-width:899px){
+  body.studio-page .hero{padding-top:24px;padding-bottom:28px;row-gap:20px}
+  body.studio-page .hero h1{font-size:clamp(48px,13vw,60px)}
+  body.studio-page .hero-media{height:clamp(168px,46vw,210px)}
+  body.studio-page .hero-actions .btn.join-open.primary{flex:1 1 100%}
+  body.studio-page .hero-actions .btn.discord{flex:1 1 0}
+  body.studio-page .hero-actions .btn-quiet{flex:0 1 auto}
+  body.studio-page .contact-panel-actions{min-width:0}
+  .join-conditions li.is-copy button{font-size:12.5px;padding:7px 10px}
+}
+/* スマホでも映像パネル全体が初期表示に入るよう、導線とチップを詰める */
+@media(max-width:899px){
+  body.studio-page .hero{padding-top:18px;row-gap:16px}
+  body.studio-page .lead{font-size:15px;line-height:1.65}
+  body.studio-page .hero-actions{gap:8px}
+  body.studio-page .hero-actions .btn.discord{flex:1 1 0;min-width:0}
+  body.studio-page .hero-actions .btn-quiet{flex:0 0 auto;padding-inline:10px}
+  .join-info{gap:6px;margin-top:12px}
+  .join-conditions{gap:6px}
+  .join-conditions li{padding:6px 9px;font-size:12px}
+  .join-conditions li.is-copy button{min-height:34px;padding:6px 9px;font-size:12px}
+  body.studio-page .hero-media{height:clamp(160px,44vw,190px)}
+}
+@media(max-width:899px){
+  body.studio-page .hero-actions{display:flex;flex-wrap:wrap}
+  body.studio-page .hero-actions .btn{width:auto}
+}
+@media(max-width:899px){
+  body.studio-page .hero-actions .btn{white-space:nowrap;padding-inline:16px}
+  body.studio-page .hero-actions .btn-quiet{padding-inline:8px}
+}
+/* 末尾CTAのプレイは最弱（静かなリンク）。フッターロゴの白矩形を消す */
+body.studio-page .contact-panel-actions .btn-quiet{background:transparent;color:var(--muted,#545962);
+  border-color:transparent;box-shadow:none}
+body.studio-page .contact-panel-actions .btn-quiet:hover{background:transparent;
+  color:var(--mifron,#7c3aed);border-color:transparent}
+.footer-brand img,.mct-logo-inline{background:transparent;border:0;box-shadow:none;mix-blend-mode:multiply}

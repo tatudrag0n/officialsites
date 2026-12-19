@@ -63,14 +63,23 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('[data-copy-join]').forEach((button) => {
     button.setAttribute('aria-live', 'polite');
     button.addEventListener('click', async () => {
-      const value = joinValues[button.dataset.copyJoin] || 'play.mct-official.com';
+      const fallback = { java: 'play.mct-official.com', port: '19132' };
+      const value = joinValues[button.dataset.copyJoin] || fallback[button.dataset.copyJoin] || 'play.mct-official.com';
       let ok = false;
       if (navigator.clipboard) {
         try { await navigator.clipboard.writeText(value); ok = true; } catch (_) { /* fallthrough */ }
       }
-      const original = button.textContent;
-      button.textContent = ok ? 'コピーしました' : 'コピーできません';
-      window.setTimeout(() => { button.textContent = original; }, 1600);
+      const mark = button.querySelector('.copy-mark');
+      if (mark) {
+        const original = mark.textContent;
+        mark.textContent = ok ? '✓ コピーしました' : 'コピーできません';
+        button.classList.toggle('is-done', ok);
+        window.setTimeout(() => { mark.textContent = original; button.classList.remove('is-done'); }, 1600);
+      } else {
+        const original = button.textContent;
+        button.textContent = ok ? 'コピーしました' : 'コピーできません';
+        window.setTimeout(() => { button.textContent = original; }, 1600);
+      }
     });
   });
 });

@@ -946,3 +946,39 @@ body.astra-home .brand-step{z-index:6}
   .join-conditions{gap:6px}
   .join-conditions li{padding:7px 10px;font-size:12.5px}
 }
+
+/* ============================================================
+   LP確認の修正（2026-12-19 PR #166後）MCT側
+   3) 条件と接続情報を分け、アドレス/ポートはクリックでコピー
+   6) 末尾パネルの空白・リンク配置を整理し、ロゴの白矩形を消す
+   7) 固定ヘッダーに潜らないスクロール余白
+   ============================================================ */
+html{scroll-padding-top:76px}
+section[id]{scroll-margin-top:76px}
+.join-info{display:grid;gap:8px;margin-top:16px}
+.join-info .join-conditions{margin-top:0}
+.join-conditions li{white-space:nowrap}
+.join-conditions code{word-break:normal;white-space:nowrap}
+.join-conditions li.is-copy{padding:0;overflow:hidden}
+.join-conditions li.is-copy button{
+  display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:8px 12px;
+  border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;
+  line-height:1.4;color:inherit;cursor:pointer;white-space:nowrap}
+.join-conditions .copy-mark{font-size:11px;font-weight:700;color:var(--mifron,#7c3aed);
+  border:1px solid currentColor;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.join-conditions li.is-copy button:hover{background:var(--mifron-soft,#f1eaff)}
+.join-conditions li.is-copy button.is-done{background:var(--mifron-soft,#f1eaff)}
+.join-conditions li.is-copy button:focus-visible{outline:3px solid var(--mifron,#7c3aed);outline-offset:-3px}
+/* 末尾パネル: 余白を締め、アクションを右に揃える */
+.lp-end{padding-top:44px;padding-bottom:52px}
+.lp-end-panel{padding:clamp(24px,3.5vw,36px);gap:clamp(20px,3.5vw,44px)}
+.lp-end-actions{align-self:center}
+.lp-end-actions .btn{justify-content:center;text-align:center}
+/* ロゴは透過のまま。白い矩形・枠・影を付けない */
+.footer-brand img{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;
+  mix-blend-mode:multiply}
+body.astra-home .brand-panel-icon{background:transparent;border-color:transparent;box-shadow:none}
+@media(max-width:899px){
+  .lp-end{padding-top:36px;padding-bottom:44px}
+  .join-conditions li.is-copy button{font-size:12.5px;padding:7px 10px}
+}
