@@ -687,6 +687,7 @@ body.studio-page .hero-actions .btn.join-open:hover{border-color:var(--mifron,#5
 .join-backdrop.is-open{opacity:1;transition-duration:var(--dur-3,280ms);
   transition-timing-function:var(--ease-out,ease)}
 .join-drawer{position:absolute;top:0;right:0;bottom:0;width:min(400px,92vw);
+  display:flex;flex-direction:column;
   background:#fff;color:var(--ink,#16181d);text-align:left;
   border-left:1px solid var(--line,#e2e4e8);border-radius:8px 0 0 8px;
   box-shadow:-24px 0 48px -24px rgba(22,24,29,.35);
@@ -717,7 +718,13 @@ body.studio-page .hero-actions .btn.join-open:hover{border-color:var(--mifron,#5
   padding:13px 0;border-bottom:1px solid var(--line,#e2e4e8)}
 .join-specs dt{font-size:13px;font-weight:700;color:var(--muted,#545962)}
 .join-specs dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
-.join-links{display:grid;margin-top:22px;border:1px solid var(--line,#e2e4e8);border-radius:8px;overflow:hidden}
+.join-steps{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid var(--line,#e2e4e8)}
+.join-steps li{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--line,#e2e4e8)}
+.join-step-no{flex:none;font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:14px;
+  letter-spacing:.06em;color:var(--mifron,#5646ff);padding-top:2px}
+.join-steps strong{display:block;font-size:15px;line-height:1.5}
+.join-steps p{margin:4px 0 0;font-size:13.5px;line-height:1.75;color:var(--muted,#545962)}
+.join-links{display:grid;margin-top:auto;padding-top:22px;border:1px solid var(--line,#e2e4e8);border-radius:8px;overflow:hidden}
 .join-links a{display:flex;align-items:center;justify-content:space-between;gap:12px;
   min-height:52px;padding:0 16px;color:var(--ink,#16181d);font-weight:700;text-decoration:none;
   transition:background-color var(--dur-1,120ms) ease,color var(--dur-1,120ms) ease}
@@ -851,3 +858,25 @@ body.join-lock{overflow:hidden}
 }
 .project-row{scrollbar-width:none}
 .project-row::-webkit-scrollbar{display:none}
+
+/* GAMES/APPSカード: 文字だけだと下半分が空くため、番号入りの色面を頭に置いて
+   カードの高さに密度を持たせる（架空の画像は作らない。番号は並び順そのもの） */
+#panel-games .project-row,#panel-apps .project-row{counter-reset:row-card}
+#panel-games .row-card,#panel-apps .row-card{counter-increment:row-card;padding-top:0;overflow:hidden}
+#panel-games .row-card::before,#panel-apps .row-card::before{
+  content:counter(row-card,decimal-leading-zero);
+  display:flex;align-items:flex-end;min-height:72px;margin:0 -24px 6px;padding:14px 24px;
+  font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:30px;line-height:1;
+  letter-spacing:.04em;color:var(--mifron,#5646ff);
+  background:linear-gradient(135deg,var(--mifron-soft,#eeecff),#fff 78%);
+  border-bottom:1px solid var(--line,#e3e4e0)}
+#panel-apps .row-card::before{color:var(--ink,#16181d);
+  background:linear-gradient(135deg,var(--mist,#f4f5f7),#fff 78%)}
+
+/* 3Dボクセルブロック: ヒーロー映像の右で回る草ブロック。ドラッグで回せる。
+   canvasが描けない環境では映像とボードだけが残る */
+.hero-voxel{position:absolute;right:clamp(10px,3vw,36px);bottom:6px;z-index:3;
+  width:clamp(150px,22vw,248px);height:clamp(150px,22vw,248px);
+  cursor:grab;touch-action:none;pointer-events:auto}
+.hero-voxel:active{cursor:grabbing}
+@media(max-width:899px){.hero-voxel{width:138px;height:138px;right:6px;bottom:2px}}

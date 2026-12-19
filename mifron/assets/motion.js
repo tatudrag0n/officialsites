@@ -412,4 +412,116 @@
       });
     }
   })();
+
+  /* ---------- 3Dボクセルブロック（ヒーロー） ----------
+     ライブラリなしの自前3D投影。草ブロックを4×4ボクセル面で描く。
+     ゆっくり自動回転し、ドラッグで回せる。省モーション時は静止。 */
+  (() => {
+    const canvas = document.querySelector('.hero-voxel');
+    if (!canvas || !canvas.getContext) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    let rotY = 0.7, rotX = -0.42, velY = 0, dragging = false;
+    let lastX = 0, lastY = 0, visible = true, raf = 0, lastT = 0;
+    const resize = () => {
+      const r = canvas.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.max(2, Math.round(r.width * dpr));
+      canvas.height = Math.max(2, Math.round(r.height * dpr));
+    };
+    const project = (p, w, h) => {
+      const cy = Math.cos(rotY), sy = Math.sin(rotY);
+      const cx = Math.cos(rotX), sx = Math.sin(rotX);
+      const x = p[0] * cy + p[2] * sy;
+      let z = -p[0] * sy + p[2] * cy;
+      const y = p[1] * cx - z * sx;
+      z = p[1] * sx + z * cx;
+      const s = Math.min(w, h) * 0.36 * (3.6 / (3.6 - z));
+      return [w / 2 + x * s, h / 2 + y * s, z];
+    };
+    // 面定義: 法線と、面内2軸。色は草ブロック（上面=草、側面=土+草の縁）
+    const FACES = [
+      { n: [0, -1, 0], u: [1, 0, 0], v: [0, 0, 1], kind: 'top', shade: 1 },
+      { n: [0, 1, 0], u: [1, 0, 0], v: [0, 0, -1], kind: 'bottom', shade: 0.45 },
+      { n: [0, 0, 1], u: [1, 0, 0], v: [0, 1, 0], kind: 'side', shade: 0.82 },
+      { n: [0, 0, -1], u: [-1, 0, 0], v: [0, 1, 0], kind: 'side', shade: 0.62 },
+      { n: [1, 0, 0], u: [0, 0, -1], v: [0, 1, 0], kind: 'side', shade: 0.72 },
+      { n: [-1, 0, 0], u: [0, 0, 1], v: [0, 1, 0], kind: 'side', shade: 0.55 }
+    ];
+    const cellColor = (kind, i, j, shade) => {
+      const seed = (i * 7 + j * 13 + i * j * 3) % 5;
+      let rgb;
+      if (kind === 'top') rgb = [[86, 172, 62], [76, 158, 54], [96, 186, 70], [70, 148, 50], [90, 178, 66]][seed];
+      else if (kind === 'side' && j === 0) rgb = [[86, 172, 62], [76, 158, 54], [96, 186, 70], [70, 148, 50], [90, 178, 66]][seed];
+      else rgb = [[134, 96, 67], [121, 85, 58], [146, 106, 74], [112, 78, 52], [128, 92, 64]][seed];
+      return 'rgb(' + rgb.map((c) => Math.round(c * shade)).join(',') + ')';
+    };
+    const draw = () => {
+      const w = canvas.width, h = canvas.height;
+      if (!w || !h) return;
+      ctx.clearRect(0, 0, w, h);
+      const N = 4, cells = [];
+      FACES.forEach((face) => {
+        for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+          const corner = (a, b) => [0, 1, 2].map((k) =>
+            face.n[k] * 0.5 + face.u[k] * (a / N - 0.5) + face.v[k] * (b / N - 0.5));
+          const pts = [corner(i, j), corner(i + 1, j), corner(i + 1, j + 1), corner(i, j + 1)]
+            .map((p) => project(p, w, h));
+          cells.push({ pts, z: pts.reduce((s, p) => s + p[2], 0) / 4,
+                       color: cellColor(face.kind, i, j, face.shade) });
+        }
+      });
+      cells.sort((a, b) => a.z - b.z).forEach(({ pts, color }) => {
+        ctx.beginPath();
+        pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,.18)';
+        ctx.lineWidth = Math.max(1, w / 300);
+        ctx.stroke();
+      });
+    };
+    const tick = (t) => {
+      raf = 0;
+      if (!visible) return;
+      const dt = Math.min(50, t - (lastT || t));
+      lastT = t;
+      if (!dragging) {
+        rotY += (0.00022 + velY) * dt;
+        velY *= 0.94;
+        draw();
+        raf = requestAnimationFrame(tick);
+      }
+    };
+    const kick = () => {
+      if (!raf && visible && !reduced()) { lastT = 0; raf = requestAnimationFrame(tick); }
+    };
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true; velY = 0; lastX = e.clientX; lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      rotY += dx * 0.014;
+      velY = dx * 0.0006;
+      rotX = Math.max(-1.1, Math.min(0.5, rotX + dy * 0.008));
+      lastX = e.clientX; lastY = e.clientY;
+      draw();
+    });
+    const endDrag = () => { dragging = false; kick(); };
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        visible = entries[0].isIntersecting;
+        if (visible) { resize(); draw(); kick(); }
+      }).observe(canvas);
+    }
+    window.addEventListener('resize', () => { resize(); draw(); });
+    resize();
+    draw();
+    kick();
+  })();
 })();

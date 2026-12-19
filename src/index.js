@@ -25,7 +25,7 @@ function preparationResponse(name) {
   // 静止画としても完成形に見える。動きは初回のみ（合計800ms以内）で止まる。
   const ease = isCrewmate ? "cubic-bezier(.22,1,.36,1)" : "cubic-bezier(.4,0,.2,1)";
   const figure = isCrewmate
-    ? `<div class="figure figure-crewmate" aria-hidden="true"><svg viewBox="0 0 320 196" focusable="false" role="presentation">
+    ? `<div class="figure figure-crewmate" aria-hidden="true"><canvas class="fig3d" title="ドラッグで回転"></canvas><svg viewBox="0 0 320 196" focusable="false" role="presentation">
 <path class="fig-link" pathLength="100" d="M58 54L128 40M128 40L205 58M205 58L262 46M58 54L88 128M128 40L168 118M205 58L168 118M205 58L239 133M88 128L168 118M168 118L239 133M239 133L292 112M262 46L292 112"/>
 <g class="node"><g class="node-in" style="--dx:-30px;--dy:-18px;--d:0s"><circle class="shape" cx="58" cy="54" r="18"/></g></g>
 <g class="node"><g class="node-in" style="--dx:-10px;--dy:-26px;--d:.04s"><rect class="shape shape-soft" x="112" y="24" width="32" height="32" rx="3"/></g></g>
@@ -36,7 +36,7 @@ function preparationResponse(name) {
 <g class="node"><g class="node-in" style="--dx:24px;--dy:22px;--d:.12s"><rect class="shape" x="222" y="116" width="34" height="34" rx="3"/></g></g>
 <g class="node"><g class="node-in" style="--dx:34px;--dy:8px;--d:.12s"><circle class="shape shape-ink" cx="292" cy="112" r="8"/></g></g>
 </svg></div>`
-    : `<div class="figure figure-texroot" aria-hidden="true"><svg viewBox="0 0 320 196" focusable="false" role="presentation">
+    : `<div class="figure figure-texroot" aria-hidden="true"><canvas class="fig3d" title="ドラッグで回転"></canvas><svg viewBox="0 0 320 196" focusable="false" role="presentation">
 <g class="guides">
 <path class="guide-line" d="M160 12V184M34 90H286"/>
 <path class="dim-line" d="M92 24H228M92 18V30M228 18V30M40 46V154M34 46H46M34 154H46"/>
@@ -224,10 +224,21 @@ body{background:#fff}
 .btn:hover{box-shadow:none}
 .btn::after{display:none}
 .figure{margin:0 0 18px;padding:10px;border:1px solid var(--line);border-radius:6px;background:#fff}
+/* 3D図: canvasが描けるときだけSVGと差し替える（描けない環境ではSVGの完成形が残る） */
+.fig3d{display:none;width:100%;height:auto;aspect-ratio:320/196;cursor:grab;touch-action:none}
+.fig3d:active{cursor:grabbing}
+.figure.has-3d svg{display:none}
+.figure.has-3d .fig3d{display:block}
 .figure svg{display:block;width:100%;height:auto}
 .status-line{display:flex;align-items:flex-start;gap:10px;margin:0;font-size:14px;font-weight:600;line-height:1.7}
 .status-dot{flex:none;width:8px;height:8px;margin-top:9px;border-radius:50%;background:var(--accent)}
 .panel-cta{width:100%;margin-top:18px}
+/* CREWMATE: 主CTA（X）は左の主導線に置き、右パネルは図と状態だけにする。
+   上下の余白も締めて、視線が左から主CTAへ一拍で届くようにする */
+main:has(.hero-crew){padding:28px 0 36px}
+.hero-crew{padding:clamp(28px,4vw,44px)}
+.hero-crew .actions{margin-top:24px}
+@media(max-width:760px){main:has(.hero-crew){padding:20px 0 28px}.hero-crew{padding:24px 20px}}
 /* CREWMATE: 図形が集まり、接続線が引かれて止まる。外側.nodeはカーソル反応用。 */
 .fig-link{fill:none;stroke:var(--accent);stroke-width:1.5;opacity:.45}
 .shape{fill:#fff;stroke:var(--accent);stroke-width:2}
@@ -271,25 +282,110 @@ body{background:#fff}
   <a class="nav-link" href="https://mct-official.com/">MCT公式サイト</a>
 </header>
 <main>
-<section class="hero">
+<section class="hero${isCrewmate ? " hero-crew" : ""}">
   <div>
     <h1>${heading}</h1>
     <p class="lead">${lead}</p>
     <p class="copy">${copy}</p>
     <div class="actions">
-      ${xAccount ? `<a class="btn" href="https://mifron.mct-official.com/">Mifronを見る</a><a class="btn" href="https://mct-official.com/">MCT公式サイト</a>` : `<a class="btn primary" href="https://mifron.mct-official.com/">Mifronを見る</a><a class="btn" href="https://mct-official.com/">MCT公式サイト</a>`}
+      ${xAccount ? `<a class="btn primary" href="${xAccount.url}" target="_blank" rel="noopener noreferrer">X ${xAccount.label}</a><a class="btn" href="https://mifron.mct-official.com/">Mifronを見る</a><a class="btn" href="https://mct-official.com/">MCT公式サイト</a>` : `<a class="btn primary" href="https://mifron.mct-official.com/">Mifronを見る</a><a class="btn" href="https://mct-official.com/">MCT公式サイト</a>`}
     </div>
   </div>
   <aside class="panel">
     ${figure}
     <p class="status-line"><span class="status-dot" aria-hidden="true"></span>準備中で、公開日は決まっていません。</p>
-    ${xAccount ? `<a class="btn primary panel-cta" href="${xAccount.url}" target="_blank" rel="noopener noreferrer">X ${xAccount.label}</a>` : ``}
   </aside>
 </section>
 </main>
 <footer><span>© 2026 MCT. All rights reserved.</span><a href="https://mct-official.com/">mct-official.com</a></footer>
 </div>
 <script>
+
+// 3D図（ライブラリなし自前投影）: CREWMATE=3D空間の接続ノード、
+// TEXROOT=軸方向に分解する3Dパーツ。ドラッグで回転、省モーション時は静止。
+(function(){
+var fig=document.querySelector(".figure");
+if(!fig)return;
+var canvas=fig.querySelector(".fig3d");
+if(!canvas||!canvas.getContext)return;
+var ctx=canvas.getContext("2d");
+if(!ctx)return;
+var isCrew=fig.classList.contains("figure-crewmate");
+var accent=getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()||"#03624c";
+var soft=getComputedStyle(document.documentElement).getPropertyValue("--accent-soft").trim()||"#e4f4ee";
+var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var rotY=isCrew?0.5:0.65,rotX=isCrew?-0.28:0.52,targetY=rotY,targetX=rotX;
+var dragging=false,lastX=0,lastY=0,explode=0.35,explodeTarget=0.35,raf=0,visible=true,lastT=0;
+function resize(){var r=canvas.getBoundingClientRect();var dpr=Math.min(2,window.devicePixelRatio||1);
+canvas.width=Math.max(2,Math.round(r.width*dpr));canvas.height=Math.max(2,Math.round(r.height*dpr));}
+function project(p,w,h){var cy=Math.cos(rotY),sy=Math.sin(rotY),cx=Math.cos(rotX),sx=Math.sin(rotX);
+var x=p[0]*cy+p[2]*sy;var z=-p[0]*sy+p[2]*cy;var y=p[1]*cx-z*sx;z=p[1]*sx+z*cx;
+var s=Math.min(w*0.36,h*0.58)*(3.6/(3.6-z));return[w/2+x*s,h/2+y*s,z,s];}
+// CREWMATE: ノードと接続（3D座標）
+var nodes=[[-0.85,-0.35,0.1],[-0.35,-0.62,-0.25],[0.25,-0.45,0.3],[0.8,-0.55,-0.1],
+[-0.6,0.35,-0.3],[0,0.15,0.35],[0.55,0.4,-0.25],[0.95,0.1,0.2],[-0.1,0.65,-0.05],[0.35,-0.05,-0.55]];
+var edges=[[0,1],[1,2],[2,3],[0,4],[1,5],[2,5],[2,6],[3,7],[4,5],[5,6],[6,7],[5,8],[6,8],[1,9],[5,9],[9,6]];
+var shapes=[0,1,2,0,2,1,1,0,2,1]; // 0=円 1=四角 2=ひし形
+function drawCrew(w,h){
+var pts=nodes.map(function(p){return project(p,w,h);});
+ctx.lineWidth=Math.max(1,w/320);
+edges.forEach(function(e){var a=pts[e[0]],b=pts[e[1]];
+ctx.globalAlpha=0.35+Math.max(0,Math.min(1,((a[2]+b[2])/2+0.6)/1.2))*0.5;
+ctx.strokeStyle=accent;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();});
+ctx.globalAlpha=1;
+pts.map(function(p,i){return[p,i];}).sort(function(a,b){return a[0][2]-b[0][2];}).forEach(function(pair){
+var p=pair[0],i=pair[1];var r=p[3]*0.10;
+ctx.beginPath();
+if(shapes[i]===0){ctx.arc(p[0],p[1],r,0,Math.PI*2);}
+else if(shapes[i]===1){ctx.rect(p[0]-r,p[1]-r,r*2,r*2);}
+else{ctx.moveTo(p[0],p[1]-r*1.25);ctx.lineTo(p[0]+r*1.25,p[1]);ctx.lineTo(p[0],p[1]+r*1.25);ctx.lineTo(p[0]-r*1.25,p[1]);ctx.closePath();}
+ctx.fillStyle=i%3===0?accent:(i%3===1?"#fff":soft);ctx.fill();
+ctx.strokeStyle=accent;ctx.lineWidth=Math.max(1.2,w/260);ctx.stroke();});
+}
+// TEXROOT: パーツ（中心Y, 幅, 高さ, 奥行き, 色種別）。explodeで軸方向に離れる
+var parts=[[-0.62,0.95,0.13,0.62,1],[-0.18,0.72,0.3,0.5,0],[0.28,0.85,0.14,0.56,0],[0.62,1.05,0.12,0.66,1]];
+function drawTex(w,h){
+var faces=[];
+parts.forEach(function(part,pi){
+var cy0=part[0]*(0.55+explode*0.85),hw=part[1]/2,hh=part[2]/2,hd=part[3]/2;
+var c=[[-hw,-hh,-hd],[hw,-hh,-hd],[hw,-hh,hd],[-hw,-hh,hd],[-hw,hh,-hd],[hw,hh,-hd],[hw,hh,hd],[-hw,hh,hd]]
+.map(function(p){return project([p[0],p[1]+cy0,p[2]],w,h);});
+var quads=[[0,1,2,3,1],[4,7,6,5,0.55],[3,2,6,7,0.8],[1,0,4,5,0.62],[2,1,5,6,0.7],[0,3,7,4,0.5]];
+quads.forEach(function(q){var pts=[c[q[0]],c[q[1]],c[q[2]],c[q[3]]];
+faces.push({pts:pts,z:pts.reduce(function(s,p){return s+p[2];},0)/4,shade:q[4],soft:part[4]});});
+});
+faces.sort(function(a,b){return a.z-b.z;}).forEach(function(f){
+ctx.beginPath();f.pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});ctx.closePath();
+ctx.globalAlpha=0.25+f.shade*0.75;ctx.fillStyle=f.soft?soft:"#fff";ctx.fill();
+ctx.globalAlpha=1;ctx.strokeStyle=accent;ctx.lineWidth=Math.max(1.1,w/300);ctx.stroke();});
+// 中心軸の補助線
+var a=project([0,-1.05,0],w,h),b=project([0,1.05,0],w,h);
+ctx.globalAlpha=0.35;ctx.strokeStyle="#9aa0aa";ctx.setLineDash([4,4]);
+ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+}
+function draw(){var w=canvas.width,h=canvas.height;if(!w||!h)return;
+ctx.clearRect(0,0,w,h);if(isCrew)drawCrew(w,h);else drawTex(w,h);}
+function tick(t){raf=0;if(!visible)return;var dt=Math.min(50,t-(lastT||t));lastT=t;
+if(!dragging){if(!reduced)targetY+=dt*0.00012;
+rotY+=(targetY-rotY)*0.06;rotX+=(targetX-rotX)*0.06;
+explode+=(explodeTarget-explode)*0.08;draw();raf=requestAnimationFrame(tick);}}
+function kick(){if(!raf&&visible&&!reduced){lastT=0;raf=requestAnimationFrame(tick);}}
+canvas.addEventListener("pointerdown",function(e){dragging=true;lastX=e.clientX;lastY=e.clientY;
+canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener("pointermove",function(e){if(!dragging)return;
+rotY+=(e.clientX-lastX)*0.014;targetY=rotY;
+rotX=Math.max(-1.1,Math.min(1.1,rotX+(e.clientY-lastY)*0.01));targetX=rotX;
+lastX=e.clientX;lastY=e.clientY;draw();});
+function endDrag(){dragging=false;kick();}
+canvas.addEventListener("pointerup",endDrag);
+canvas.addEventListener("pointercancel",endDrag);
+fig.addEventListener("pointerenter",function(){explodeTarget=1;if(reduced){explode=1;draw();}else kick();});
+fig.addEventListener("pointerleave",function(){explodeTarget=0.35;if(reduced){explode=0.35;draw();}else kick();});
+if("IntersectionObserver" in window){new IntersectionObserver(function(es){
+visible=es[0].isIntersecting;if(visible){resize();draw();kick();}}).observe(canvas);}
+window.addEventListener("resize",function(){resize();draw();});
+fig.classList.add("has-3d");resize();draw();kick();
+})();
 (function(){if(matchMedia("(prefers-reduced-motion: reduce)").matches||!matchMedia("(hover: hover) and (pointer: fine)").matches)return;
 document.querySelectorAll(".btn").forEach(function(b){
 b.addEventListener("pointermove",function(e){var r=b.getBoundingClientRect();b.style.transform="translate("+((e.clientX-r.left-r.width/2)*.16).toFixed(1)+"px,"+((e.clientY-r.top-r.height/2)*.28).toFixed(1)+"px)";});

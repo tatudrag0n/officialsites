@@ -713,14 +713,16 @@ body.astra-home .brand-preview {
 body.astra-home .brand-panel {
   position: absolute; inset: 0; display: flex; flex-direction: column;
   opacity: 0; visibility: hidden; transform: translateY(12px); pointer-events: none;
-  transition: opacity .28s cubic-bezier(.22,.61,.24,1),
-              transform .28s cubic-bezier(.22,.61,.24,1),
-              visibility 0s linear .28s;
+  /* 出ていく側は速く消す。残像が次のブランド名に重ならないようにする */
+  transition: opacity .14s ease-out,
+              transform .14s ease-out,
+              visibility 0s linear .14s;
 }
 body.astra-home .brand-panel.is-active {
   opacity: 1; visibility: visible; transform: none; pointer-events: auto;
-  transition: opacity .28s cubic-bezier(.22,.61,.24,1),
-              transform .28s cubic-bezier(.22,.61,.24,1), visibility 0s;
+  /* 入る側は少し遅らせて、消えたあとに立ち上がらせる */
+  transition: opacity .26s cubic-bezier(.22,.61,.24,1) .08s,
+              transform .3s cubic-bezier(.22,.61,.24,1) .08s, visibility 0s;
 }
 body.astra-home .brand-panel-visual { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 body.astra-home .brand-panel-visual::after {
@@ -728,25 +730,48 @@ body.astra-home .brand-panel-visual::after {
   background: var(--panel-brand, var(--ink, #16181d));
 }
 body.astra-home .visual-mifron { --panel-brand: var(--mifron, #5646ff); background: var(--mist, #f4f5f7) url("hero-poster.webp") center / cover no-repeat; }
+body.astra-home .visual-mifron::before {
+  content: "01"; position: absolute; top: 10px; right: 22px; z-index: 1;
+  font-family: "Chakra Petch", sans-serif; font-weight: 700;
+  font-size: clamp(96px, 10vw, 148px); line-height: 1; letter-spacing: -.02em;
+  color: transparent; -webkit-text-stroke: 1.5px var(--mifron, #5646ff);
+  opacity: .3; pointer-events: none;
+}
 body.astra-home .visual-mifron .hero-video {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 1;
 }
 body.astra-home .brand-panel-icon {
-  position: absolute; left: 18px; bottom: 18px; width: 58px; height: 58px; object-fit: contain;
+  position: absolute; left: 20px; bottom: 20px; width: 88px; height: 88px; object-fit: contain;
   background: #fff; border: 1px solid var(--line, #e2e4e8); border-radius: 8px; padding: 6px;
 }
-body.astra-home .visual-crewmate {
-  --panel-brand: var(--crew, #03624c); display: grid; place-items: center; padding: 32px;
-  background: linear-gradient(160deg, var(--crew-soft, #e4f4ee), #fff 62%);
-}
-body.astra-home .brand-panel-wordmark { width: min(82%, 380px); height: auto; }
+/* 準備中ブランドの面: 淡いグラデーションだけだと上半分が空くため、
+   設計図の格子＋大きなロゴ＋インデックス番号で面いっぱいに構成する */
+body.astra-home .visual-crewmate,
 body.astra-home .visual-texroot {
-  --panel-brand: var(--tex, #c25e00); display: grid; place-items: center; padding: 32px;
-  background: linear-gradient(160deg, var(--tex-soft, #fdeee0), #fff 62%);
+  display: grid; place-items: center; padding: 40px 36px;
+  background:
+    linear-gradient(var(--line, #e2e4e8) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line, #e2e4e8) 1px, transparent 1px),
+    linear-gradient(160deg, var(--visual-soft, #f4f5f7), #fff 68%);
+  background-size: 44px 44px, 44px 44px, 100% 100%;
 }
+body.astra-home .visual-crewmate::before,
+body.astra-home .visual-texroot::before {
+  position: absolute; top: 10px; right: 22px; z-index: 0;
+  font-family: "Chakra Petch", sans-serif; font-weight: 700;
+  font-size: clamp(96px, 10vw, 148px); line-height: 1; letter-spacing: -.02em;
+  color: transparent; -webkit-text-stroke: 1.5px var(--panel-brand);
+  opacity: .28; pointer-events: none;
+}
+body.astra-home .visual-crewmate { --panel-brand: var(--crew, #03624c); --visual-soft: var(--crew-soft, #e4f4ee); }
+body.astra-home .visual-crewmate::before { content: "02"; }
+body.astra-home .brand-panel-wordmark { position: relative; z-index: 1; width: min(96%, 540px); height: auto; }
+body.astra-home .visual-texroot { --panel-brand: var(--tex, #c25e00); --visual-soft: var(--tex-soft, #fdeee0); }
+body.astra-home .visual-texroot::before { content: "03"; }
 body.astra-home .brand-panel-texroot {
-  font-family: "Chakra Petch", sans-serif; font-weight: 700; letter-spacing: .05em;
-  font-size: clamp(40px, 4.6vw, 60px); line-height: 1; color: var(--tex, #c25e00);
+  position: relative; z-index: 1;
+  font-family: "Chakra Petch", sans-serif; font-weight: 700; letter-spacing: .04em;
+  font-size: clamp(56px, 6.4vw, 92px); line-height: 1; color: var(--tex, #c25e00);
   background: linear-gradient(92deg, var(--tex, #c25e00), #e07f1a 58%, #8a4300);
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -760,7 +785,7 @@ body.astra-home .brand-panel-desc {
 html:not(.motion-on) body.astra-home .astra-hero:has(.brand-row[data-brand="crewmate"]:is(:hover, :focus-visible)) .brand-panel[data-brand="crewmate"],
 html:not(.motion-on) body.astra-home .astra-hero:has(.brand-row[data-brand="texroot"]:is(:hover, :focus-visible)) .brand-panel[data-brand="texroot"] {
   opacity: 1; visibility: visible; transform: none; pointer-events: auto;
-  transition: opacity .28s cubic-bezier(.22,.61,.24,1), transform .28s cubic-bezier(.22,.61,.24,1), visibility 0s;
+  transition: opacity .26s cubic-bezier(.22,.61,.24,1) .08s, transform .3s cubic-bezier(.22,.61,.24,1) .08s, visibility 0s;
 }
 html:not(.motion-on) body.astra-home .astra-hero:has(.brand-row[data-brand="crewmate"]:is(:hover, :focus-visible), .brand-row[data-brand="texroot"]:is(:hover, :focus-visible)) .brand-panel[data-brand="mifron"] {
   opacity: 0; visibility: hidden; transform: translateY(12px); pointer-events: none;
@@ -775,7 +800,7 @@ html:not(.motion-on) body.astra-home .astra-hero:has(.brand-row[data-brand="crew
   }
   body.astra-home .hero-copy { align-self: start; }
   body.astra-home .brand-preview { min-height: 0; height: 268px; }
-  body.astra-home .brand-panel-icon { width: 46px; height: 46px; left: 14px; bottom: 14px; }
+  body.astra-home .brand-panel-icon { width: 64px; height: 64px; left: 14px; bottom: 14px; }
   body.astra-home .brand-panel-desc { padding: 14px 16px 16px; font-size: 13.5px; line-height: 1.7; }
   body.astra-home .brand-row { grid-template-columns: 36px minmax(0, 1fr) auto 24px; gap: 10px; padding: 16px 6px 16px 12px; }
   body.astra-home .brand-row-name { font-size: 22px; }
@@ -795,4 +820,16 @@ html:not(.motion-on) body.astra-home .astra-hero:has(.brand-row[data-brand="crew
   body.astra-home .brand-row:hover .brand-row-arrow,
   body.astra-home .brand-row:focus-visible .brand-row-arrow { transform: none; }
   body.astra-home .visual-mifron .hero-video { display: none; animation: none; }
+}
+
+/* 3Dプリズム: 3ブランドを3面に持ち、行の選択でその面が正面を向く。
+   canvasが描けない環境では従来の実素材プレビューがそのまま残る */
+body.astra-home .brand-prism{position:absolute;top:14px;left:50%;transform:translateX(-50%);
+  width:min(330px,76%);height:302px;z-index:3;cursor:grab;touch-action:none}
+body.astra-home .brand-prism:active{cursor:grabbing}
+body.astra-home .brand-preview.has-prism .brand-panel-wordmark,
+body.astra-home .brand-preview.has-prism .brand-panel-texroot{opacity:.16}
+body.astra-home .brand-preview.has-prism .brand-panel-icon{opacity:.85}
+@media(max-width:899px){
+  body.astra-home .brand-prism{top:6px;width:min(230px,72%);height:172px}
 }
