@@ -400,7 +400,7 @@
         if (!ok) ok = fallbackCopy(text);
         if (ok) {
           if (copyStatus) { copyStatus.hidden = true; copyStatus.textContent = ''; }
-          showResult('✓コピーしました', true);
+          showResult('✓コピー済み', true);
         } else {
           // 最後の手段: アドレスを選択状態にして手動コピーを促す
           if (addressEl) {
@@ -414,7 +414,7 @@
             copyStatus.textContent = 'コピーできませんでした。アドレスを長押し／選択してコピーしてください。';
             copyStatus.hidden = false;
           }
-          showResult('手動でコピーしてください', false);
+          showResult('手動コピー', false);
         }
       });
     }
