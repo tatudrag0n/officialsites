@@ -870,3 +870,30 @@ body.astra-home .brand-row.mifron .brand-state.is-live{
   background:#fff;border-color:#fff;color:#5b21b6;animation:none}
 body.astra-home .brand-row.mifron .brand-row-arrow{color:#fff}
 body.astra-home .brand-row.mifron:focus-visible{outline:3px solid #7c3aed;outline-offset:3px}
+
+/* PR #161確認の修正（MCT）:
+   1) 主行動は紫塗りのMifron行に一本化し、ヒーローの「Mifronで遊ぶ」は
+      白地の補助ボタンにする（同色・同遷移先の競合をなくす）。
+   2) プリズムを拡大してパネル下半分の空白を埋める（面色はmotion.jsで濃色化）。
+   3) CREWMATE緑/TEXROOT橙は初期表示からドットと左バーで分かるようにする。 */
+body.astra-home .hero-actions .btn{background:#fff;border:1px solid var(--line-strong,#c6c9d1);color:var(--ink,#16181d);box-shadow:none}
+body.astra-home .hero-actions .btn:hover{border-color:var(--mifron,#7c3aed);color:var(--mifron,#7c3aed);box-shadow:none}
+body.astra-home .brand-row-name{display:flex;align-items:center;gap:10px}
+body.astra-home .brand-row-name::before{
+  content:"";flex:none;width:11px;height:11px;border-radius:50%;
+  background:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+body.astra-home .brand-row.mifron .brand-row-name::before{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+body.astra-home .brand-row.crewmate::before,
+body.astra-home .brand-row.texroot::before{transform:scaleY(1);opacity:.55;width:4px}
+body.astra-home .brand-row.crewmate.is-active::before,
+body.astra-home .brand-row.texroot.is-active::before,
+body.astra-home .brand-row.crewmate:hover::before,
+body.astra-home .brand-row.texroot:hover::before,
+body.astra-home .brand-row.crewmate:focus-visible::before,
+body.astra-home .brand-row.texroot:focus-visible::before{opacity:1}
+body.astra-home .brand-prism{top:10px;width:min(440px,88%);height:calc(100% - 108px)}
+body.astra-home .brand-step{top:248px}
+@media(max-width:899px){
+  body.astra-home .brand-prism{top:2px;width:min(286px,82%);height:calc(100% - 74px)}
+  body.astra-home .brand-step{top:92px}
+}
