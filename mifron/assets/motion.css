@@ -880,3 +880,109 @@ body.join-lock{overflow:hidden}
   cursor:grab;touch-action:none;pointer-events:auto}
 .hero-voxel:active{cursor:grabbing}
 @media(max-width:899px){.hero-voxel{width:138px;height:138px;right:6px;bottom:2px}}
+
+/* ============================================================
+   Astra第2次（2026-12-19）+ スマホ欠陥修正
+   1) 単体ブロック→奥行きのあるボクセルジオラマ（展示台つき抽象展示）
+   2) canvasは縦スクロール/ピンチを奪わない
+   3) ドロワー開時に背景が奥へ下がる
+   4) 数字カードをシステム紹介と結ぶ
+   5) メニュー開放時のスクロールロック+行高圧縮
+   6) GAMES/APPSカード86%で次カードを覗かせる
+   ============================================================ */
+
+/* 1+2) ジオラマ canvas: 横長にし、touch-actionで縦スクロールと
+   ピンチズームをブラウザに返す（欠陥1）。横ドラッグだけ回転に使う */
+.hero-voxel{
+  width:clamp(240px,32vw,360px);height:clamp(190px,24vw,270px);
+  right:clamp(10px,3vw,36px);bottom:8px;
+  touch-action:pan-y pinch-zoom;
+}
+/* スマホは右上へ移し、左下のボード文字
+   （.hero-board-sub「Mifron Minecraft / GAMES / Apps」）と重ねない（欠陥2） */
+@media(max-width:899px){
+  .hero-voxel{
+    width:min(148px,44vw);height:min(104px,31vw);
+    top:6px;right:6px;bottom:auto;
+  }
+}
+
+/* 3) 参加ドロワー: 開いている間、背景（main/フッター）が奥へ下がる。
+   ヘッダーは57pxの配置を守るため動かさない */
+body.studio-page main,body.studio-page .footer{
+  transition:transform var(--dur-3,280ms) var(--ease-out,ease);
+}
+body.studio-page.join-lock main,body.studio-page.join-lock .footer{
+  transform:scale(.975);transform-origin:50% 0;
+}
+/* コピー失敗の事実表示（JSが文面を入れて表示する） */
+.join-copy-status{
+  margin:10px 0 0;padding:10px 12px;border-left:3px solid var(--mifron,#5646ff);
+  background:var(--mist,#f4f5f7);border-radius:0 8px 8px 0;
+  font-size:13px;line-height:1.7;color:var(--ink,#16181d);
+}
+.join-copy-status[hidden]{display:none}
+
+/* 4) 数字カード: 上にシステム名、下に既存文面の説明。
+   上のシステム一覧ストリップと罫で結び、数字だけ浮かせない */
+.summary-systems{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;
+  margin:0 0 18px;padding:14px 18px;text-align:left;
+  border:1px solid var(--line,#e3e4e0);border-radius:8px;background:#fff;
+  font-size:14px;font-weight:700;color:var(--ink,#16181d);
+}
+.summary-systems-label{
+  font-size:12px;letter-spacing:.08em;color:var(--mifron,#5646ff);
+  padding-right:18px;border-right:1px solid var(--line,#e3e4e0);
+}
+.summary-grid{counter-reset:summary-card}
+body.studio-page .summary-card{counter-increment:summary-card}
+body.studio-page .summary-card .summary-label{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  margin:0 0 12px;font-size:13px;font-weight:700;letter-spacing:.06em;
+  color:var(--muted,#545962);
+}
+body.studio-page .summary-card .summary-label::after{
+  content:"0" counter(summary-card);
+  font-family:"Chakra Petch",sans-serif;font-size:13px;letter-spacing:.1em;
+  color:#b9bcc4;
+}
+body.studio-page .summary-card b{display:block}
+body.studio-page .summary-card .summary-note{
+  display:block;margin-top:12px;font-size:13.5px;line-height:1.75;
+  color:var(--muted,#545962);letter-spacing:0;
+}
+@media(max-width:640px){
+  .summary-systems{gap:6px 12px;padding:12px 14px;font-size:13px}
+  .summary-systems-label{padding-right:12px}
+  body.studio-page .summary-card{padding:18px}
+}
+
+/* 5) スマホメニュー（欠陥4）: 開放中は背面スクロールを止め
+   （body.menu-lock は motion.js が .open / aria-expanded を監視して付ける）、
+   リンク行高を44px（タップ下限）まで詰めて占有を減らす */
+@media(max-width:899px){
+  body.menu-lock{overflow:hidden}
+  .nav-links{padding:6px var(--shell-pad,20px) 10px;gap:2px}
+  body.studio-page .nav-links a{
+    display:flex;align-items:center;min-height:44px;
+    padding:10px 4px;line-height:1.3;
+  }
+}
+
+/* 6) GAMES/APPSカード（欠陥7）: スマホでは行幅の約86%にし、
+   次のカードが約34px覗いて横スクロールできることが分かる。
+   タブ+横スクロールは維持。右端のフェードで覗きを消さない */
+@media(max-width:640px){
+  #panel-games .row-card,#panel-apps .row-card{flex:0 0 86%}
+  #panel-games .project-row,#panel-apps .project-row{
+    gap:12px;padding-inline:2px;
+    -webkit-mask-image:none;mask-image:none;
+  }
+}
+
+/* 7) reduced-motion: 結果は即時。背景後退もしない */
+@media(prefers-reduced-motion:reduce){
+  body.studio-page main,body.studio-page .footer{transition:none}
+  body.studio-page.join-lock main,body.studio-page.join-lock .footer{transform:none}
+}
