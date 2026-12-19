@@ -64,7 +64,7 @@ function preparationResponse(name) {
 <g class="part part-base"><g class="part-in" style="--dy:20px;--d:0s"><rect class="part-shape part-soft" x="84" y="140" width="152" height="14"/><circle class="hole" cx="98" cy="147" r="3.5"/><circle class="hole" cx="222" cy="147" r="3.5"/><path class="thin" d="M104 154V164M216 154V164"/></g></g>
 <g class="part part-side"><g class="part-in" style="--dx:-16px;--d:.08s"><circle class="part-shape" cx="76" cy="90" r="9"/><path class="thin" d="M76 84V96M70 90H82"/></g></g>
 <g class="part part-side"><g class="part-in" style="--dx:16px;--d:.08s"><circle class="part-shape" cx="244" cy="90" r="9"/><path class="thin" d="M244 84V96M238 90H250"/></g></g>
-</svg><div class="explode-ctl"><span>組立</span><input class="explode-range" type="range" min="0" max="1" step="0.01" value="0.25" aria-label="分解量"><span>分解</span><button type="button" class="explode-reset">リセット</button></div></div>`;
+</svg><p class="fig-hint">ドラッグで回転</p><div class="explode-ctl"><span>組立</span><input class="explode-range" type="range" min="0" max="1" step="0.01" value="0.25" aria-label="分解量"><span>分解</span><button type="button" class="explode-reset">リセット</button></div></div>`;
 
   const html = `<!doctype html>
 <html lang="ja">
@@ -312,6 +312,21 @@ main:has(.hero-crew){padding:28px 0 36px}
 .explode-reset:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* Astra形: 大きな見出し。CREWMATEはワードマーク画像なのでTEXROOT文字見出しに効く */
 .hero h1{letter-spacing:-.01em}
+
+/* PR #161確認の修正: TEXROOTスライダーを長く・掴みやすくし、回転操作を案内する。
+   リセットを2行目へ落としてトラックに全幅を与え、つまみと当たり判定を大きくする。 */
+.fig-hint{display:none;margin:2px 2px 8px;color:var(--muted);font-size:12.5px;font-weight:700;letter-spacing:.04em}
+.figure.has-3d .fig-hint{display:block}
+.figure.has-3d .explode-ctl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px;width:100%;margin:0 0 12px;padding:10px 14px;border-radius:14px;font-size:13px}
+.explode-range{width:100%;height:44px;padding:0;appearance:none;-webkit-appearance:none;background:transparent}
+.explode-range::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent-soft))}
+.explode-range::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 4px 12px -4px rgba(22,24,29,.45);cursor:grab}
+.explode-range::-webkit-slider-thumb:active{cursor:grabbing}
+.explode-range::-moz-range-track{height:8px;border-radius:999px;background:var(--accent-soft)}
+.explode-range::-moz-range-progress{height:8px;border-radius:999px;background:var(--accent)}
+.explode-range::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 4px 12px -4px rgba(22,24,29,.45);cursor:grab}
+.explode-range:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:999px}
+.explode-reset{grid-column:1/-1;justify-self:end}
 </style>
 </head>
 <body>
