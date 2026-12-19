@@ -986,3 +986,14 @@ body.studio-page .summary-card .summary-note{
   body.studio-page main,body.studio-page .footer{transition:none}
   body.studio-page.join-lock main,body.studio-page.join-lock .footer{transform:none}
 }
+
+/* GAMESカードの覗き（デスクトップ）: 340px×3枚+gapで内幅1060pxが
+   ぴったり埋まり、次カードが1pxも見えずフェードだけになっていた。
+   カード幅を行幅から逆算し、3枚+次カード約56pxが実際に覗く形にする。
+   右端フェードは最後の28pxだけの補助に落とす。 */
+@media(min-width:900px){
+  #panel-games .row-card{flex:0 0 calc((100% - 112px)/3)}
+  #panel-games .project-row{
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+    mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+}

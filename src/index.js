@@ -25,8 +25,20 @@ function preparationResponse(name) {
   // 少し引き寄せられる。TEXROOT「分解して観察」はスライダーで分解量を決める。
   // どちらも常時回転せず、操作したときだけ描画する。SVGはcanvas不可時の完成形。
   const ease = isCrewmate ? "cubic-bezier(.22,1,.36,1)" : "cubic-bezier(.4,0,.2,1)";
-  const nodeButtons = Array.from({ length: 8 }, (_, i) =>
-    `<button type="button" class="node-btn" data-node="${i}" aria-pressed="false" aria-label="ノード${i + 1}を選択">${i + 1}</button>`
+  // ノード選択ボタンは番号ではなく、canvas上の立体と同じ形状アイコンで示す。
+  // 順序は下の nodeTypes（sphere/cube/ring/octa/tetra/cylinder/prism/cone）と一致。
+  const nodeShapes = [
+    ["球", '<circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="8" ry="3.2"/>'],
+    ["立方体", '<rect x="5" y="7" width="12" height="12"/><path d="M5 7l3-3h12v12l-3 3M20 4l-3 3M17 19v-9"/>'],
+    ["リング", '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.8"/>'],
+    ["八面体", '<path d="M12 3l8 9-8 9-8-9z"/><path d="M4 12h16M12 3v18"/>'],
+    ["四面体", '<path d="M12 4l9 16H3z"/><path d="M12 4L8 20M12 13l9 7M12 13L3 20"/>'],
+    ["円柱", '<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8V6"/>'],
+    ["六角柱", '<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 3v18M4.2 7.5L12 12l7.8-4.5"/>'],
+    ["円錐", '<path d="M12 3l7 15H5z"/><ellipse cx="12" cy="18" rx="7" ry="2.4"/>'],
+  ];
+  const nodeButtons = `<span class="node-ctl-label">ノードを選ぶ</span>` + nodeShapes.map(([label, icon], i) =>
+    `<button type="button" class="node-btn" data-node="${i}" aria-pressed="false" title="${label}のノード" aria-label="${label}のノードを選択"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true" focusable="false">${icon}</svg></button>`
   ).join("");
   const figure = isCrewmate
     ? `<div class="figure figure-crewmate"><canvas class="fig3d" tabindex="0" title="ドラッグで回転" aria-label="接続図。ドラッグまたは矢印キーで回転し、タップでノードを選択"></canvas><svg viewBox="0 0 320 196" focusable="false" role="presentation" aria-hidden="true">
@@ -234,9 +246,9 @@ body{background:#fff}
    分解量・傾きに応じて引くよう下のdrawCrew/drawTexで調整している。 */
 .fig3d{display:none;width:100%;height:auto;aspect-ratio:320/300;cursor:grab;touch-action:pan-y pinch-zoom}
 .fig3d:active{cursor:grabbing}
-.figure.has-3d svg{display:none}
+.figure.has-3d>svg{display:none}
 .figure.has-3d .fig3d{display:block}
-.figure svg{display:block;width:100%;height:auto}
+.figure>svg{display:block;width:100%;height:auto}
 .status-line{display:flex;align-items:flex-start;gap:10px;margin:0;font-size:14px;font-weight:600;line-height:1.7}
 .status-dot{flex:none;width:8px;height:8px;margin-top:9px;border-radius:50%;background:var(--accent)}
 .panel-cta{width:100%;margin-top:18px}
@@ -281,9 +293,12 @@ main:has(.hero-crew){padding:28px 0 36px}
 .hero-crew .status-line{border-top:1px solid var(--line);padding-top:12px}
 @media(max-width:760px){.hero-crew{grid-template-columns:1fr;gap:20px}}
 /* ノード選択ボタン（キーボード用）。canvasが描ける場合のみ出す。 */
-.node-ctl{display:none;gap:6px;flex-wrap:wrap;margin:2px 0 12px}
+.node-ctl{display:none;gap:6px;flex-wrap:wrap;align-items:center;margin:2px 0 12px}
 .figure.has-3d .node-ctl{display:flex}
-.node-btn{width:30px;height:30px;padding:0;border:1px solid var(--line-strong);border-radius:50%;background:#fff;color:var(--muted);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.node-ctl-label{font-size:12px;font-weight:600;color:var(--muted);margin-right:2px}
+.node-btn{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line-strong);border-radius:50%;background:#fff;color:var(--accent);font-family:inherit;cursor:pointer}
+.node-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.node-btn svg{display:block}
 .node-btn:hover{border-color:var(--accent);color:var(--accent)}
 .node-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 /* 分解スライダー。主CTAより弱く、小さなラベルと細い操作部にする。 */
