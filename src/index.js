@@ -224,8 +224,11 @@ body{background:#fff}
 .btn:hover{box-shadow:none}
 .btn::after{display:none}
 .figure{margin:0 0 14px;padding:4px;border:1px solid var(--line);border-radius:6px;background:#fff}
-/* 3D図: canvasが描けるときだけSVGと差し替える（描けない環境ではSVGの完成形が残る） */
-.fig3d{display:none;width:100%;height:auto;aspect-ratio:320/232;cursor:grab;touch-action:none}
+/* 3D図: canvasが描けるときだけSVGと差し替える（描けない環境ではSVGの完成形が残る）。
+   描画物の広がりはほぼ正方形なので、canvasは320/300と縦に余裕を持たせる
+   （320/232では回転・分解の途中で上下が切れた）。投影スケールとズームは
+   分解量・傾きに応じて引くよう下のdrawCrew/drawTexで調整している。 */
+.fig3d{display:none;width:100%;height:auto;aspect-ratio:320/300;cursor:grab;touch-action:none}
 .fig3d:active{cursor:grabbing}
 .figure.has-3d svg{display:none}
 .figure.has-3d .fig3d{display:block}
@@ -320,13 +323,13 @@ function resize(){var r=canvas.getBoundingClientRect();var dpr=Math.min(2,window
 canvas.width=Math.max(2,Math.round(r.width*dpr));canvas.height=Math.max(2,Math.round(r.height*dpr));}
 function project(p,w,h){var cy=Math.cos(rotY),sy=Math.sin(rotY),cx=Math.cos(rotX),sx=Math.sin(rotX);
 var x=p[0]*cy+p[2]*sy;var z=-p[0]*sy+p[2]*cy;var y=p[1]*cx-z*sx;z=p[1]*sx+z*cx;
-var s=(isCrew?Math.min(w*0.43,h*0.66):Math.min(w*0.40,h*0.58))*(3.6/(3.6-z))*zoom;return[w/2+x*s,h/2+y*s,z,s];}
+var s=Math.min(w*0.40,h*0.50)*(3.6/(3.6-z))*zoom;return[w/2+x*s,h/2+y*s,z,s];}
 // CREWMATE: ノードと接続（3D座標）
 var nodes=[[-0.88,-0.38,0.18],[-0.36,-0.66,-0.45],[0.26,-0.48,0.55],[0.82,-0.58,-0.2],
 [-0.62,0.38,-0.55],[0,0.16,0.62],[0.56,0.42,-0.45],[0.96,0.1,0.35],[-0.1,0.68,-0.1],[0.36,-0.06,-0.85]];
 var edges=[[0,1],[1,2],[2,3],[0,4],[1,5],[2,5],[2,6],[3,7],[4,5],[5,6],[6,7],[5,8],[6,8],[1,9],[5,9],[9,6]];
 var shapes=[0,1,2,0,2,1,1,0,2,1]; // 0=円 1=四角 2=ひし形
-function drawCrew(w,h){zoom=1;
+function drawCrew(w,h){zoom=1-0.10*Math.min(1,Math.abs(rotX+0.40)/0.8);
 var pts=nodes.map(function(p){return project(p,w,h);});
 edges.forEach(function(e){var a=pts[e[0]],b=pts[e[1]];
 var dn=Math.max(0,Math.min(1,((a[2]+b[2])/2+0.85)/1.7));
@@ -346,7 +349,7 @@ ctx.globalAlpha=1;
 }
 // TEXROOT: パーツ（中心Y, 幅, 高さ, 奥行き, 色種別）。explodeで軸方向に離れる
 var parts=[[-0.74,1.34,0.22,0.92,1],[-0.24,1.02,0.46,0.74,0],[0.34,1.2,0.24,0.84,0],[0.78,1.5,0.2,0.98,1]];
-function drawTex(w,h){zoom=1/(0.96+explode*0.46);
+function drawTex(w,h){zoom=(1/(0.98+explode*0.56))*(1-0.10*Math.min(1,Math.abs(rotX-0.52)/0.8));
 var faces=[];
 parts.forEach(function(part,pi){
 var cy0=part[0]*(0.48+explode*1.15),hw=part[1]/2,hh=part[2]/2,hd=part[3]/2;
@@ -361,7 +364,7 @@ ctx.beginPath();f.pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p
 ctx.globalAlpha=0.25+f.shade*0.75;ctx.fillStyle=f.soft?soft:"#fff";ctx.fill();
 ctx.globalAlpha=1;ctx.strokeStyle=accent;ctx.lineWidth=Math.max(1.6,w/220);ctx.stroke();});
 // 中心軸の補助線
-var a=project([0,-1.28,0],w,h),b=project([0,1.28,0],w,h);
+var ax=0.82+explode*0.52;var a=project([0,-ax,0],w,h),b=project([0,ax,0],w,h);
 ctx.globalAlpha=0.35;ctx.strokeStyle="#9aa0aa";ctx.setLineDash([4,4]);
 ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
 }
