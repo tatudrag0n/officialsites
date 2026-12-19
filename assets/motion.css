@@ -922,3 +922,27 @@ body.astra-home .brand-step{z-index:6}
      ステップボタンも上へ寄せて重なりをなくす */
   body.astra-home .brand-step{top:60px}
 }
+
+/* LP強化（2026-12-19）: MCT末尾に公開中Mifronへの導線と参加条件を再掲 */
+.lp-end-panel{display:grid;grid-template-columns:minmax(0,1.2fr) auto;gap:clamp(24px,4vw,56px);
+  align-items:center;padding:clamp(28px,4vw,48px);border:1px solid var(--line,#e3e4e0);
+  border-radius:8px;background:#fff}
+.lp-end-panel h2{margin:0 0 12px}
+.lp-end-panel p{line-height:1.85;color:var(--muted,#545962)}
+.lp-end-actions{display:flex;flex-direction:column;gap:12px;min-width:220px}
+.lp-end-primary{background:var(--mifron,#7c3aed)!important;border-color:var(--mifron,#7c3aed)!important;color:#fff!important}
+.join-conditions{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.join-conditions li{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;
+  border:1px solid var(--line,#e3e4e0);border-left:3px solid var(--mifron,#7c3aed);
+  border-radius:0 8px 8px 0;background:#fff;font-size:13px;font-weight:700;
+  line-height:1.4;color:var(--ink,#16181d)}
+.join-conditions code{font-family:"Chakra Petch",monospace;font-size:13px;
+  color:var(--mifron,#7c3aed);word-break:break-all}
+@media(max-width:899px){
+  .lp-end-panel{grid-template-columns:minmax(0,1fr)}
+  .lp-end-actions{min-width:0}
+}
+@media(max-width:640px){
+  .join-conditions{gap:6px}
+  .join-conditions li{padding:7px 10px;font-size:12.5px}
+}
