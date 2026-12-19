@@ -1197,3 +1197,43 @@ body.studio-page .contact-panel-actions .btn-quiet{background:transparent;color:
 body.studio-page .contact-panel-actions .btn-quiet:hover{background:transparent;
   color:var(--mifron,#7c3aed);border-color:transparent}
 .footer-brand img,.mct-logo-inline{background:transparent;border:0;box-shadow:none;mix-blend-mode:multiply}
+
+/* PR #167確認の修正（2026-12-19）Mifron側
+   1) フッターをMCT側と揃える（白地+透過multiply）
+   2) ドロワー階層: 手順01 Discordを主、最上部コピーは補助。ポートもコピー可
+   4) コピーチップ/ボタンの幅固定でレイアウトシフト防止
+   5) 末尾CTAの余白と左右分断を締める */
+body.studio-page .footer{background:#fff}
+body.studio-page .footer-brand img,body.studio-page .mct-logo-inline{
+  background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;mix-blend-mode:multiply}
+.join-conditions .copy-mark,.join-port-copy .copy-mark{
+  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+  min-width:76px;text-align:center}
+.join-copy{min-width:108px;min-height:48px}
+.join-address-row{align-items:center}
+.join-copy{background:#fff;color:var(--mifron,#7c3aed);box-shadow:none}
+.join-copy:hover{background:var(--mifron-soft,#f1eaff)}
+.join-copy.is-done{background:var(--mifron-soft,#f1eaff);color:var(--mifron,#7c3aed)}
+.join-step-discord{display:flex;width:100%;justify-content:center;min-height:56px;
+  font-size:16px;background:linear-gradient(120deg,#7c3aed,#5b21b6)!important;color:#fff!important;
+  border-color:transparent!important;box-shadow:0 16px 32px -14px rgba(124,58,237,.65)}
+.join-port-copy{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;
+  font:inherit;font-weight:700;color:inherit;cursor:pointer;padding:4px 0;white-space:nowrap}
+.join-port-copy code{font-family:"Chakra Petch",monospace;font-size:15px;color:var(--mifron,#7c3aed)}
+.join-port-copy .copy-mark{font-size:11px;font-weight:700;color:var(--mifron,#7c3aed);
+  border:1px solid currentColor;border-radius:999px;padding:2px 8px}
+.join-port-copy:hover .copy-mark,.join-port-copy.is-done .copy-mark{background:var(--mifron-soft,#f1eaff)}
+.join-port-copy:focus-visible{outline:3px solid var(--mifron,#7c3aed);outline-offset:2px}
+body.studio-page .contact-panel{gap:clamp(18px,3vw,36px);padding:clamp(22px,3vw,32px)}
+body.studio-page .contact-panel-actions{gap:10px;min-width:240px}
+@media(max-width:899px){
+  body.studio-page .contact-panel-actions{min-width:0}
+  .join-copy{min-width:104px}
+}
+.join-conditions li.is-copy{max-width:100%}
+.join-conditions li.is-copy button{max-width:100%}
+@media(max-width:640px){
+  .join-conditions li.is-copy button{gap:4px;padding:7px 8px}
+  .join-conditions code{font-size:11.5px}
+  .join-conditions .copy-mark,.join-port-copy .copy-mark{padding:2px 6px}
+}

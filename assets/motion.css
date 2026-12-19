@@ -982,3 +982,30 @@ body.astra-home .brand-panel-icon{background:transparent;border-color:transparen
   .lp-end{padding-top:36px;padding-bottom:44px}
   .join-conditions li.is-copy button{font-size:12.5px;padding:7px 10px}
 }
+
+/* PR #167確認の修正（2026-12-19）MCT側
+   3) 末尾CTAにDiscord導線（Discord→Mifronの順序）
+   4) コピーチップの幅固定でレイアウトシフト防止
+   5) 末尾CTAの余白と左右分断を締める */
+.join-conditions .copy-mark{display:inline-flex;align-items:center;justify-content:center;
+  box-sizing:border-box;min-width:76px;text-align:center}
+.lp-end{padding-top:32px;padding-bottom:40px}
+.lp-end-panel{gap:clamp(18px,3vw,36px);padding:clamp(22px,3vw,32px)}
+.lp-end-actions{gap:10px;min-width:240px}
+.lp-end-secondary{background:#fff!important;color:var(--ink,#16181d)!important;
+  border:1px solid var(--line-strong,#c6c9d1)!important;box-shadow:none!important}
+.lp-end-secondary:hover{border-color:var(--mifron,#7c3aed)!important;color:var(--mifron,#7c3aed)!important}
+.lp-end-quiet{justify-self:center;font-size:13px;font-weight:700;color:var(--muted,#545962);
+  text-decoration:underline;text-underline-offset:4px;padding:4px 8px}
+.lp-end-quiet:hover{color:var(--mifron,#7c3aed)}
+@media(max-width:899px){
+  .lp-end{padding-top:28px;padding-bottom:36px}
+  .lp-end-actions{min-width:0}
+}
+.join-conditions li.is-copy{max-width:100%}
+.join-conditions li.is-copy button{max-width:100%}
+@media(max-width:640px){
+  .join-conditions li.is-copy button{gap:4px;padding:7px 8px}
+  .join-conditions code{font-size:11.5px}
+  .join-conditions .copy-mark{padding:2px 6px}
+}

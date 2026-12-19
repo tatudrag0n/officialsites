@@ -72,12 +72,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const mark = button.querySelector('.copy-mark');
       if (mark) {
         const original = mark.textContent;
-        mark.textContent = ok ? '✓ コピーしました' : 'コピーできません';
+        mark.textContent = ok ? '✓コピー済み' : 'コピー不可';
         button.classList.toggle('is-done', ok);
         window.setTimeout(() => { mark.textContent = original; button.classList.remove('is-done'); }, 1600);
       } else {
         const original = button.textContent;
-        button.textContent = ok ? 'コピーしました' : 'コピーできません';
+        button.textContent = ok ? 'コピーしました' : 'コピー不可';
         window.setTimeout(() => { button.textContent = original; }, 1600);
       }
     });
