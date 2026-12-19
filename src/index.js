@@ -315,8 +315,9 @@ main:has(.hero-crew){padding:28px 0 36px}
 
 /* PR #161確認の修正: TEXROOTスライダーを長く・掴みやすくし、回転操作を案内する。
    リセットを2行目へ落としてトラックに全幅を与え、つまみと当たり判定を大きくする。 */
-.fig-hint{display:none;margin:2px 2px 8px;color:var(--muted);font-size:12.5px;font-weight:700;letter-spacing:.04em}
-.figure.has-3d .fig-hint{display:block}
+.fig-hint{display:none;margin:4px 2px 10px;color:var(--ink);font-size:14.5px;font-weight:700;letter-spacing:.04em;background:var(--accent-soft);border:1px solid var(--accent);border-radius:999px;padding:7px 14px 7px 11px;width:fit-content;align-items:center;gap:8px}
+.fig-hint::before{content:"\2194";color:var(--accent);font-size:17px;line-height:1;font-weight:800}
+.figure.has-3d .fig-hint{display:inline-flex}
 .figure.has-3d .explode-ctl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px;width:100%;margin:0 0 12px;padding:10px 14px;border-radius:14px;font-size:13px}
 .explode-range{width:100%;height:44px;padding:0;appearance:none;-webkit-appearance:none;background:transparent}
 .explode-range::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent-soft))}
