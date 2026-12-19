@@ -811,22 +811,25 @@ body.astra-home .brand-prism:active{cursor:grabbing}
 body.astra-home .brand-preview.has-prism .brand-panel-wordmark,
 body.astra-home .brand-preview.has-prism .brand-panel-texroot{opacity:.16}
 body.astra-home .brand-preview.has-prism .brand-panel-icon{opacity:.85}
-/* スマホの左右ボタン: ドラッグしなくても前後の面へ切り替えられる。
-   デスクトップは行hover/focusとドラッグがあるため出さない。 */
-body.astra-home .brand-step{display:none}
+/* 左右ボタン: プリズム面切替の明示操作。デスクトップでもスマホでも
+   パネル端に常時表示する（44px）。行hover/focus・ドラッグと併用できる。 */
+body.astra-home .brand-step{
+  position:absolute;top:165px;transform:translateY(-50%);z-index:4;
+  display:grid;place-items:center;width:44px;height:44px;padding:0;
+  border:1px solid var(--line-strong,#c6c9d1);border-radius:8px;
+  background:rgba(255,255,255,.92);color:var(--ink,#16181d);
+  font:inherit;font-size:24px;line-height:1;cursor:pointer;
+  transition:transform .12s ease,background-color .12s ease,border-color .12s ease}
+body.astra-home .brand-step-prev{left:12px}
+body.astra-home .brand-step-next{right:12px}
+body.astra-home .brand-step:hover{background:#fff;border-color:var(--ink,#16181d)}
+body.astra-home .brand-step:active{transform:translateY(-50%) scale(.96);background:#fff}
+body.astra-home .brand-step:focus-visible{outline:2px solid var(--ink,#16181d);outline-offset:2px}
 @media(max-width:899px){
   body.astra-home .brand-prism{top:6px;width:min(230px,72%);height:172px}
-  body.astra-home .brand-step{
-    position:absolute;top:88px;transform:translateY(-50%);z-index:4;
-    display:grid;place-items:center;width:44px;height:44px;padding:0;
-    border:1px solid var(--line-strong,#c6c9d1);border-radius:8px;
-    background:rgba(255,255,255,.92);color:var(--ink,#16181d);
-    font:inherit;font-size:24px;line-height:1;cursor:pointer;
-    transition:transform .12s ease,background-color .12s ease}
+  body.astra-home .brand-step{top:88px}
   body.astra-home .brand-step-prev{left:10px}
   body.astra-home .brand-step-next{right:10px}
-  body.astra-home .brand-step:active{transform:translateY(-50%) scale(.96);background:#fff}
-  body.astra-home .brand-step:focus-visible{outline:2px solid var(--ink,#16181d);outline-offset:2px}
 }
 @media(prefers-reduced-motion:reduce){
   body.astra-home .brand-step{transition:none}
