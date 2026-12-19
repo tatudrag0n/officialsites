@@ -73,6 +73,153 @@
     activate(panelBrands.has(initial) ? initial : rows[0].dataset.brand);
   };
 
+
+  /* ---------- 3Dブランドプリズム（本体トップ） ----------
+     ライブラリなしの自前3D投影。三角柱の3面＝3ブランド。
+     行hover/focus（preview[data-active]）でその面が正面を向くよう回転し、
+     ドラッグでも回せる。省モーション時は静止画として描く。 */
+  const initBrandPrism = () => {
+    const canvas = document.querySelector('.brand-prism');
+    const preview = document.querySelector('.brand-preview');
+    if (!canvas || !preview || !canvas.getContext) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const faces = [
+      { brand: 'mifron', label: 'Mifron', no: '01', fill: '#eeecff', edge: '#5646ff', ink: '#2b1fb8' },
+      { brand: 'crewmate', label: 'CREWMATE', no: '02', fill: '#e4f4ee', edge: '#03624c', ink: '#03402f' },
+      { brand: 'texroot', label: 'TEXROOT', no: '03', fill: '#fdeee0', edge: '#c25e00', ink: '#8a4300' }
+    ];
+    const targetFor = (brand) => {
+      const i = Math.max(0, faces.findIndex((f) => f.brand === brand));
+      // 正面ぴったりだと平面に見えるため、少し斜めで止めて奥行きを見せる
+      return (60 + i * 120) * Math.PI / 180 + 0.34;
+    };
+    let rotY = targetFor(preview.dataset.active);
+    let targetY = rotY;
+    let rotX = -0.30;
+    let dragging = false;
+    let lastX = 0, lastY = 0, raf = 0, visible = true;
+
+    const resize = () => {
+      const r = canvas.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.max(2, Math.round(r.width * dpr));
+      canvas.height = Math.max(2, Math.round(r.height * dpr));
+    };
+    const project = (p, w, h) => {
+      const cy = Math.cos(rotY), sy = Math.sin(rotY);
+      const cx = Math.cos(rotX), sx = Math.sin(rotX);
+      const x = p[0] * cy + p[2] * sy;
+      let z = -p[0] * sy + p[2] * cy;
+      const y = p[1] * cx - z * sx;
+      z = p[1] * sx + z * cx;
+      const s = Math.min(w, h) * 0.40 * (3.4 / (3.4 - z));
+      return [w / 2 + x * s, h / 2 + y * s, z, s];
+    };
+    const draw = () => {
+      const w = canvas.width, h = canvas.height;
+      if (!w || !h) return;
+      ctx.clearRect(0, 0, w, h);
+      const R = 1, H = 0.62;
+      const verts = [90, 210, 330].map((deg) => {
+        const a = deg * Math.PI / 180;
+        return [Math.cos(a) * R, Math.sin(a) * R];
+      });
+      const quads = faces.map((face, i) => {
+        const a = verts[i], b = verts[(i + 1) % 3];
+        const pts3 = [[a[0], -H, a[1]], [b[0], -H, b[1]], [b[0], H, b[1]], [a[0], H, a[1]]];
+        const pts = pts3.map((p) => project(p, w, h));
+        const z = pts.reduce((sum, p) => sum + p[2], 0) / 4;
+        return { face, pts, z };
+      }).sort((p, q) => p.z - q.z);
+      // 上面（三角形の蓋）
+      const cap = verts.map((v) => project([v[0], -H, v[1]], w, h));
+      ctx.beginPath();
+      cap.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255,255,255,.82)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(22,24,29,.35)';
+      ctx.lineWidth = Math.max(1, w / 330);
+      ctx.stroke();
+      quads.forEach(({ face, pts, z }) => {
+        const front = Math.max(0, Math.min(1, (z + 0.55) / 1.1));
+        ctx.beginPath();
+        pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+        ctx.closePath();
+        ctx.globalAlpha = 0.10 + front * 0.90;
+        ctx.fillStyle = face.fill;
+        ctx.fill();
+        ctx.strokeStyle = face.edge;
+        ctx.lineWidth = Math.max(1.2, w / 240) * (0.6 + front * 0.7);
+        ctx.stroke();
+        if (front > 0.55) {
+          const cxp = pts.reduce((s, p) => s + p[0], 0) / 4;
+          const cyp = pts.reduce((s, p) => s + p[1], 0) / 4;
+          const scale = pts[0][3];
+          ctx.globalAlpha = front;
+          ctx.fillStyle = face.edge;
+          ctx.textAlign = 'center';
+          ctx.font = '700 ' + Math.round(scale * 0.30) + 'px "Chakra Petch", sans-serif';
+          ctx.fillText(face.no, cxp, cyp - scale * 0.10);
+          ctx.fillStyle = face.ink;
+          const labelSize = face.label.length > 7 ? 0.20 : 0.27;
+          ctx.font = '700 ' + Math.round(scale * labelSize) + 'px "Chakra Petch", sans-serif';
+          ctx.fillText(face.label, cxp, cyp + scale * 0.24);
+        }
+        ctx.globalAlpha = 1;
+      });
+    };
+    const tick = () => {
+      raf = 0;
+      let diff = targetY - rotY;
+      diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+      if (!dragging && Math.abs(diff) > 0.0015) {
+        rotY += diff * 0.085;
+        draw();
+        raf = requestAnimationFrame(tick);
+      } else if (!dragging) {
+        rotY = targetY;
+        draw();
+      }
+    };
+    const kick = () => { if (!raf && visible) raf = requestAnimationFrame(tick); };
+    new MutationObserver(() => {
+      targetY = targetFor(preview.dataset.active);
+      if (reducedMotion) { rotY = targetY; draw(); } else kick();
+    }).observe(preview, { attributes: true, attributeFilter: ['data-active'] });
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      rotY += (e.clientX - lastX) * 0.012;
+      rotX = Math.max(-0.7, Math.min(0.35, rotX + (e.clientY - lastY) * 0.006));
+      lastX = e.clientX; lastY = e.clientY;
+      draw();
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      // 離したら選択中のブランド面へ戻る
+      targetY = targetFor(preview.dataset.active);
+      if (reducedMotion) { rotY = targetY; rotX = -0.30; draw(); } else kick();
+    };
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        visible = entries[0].isIntersecting;
+        if (visible) { resize(); draw(); kick(); }
+      }).observe(canvas);
+    }
+    window.addEventListener('resize', () => { resize(); draw(); });
+    preview.classList.add('has-prism');
+    resize();
+    draw();
+  };
+
   /* ---------- 旧 Segmented（.brand-grid があるページだけ） ---------- */
   const initSegmented = () => {
     const grid = document.querySelector('.brand-grid');
@@ -351,6 +498,7 @@
     document.documentElement.classList.add('motion-on');
     [
       initBrandIndex,
+      initBrandPrism,
       initSegmented,
       initReveal,
       initProgress,
