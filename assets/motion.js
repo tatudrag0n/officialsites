@@ -91,12 +91,13 @@
     ];
     const targetFor = (brand) => {
       const i = Math.max(0, faces.findIndex((f) => f.brand === brand));
-      // 正面ぴったりだと平面に見えるため、少し斜めで止めて奥行きを見せる
-      return (60 + i * 120) * Math.PI / 180 + 0.34;
+      // 落ち着いたら正面へ吸着させる（隣の面の縁がわずかに見える微傾きだけ残し、
+      // 台形の歪みで文字が読めなくなる角度では止めない）。奥行きは回転中に見せる。
+      return (60 + i * 120) * Math.PI / 180 + 0.05;
     };
     let rotY = targetFor(preview.dataset.active);
     let targetY = rotY;
-    let rotX = -0.30;
+    let rotX = -0.16;
     let dragging = false;
     let lastX = 0, lastY = 0, raf = 0, visible = true;
 
@@ -157,6 +158,11 @@
           const cxp = pts.reduce((s, p) => s + p[0], 0) / 4;
           const cyp = pts.reduce((s, p) => s + p[1], 0) / 4;
           const scale = pts[0][3];
+          ctx.save();
+          ctx.translate(cxp, cyp);
+          // 面の傾きに合わせて文字も横に詰める（正面では等倍＝歪みなし）
+          ctx.scale(0.72 + front * 0.28, 1);
+          ctx.translate(-cxp, -cyp);
           ctx.globalAlpha = front;
           ctx.fillStyle = face.edge;
           ctx.textAlign = 'center';
@@ -166,6 +172,7 @@
           const labelSize = face.label.length > 7 ? 0.20 : 0.27;
           ctx.font = '700 ' + Math.round(scale * labelSize) + 'px "Chakra Petch", sans-serif';
           ctx.fillText(face.label, cxp, cyp + scale * 0.24);
+          ctx.restore();
         }
         ctx.globalAlpha = 1;
       });
@@ -176,11 +183,22 @@
       diff = Math.atan2(Math.sin(diff), Math.cos(diff));
       if (!dragging && Math.abs(diff) > 0.0015) {
         rotY += diff * 0.085;
+        // 回転中は上から覗く角度を深くして蓋と隣面で奥行きを見せ、
+        // 吸着に近づくほど浅く戻して文字面を正面に近づける
+        const transitX = -0.16 - Math.min(0.30, Math.abs(diff) * 0.34);
+        rotX += (transitX - rotX) * 0.10;
         draw();
         raf = requestAnimationFrame(tick);
       } else if (!dragging) {
         rotY = targetY;
-        draw();
+        if (Math.abs(rotX + 0.22) > 0.002) {
+          rotX += (-0.16 - rotX) * 0.12;
+          draw();
+          raf = requestAnimationFrame(tick);
+        } else {
+          rotX = -0.16;
+          draw();
+        }
       }
     };
     const kick = () => { if (!raf && visible) raf = requestAnimationFrame(tick); };
@@ -204,7 +222,7 @@
       dragging = false;
       // 離したら選択中のブランド面へ戻る
       targetY = targetFor(preview.dataset.active);
-      if (reducedMotion) { rotY = targetY; rotX = -0.30; draw(); } else kick();
+      if (reducedMotion) { rotY = targetY; rotX = -0.16; draw(); } else kick();
     };
     canvas.addEventListener('pointerup', endDrag);
     canvas.addEventListener('pointercancel', endDrag);
