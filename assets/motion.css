@@ -330,7 +330,7 @@ body.studio-page .orbit { top: 92px; bottom: auto; right: 56px; }
 .cursor-glow {
   position: absolute; left: 0; top: 0; width: 380px; height: 380px; border-radius: 50%;
   pointer-events: none; z-index: 0; opacity: 0; transition: opacity .45s ease;
-  background: radial-gradient(circle, rgba(86,70,255,.13), rgba(3,98,76,.07) 45%, transparent 68%);
+  background: radial-gradient(circle, rgba(124,58,237,.13), rgba(3,98,76,.07) 45%, transparent 68%);
 }
 @media (min-width: 900px) { .nav-links { position: relative; } }
 .nav-pill {
@@ -410,21 +410,21 @@ html.motion-on .reveal {
    ============================================================ */
 :root{--spring:cubic-bezier(.34,1.4,.64,1);--ease:cubic-bezier(.22,.61,.24,1)}
 body{background:
-  radial-gradient(720px 420px at 88% -120px,rgba(86,70,255,.10),transparent 65%),
+  radial-gradient(720px 420px at 88% -120px,rgba(124,58,237,.10),transparent 65%),
   radial-gradient(560px 380px at -120px 240px,rgba(3,98,76,.07),transparent 65%),
   #fff}
 .hero{padding:clamp(40px,6vw,76px) 0 clamp(44px,6vw,72px)}
 .hero-grid{align-items:center}
 @media(min-width:900px){.hero-grid{grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr);gap:clamp(40px,5vw,72px)}}
 .kicker{display:inline-flex;align-items:center;gap:10px}
-.kicker::before{content:"";width:26px;height:3px;border-radius:2px;background:var(--mifron,#5646ff);transform-origin:left;animation:kicker-line .7s var(--ease) both}
+.kicker::before{content:"";width:26px;height:3px;border-radius:2px;background:var(--mifron,#7c3aed);transform-origin:left;animation:kicker-line .7s var(--ease) both}
 @keyframes kicker-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .hero h1{font-size:clamp(46px,7.2vw,84px);line-height:1.08;letter-spacing:.005em}
 .hero .lead{font-size:clamp(16.5px,1.6vw,19px);line-height:1.85;max-width:33em}
 .hero-actions{margin-top:34px;align-items:center}
 .hero-actions .btn{min-height:54px;padding:0 26px;font-size:15.5px;border-radius:12px}
 .btn.primary{box-shadow:0 14px 28px -14px rgba(22,24,29,.55)}
-.btn.primary:hover{box-shadow:0 18px 34px -14px rgba(86,70,255,.55)}
+.btn.primary:hover{box-shadow:0 18px 34px -14px rgba(124,58,237,.55)}
 .hero-media{border-radius:20px;box-shadow:0 34px 64px -32px rgba(22,24,29,.45)}
 body:not(.studio-page) .hero-media{aspect-ratio:4/3}
 .hero-video{animation:hero-zoom 18s ease-in-out infinite alternate}
@@ -450,7 +450,7 @@ body:not(.studio-page) .hero-board{animation:board-float 6.5s ease-in-out infini
 .brand-card:hover::before{transform:scaleX(1)}
 .brand-card p{flex:1;font-size:14.5px;line-height:1.85}
 .brand-card .go{margin-top:20px;font-weight:700}
-.brand-card.mifron{background:linear-gradient(160deg,rgba(86,70,255,.08),#fff 55%)}
+.brand-card.mifron{background:linear-gradient(160deg,rgba(124,58,237,.08),#fff 55%)}
 .brand-card.crewmate{background:linear-gradient(160deg,rgba(3,98,76,.07),#fff 55%)}
 .brand-card.texroot{background:linear-gradient(160deg,rgba(194,94,0,.07),#fff 55%)}
 .brand-card.is-dim,.project-card.is-dim{opacity:1;filter:none}
@@ -537,7 +537,7 @@ html.motion-on .reveal.in{transform:none}
 .brand-card::after,.row-card::after,.summary-card::after{
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
   background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),
-    color-mix(in srgb,var(--brand,var(--mifron,#5646ff)) 10%,transparent),transparent 65%);
+    color-mix(in srgb,var(--brand,var(--mifron,#7c3aed)) 10%,transparent),transparent 65%);
   opacity:0;transition:opacity .3s ease}
 .brand-card:hover::after,.row-card:hover::after,.summary-card:hover::after{opacity:1}
 .brand-card>*,.row-card>*,.value-card>*,.summary-card>*{position:relative;z-index:1}
@@ -562,7 +562,7 @@ a:hover .go span,.brand-card:hover .go span,.row-card:hover .go span{transform:t
 .hero-board-list{position:relative}
 .hero-board-list::before{
   content:"";position:absolute;left:11px;top:14px;bottom:14px;width:2px;border-radius:2px;
-  background:linear-gradient(180deg,#5646ff,#03624c,#c25e00);
+  background:linear-gradient(180deg,#7c3aed,#03624c,#c25e00);
   transform-origin:top;animation:rail-draw .9s cubic-bezier(.22,.61,.24,1) .35s both}
 @keyframes rail-draw{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .hero-board-list li{animation:board-in .5s cubic-bezier(.22,.61,.24,1) both}
@@ -576,14 +576,14 @@ a:hover .go span,.brand-card:hover .go span,.row-card:hover .go span{transform:t
   /* styles.css の 2026-11-24 見直し層が display:none!important で消していたため、
      ここで明示的に復活させる。描かれた後は残る（both で最終状態を保持） */
   content:"";display:block!important;position:absolute;left:0;right:0;bottom:.02em;height:.16em;border-radius:999px;
-  background:linear-gradient(90deg,#5646ff,#03624c,#c25e00);opacity:.55;z-index:-1;
+  background:linear-gradient(90deg,#7c3aed,#03624c,#c25e00);opacity:.55;z-index:-1;
   transform-origin:left;animation:rail-draw-x .7s cubic-bezier(.22,.61,.24,1) .55s both}
 @keyframes rail-draw-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 /* 数字カード: 下線バーが伸びて量を伝える（カウントアップはJS） */
 .summary-card{overflow:hidden}
 .summary-card::before{
   content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;
-  background:var(--mifron,#5646ff);transform-origin:left;transform:scaleX(0);
+  background:var(--mifron,#7c3aed);transform-origin:left;transform:scaleX(0);
   transition:transform .9s cubic-bezier(.22,.61,.24,1) .15s}
 .summary-card.in::before{transform:scaleX(1)}
 /* 価値カード: 出現時に上辺の線が描かれる */
@@ -614,7 +614,7 @@ a:hover .go span,.brand-card:hover .go span,.row-card:hover .go span{transform:t
 .row-progress{height:3px;border-radius:999px;background:var(--line,#e2e4e8);
   margin-top:2px;overflow:hidden}
 .row-progress i{display:block;height:100%;border-radius:999px;
-  background:var(--mifron,#5646ff);transform-origin:left;transform:scaleX(0);
+  background:var(--mifron,#7c3aed);transform-origin:left;transform:scaleX(0);
   transition:transform .18s ease-out}
 @media(max-width:899px){
   .tab-pill{height:48px}
@@ -665,7 +665,7 @@ body.astra-home .brand-row {
   border-bottom: 1px solid var(--line, #e2e4e8); border-radius: 0;
   transition: background-color .24s cubic-bezier(.22,.61,.24,1);
 }
-body.astra-home .brand-row.mifron   { --brand: var(--mifron, #5646ff); --brand-soft: var(--mifron-soft, #eeecff); }
+body.astra-home .brand-row.mifron   { --brand: var(--mifron, #7c3aed); --brand-soft: var(--mifron-soft, #eeecff); }
 body.astra-home .brand-row.crewmate { --brand: var(--crew, #03624c);   --brand-soft: var(--crew-soft, #e4f4ee); }
 body.astra-home .brand-row.texroot  { --brand: var(--tex, #c25e00);    --brand-soft: var(--tex-soft, #fdeee0); }
 /* 左端のブランド色バー: 選択中の行と右プレビューの関係を示す */
@@ -723,7 +723,7 @@ body.astra-home .brand-panel-visual::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
   background: var(--panel-brand, var(--ink, #16181d));
 }
-body.astra-home .visual-mifron { --panel-brand: var(--mifron, #5646ff); background: var(--mist, #f4f5f7) url("hero-poster.webp") center / cover no-repeat; }
+body.astra-home .visual-mifron { --panel-brand: var(--mifron, #7c3aed); background: var(--mist, #f4f5f7) url("hero-poster.webp") center / cover no-repeat; }
 body.astra-home .visual-mifron .hero-video {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 1;
 }
@@ -835,3 +835,38 @@ body.astra-home .brand-step:focus-visible{outline:2px solid var(--ink,#16181d);o
   body.astra-home .brand-step{transition:none}
   body.astra-home .brand-step:active{transform:translateY(-50%)}
 }
+
+/* ============================================================
+   Astra形だけ（2026-12-19）を取り込む層
+   情報なしで作らせた形のうち、紫・大きな見出し・ドットグリッド・
+   公開中行の塗りつぶしを実コンテンツに適用する。
+   紫は本人の好み（「俺は紫がすきだ」）。MCT/Mifronの主アクセントを
+   インディゴ#7c3aedから紫#7c3aedへ寄せ、CREWMATE緑/TEXROOT橙の
+   識別色は残す（3ブランドの区別が情報そのもののため）。
+   ============================================================ */
+:root{--mifron:#7c3aed;--mifron-soft:#f1eaff}
+body.astra-home .hero{
+  background-image:radial-gradient(rgba(124,58,237,.16) 1.2px,transparent 1.35px);
+  background-size:22px 22px;background-position:11px 11px}
+body.astra-home .hero h1{font-size:clamp(52px,5.6vw,80px);line-height:1.06;letter-spacing:-.01em}
+@media(max-width:899px){body.astra-home .hero h1{font-size:clamp(44px,12.5vw,56px)}}
+body.astra-home .hero h1 em{color:var(--mifron)}
+body.astra-home .hero h1 em::after{background:linear-gradient(90deg,#7c3aed,#03624c,#c25e00)}
+body.astra-home .kicker{color:var(--mifron)}
+body.astra-home .btn.primary{background:linear-gradient(120deg,#7c3aed,#5b21b6);border-color:transparent;color:#fff}
+body.astra-home .btn.primary:hover{box-shadow:0 18px 34px -14px rgba(124,58,237,.55)}
+/* 公開中（Mifron）行は塗りつぶして主行動にする。準備中2行は白地のまま補助に落とす */
+body.astra-home .brand-row.mifron{
+  background:linear-gradient(120deg,#7c3aed,#5b21b6);color:#fff;
+  border-radius:12px;padding-left:20px;padding-right:14px;
+  box-shadow:0 20px 38px -22px rgba(91,33,182,.75)}
+body.astra-home .brand-row.mifron:hover,
+body.astra-home .brand-row.mifron.is-active,
+body.astra-home .brand-row.mifron:focus-visible{
+  background:linear-gradient(120deg,#8b46f5,#6d28d9)}
+body.astra-home .brand-row.mifron::before{display:none}
+body.astra-home .brand-row.mifron .brand-row-tag{color:rgba(255,255,255,.86)}
+body.astra-home .brand-row.mifron .brand-state.is-live{
+  background:#fff;border-color:#fff;color:#5b21b6;animation:none}
+body.astra-home .brand-row.mifron .brand-row-arrow{color:#fff}
+body.astra-home .brand-row.mifron:focus-visible{outline:3px solid #7c3aed;outline-offset:3px}

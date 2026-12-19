@@ -128,7 +128,7 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const faces = [
-      { brand: 'mifron', label: 'Mifron', fill: '#eeecff', edge: '#5646ff', ink: '#2b1fb8' },
+      { brand: 'mifron', label: 'Mifron', fill: '#eeecff', edge: '#7c3aed', ink: '#2b1fb8' },
       { brand: 'crewmate', label: 'CREWMATE', fill: '#e4f4ee', edge: '#03624c', ink: '#03402f' },
       { brand: 'texroot', label: 'TEXROOT', fill: '#fdeee0', edge: '#c25e00', ink: '#8a4300' }
     ];

@@ -600,7 +600,7 @@
       ctx.clearRect(0, 0, w, h);
       // 展示の破線リングと四隅の枠（図面のような合図）
       ctx.save();
-      ctx.strokeStyle = 'rgba(86,70,255,.30)';
+      ctx.strokeStyle = 'rgba(124,58,237,.30)';
       ctx.lineWidth = Math.max(1, w / 360);
       ctx.setLineDash([w * 0.014, w * 0.01]);
       ctx.beginPath();
