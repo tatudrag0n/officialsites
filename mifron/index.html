@@ -45,11 +45,11 @@
   <link rel="icon" href="assets/mifron-favicon.png">
   <link rel="icon" type="image/webp" href="assets/mifron-favicon-64.webp">
   <link rel="preload" href="assets/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/styles.css?v=20261219k">
-  <link rel="stylesheet" href="assets/motion.css?v=20261219k">
+  <link rel="stylesheet" href="assets/styles.css?v=20261219l">
+  <link rel="stylesheet" href="assets/motion.css?v=20261219l">
   <script src="assets/config.js" defer></script>
   <script src="assets/site.js" defer></script>
-  <script src="assets/motion.js?v=20261219k" defer></script>
+  <script src="assets/motion.js?v=20261219l" defer></script>
 </head>
 <body class="studio-page">
   <a class="skip" href="#main">本文へ移動</a>
@@ -100,6 +100,12 @@
             <a class="btn discord" data-discord href="#">Discordに参加</a>
             <a class="btn" href="#projects">Projectsを見る</a>
           </div>
+          <ul class="join-conditions" aria-label="参加条件">
+            <li>Java版／統合版対応</li>
+            <li>参加にはDiscord認証が必要</li>
+            <li>アドレス <code>play.mct-official.com</code></li>
+            <li>統合版ポート <code>19132</code></li>
+          </ul>
         </div>
         <aside class="hero-status" aria-label="概要">
           <p class="status-line"><span class="dot dot-live" aria-hidden="true"></span>概要</p>
@@ -394,10 +400,17 @@
             <p class="eyebrow">参加</p>
             <h2>参加する</h2>
             <p>参加と認証はDiscordで行います。Mifron Minecraftのサーバーアドレスは <strong data-join-value="java">play.mct-official.com</strong> です。</p>
+            <ul class="join-conditions" aria-label="参加条件">
+              <li>Java版／統合版対応</li>
+              <li>参加にはDiscord認証が必要</li>
+              <li>アドレス <code>play.mct-official.com</code></li>
+              <li>統合版ポート <code>19132</code></li>
+            </ul>
           </div>
           <div class="contact-panel-actions">
+            <a class="btn primary" href="./minecraft.html">Mifron Minecraftをプレイ</a>
+            <button class="btn join-open" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="join-drawer">参加方法</button>
             <a class="btn discord" data-discord href="#">Discordに参加</a>
-            <a class="btn" href="#projects">Projectsを見る</a>
           </div>
         </div>
       </div>
