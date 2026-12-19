@@ -1295,3 +1295,16 @@ body.studio-page .hero-copy .join-conditions li.is-copy button{padding:7px 8px;g
 body.studio-page .hero-copy .join-conditions .copy-mark{min-width:64px}
 /* 手順02内では幅が狭くなるため、アドレスが切れない大きさに */
 .join-steps .join-address{font-size:13.5px;padding:12px 10px}
+
+/* 実ワールド素材（2026-12-19: 本番ワールドをボットでスキャンし描画）。
+   キービジュアル映像と抽象ジオラマを差し替え、実際の城・城壁・家並みを見せる */
+body.studio-page .hero-world{position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:50% 42%;display:block;
+  animation:hero-zoom 24s ease-in-out infinite alternate}
+body.studio-page .hero-world-label{position:absolute;right:14px;bottom:12px;z-index:4;margin:0;
+  padding:4px 10px;border-radius:999px;background:rgba(22,24,29,.62);color:#fff;
+  font-size:11.5px;font-weight:700;letter-spacing:.06em;pointer-events:none}
+@media (prefers-reduced-motion: reduce){
+  body.studio-page .hero-world{animation:none}
+}
+body.studio-page .hero-media{background-image:url("hero-world.webp")}
