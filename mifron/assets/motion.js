@@ -299,6 +299,7 @@
     if (!backdrop || !drawer || !openers.length) return;
     const closeBtn = $('[data-join-close]', drawer);
     const copyBtn = $('[data-join-copy]', drawer);
+    const copyStatus = $('[data-join-copy-status]', drawer);
     const addressEl = $('#join-address', drawer);
 
     // アドレスは config.js を正とし、無ければマークアップの値をそのまま使う
@@ -323,6 +324,7 @@
       if (closeTimer) { window.clearTimeout(closeTimer); closeTimer = null; }
       backdrop.hidden = false;
       void backdrop.offsetWidth; // 遷移の開始状態を確定させる
+      if (copyStatus) { copyStatus.hidden = true; copyStatus.textContent = ''; }
       backdrop.classList.add('is-open');
       document.body.classList.add('join-lock');
       openers.forEach((btn) => btn.setAttribute('aria-expanded', 'true'));
@@ -397,6 +399,7 @@
         }
         if (!ok) ok = fallbackCopy(text);
         if (ok) {
+          if (copyStatus) { copyStatus.hidden = true; copyStatus.textContent = ''; }
           showResult('✓コピーしました', true);
         } else {
           // 最後の手段: アドレスを選択状態にして手動コピーを促す
@@ -407,121 +410,344 @@
             selection.removeAllRanges();
             selection.addRange(range);
           }
+          if (copyStatus) {
+            copyStatus.textContent = 'コピーできませんでした。アドレスを長押し／選択してコピーしてください。';
+            copyStatus.hidden = false;
+          }
           showResult('手動でコピーしてください', false);
         }
       });
     }
   })();
 
-  /* ---------- 3Dボクセルブロック（ヒーロー） ----------
-     ライブラリなしの自前3D投影。草ブロックを4×4ボクセル面で描く。
-     ゆっくり自動回転し、ドラッグで回せる。省モーション時は静止。 */
+  /* ---------- メニュー開放時のスクロールロック（スマホ欠陥4） ----------
+     メニュー開閉自体は site.js 側。ここでは .open / aria-expanded を
+     監視し、開放中だけ body.menu-lock を付ける（CSS側でスマホ幅のみ有効）。 */
+  (() => {
+    const panel = $('#nav-panel');
+    const button = $('.menu');
+    if (!panel && !button) return;
+    const sync = () => {
+      const open = (panel && panel.classList.contains('open')) ||
+        (button && button.getAttribute('aria-expanded') === 'true');
+      document.body.classList.toggle('menu-lock', Boolean(open));
+    };
+    if ('MutationObserver' in window) {
+      const observer = new MutationObserver(sync);
+      if (panel) observer.observe(panel, { attributes: true, attributeFilter: ['class'] });
+      if (button) observer.observe(button, { attributes: true, attributeFilter: ['aria-expanded'] });
+    }
+    if (button) button.addEventListener('click', () => window.requestAnimationFrame(sync));
+    sync();
+  })();
+
+  /* ---------- ボクセルジオラマ（ヒーロー） ----------
+     実ワールドの素材ではなく、展示台の上に置いた抽象ジオラマとして描く:
+     前景（低く濃い）/ 中景（主役の塔と橋・木）/ 後景（淡いシルエット）の
+     3層 + 浮遊する小片 + 破線リング + 四隅の枠。面は光源方向で明度を付ける。
+     自動回転はしない。ドラッグで回し、離したら短い慣性
+     （時定数55ms ≒ 120–200msで収束）で止まる。静止中は描画しない。
+     reduced-motion では慣性なしでその場に止まる。DPR上限2。 */
   (() => {
     const canvas = document.querySelector('.hero-voxel');
     if (!canvas || !canvas.getContext) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    let rotY = 0.7, rotX = -0.42, velY = 0, dragging = false;
-    let lastX = 0, lastY = 0, visible = true, raf = 0, lastT = 0;
+    const ROT_X_MIN = -1.05;
+    const ROT_X_MAX = 0.35;
+    let rotY = 0.62;
+    let rotX = -0.38;
+    let velY = 0; // rad/ms
+    let velX = 0;
+    let dragging = false;
+    let visible = true;
+    let raf = 0;
+    let lastT = 0;
+    let lastX = 0;
+    let lastY = 0;
+    let lastMoveT = 0;
+
     const resize = () => {
       const r = canvas.getBoundingClientRect();
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.max(2, Math.round(r.width * dpr));
       canvas.height = Math.max(2, Math.round(r.height * dpr));
     };
-    const project = (p, w, h) => {
-      const cy = Math.cos(rotY), sy = Math.sin(rotY);
-      const cx = Math.cos(rotX), sx = Math.sin(rotX);
+
+    /* 素材: top / side / bottom の色バリエーション。upper がある素材は
+       側面上部だけその色になる（草ブロックの縁）。 */
+    const GRASS_TOP = [[86, 172, 62], [76, 158, 54], [96, 186, 70], [70, 148, 50]];
+    const DIRT = [[134, 96, 67], [121, 85, 58], [146, 106, 74], [112, 78, 52]];
+    const MAT = {
+      grass: { top: GRASS_TOP, upper: GRASS_TOP, side: DIRT, bottom: DIRT },
+      dirt: { top: DIRT, side: DIRT, bottom: DIRT },
+      stone: { top: [[168, 172, 180], [156, 161, 170]], side: [[148, 153, 162], [138, 143, 152], [158, 162, 170]], bottom: [[120, 125, 134]] },
+      stoneDark: { top: [[128, 133, 144]], side: [[112, 117, 128], [102, 107, 118]], bottom: [[88, 92, 102]] },
+      wood: { top: [[150, 116, 78]], side: [[122, 90, 58], [110, 80, 50]], bottom: [[96, 70, 44]] },
+      leaf: { top: [[62, 140, 66], [54, 128, 58]], side: [[50, 120, 56], [44, 108, 50]], bottom: [[38, 94, 44]] },
+      indigo: { top: [[110, 96, 255]], side: [[86, 70, 255], [76, 60, 232]], bottom: [[62, 50, 200]] },
+      dark: { top: [[44, 46, 54]], side: [[36, 38, 46]], bottom: [[28, 30, 38]] },
+      plinth: { top: [[244, 245, 247]], side: [[214, 216, 222]], bottom: [[190, 193, 200]] },
+      plinthEdge: { top: [[86, 70, 255]], side: [[64, 54, 196]], bottom: [[52, 44, 168]] },
+      paleGrass: { top: [[168, 205, 158]], upper: [[168, 205, 158]], side: [[196, 178, 158]], bottom: [[178, 160, 140]] },
+      paleStone: { top: [[206, 209, 218]], side: [[194, 198, 208]], bottom: [[176, 180, 190]] }
+    };
+
+    /* ジオラマ構成。y は下向き正、地面（展示台上面）は y=1.55、
+       ボクセル中心は 1.05 / 0.05 / -0.95 / -1.95。layer: 0前景 1中景 2後景 */
+    const boxes = [];
+    const addBox = (x, y, z, sx, sy, sz, mat, layer, only) => {
+      boxes.push({ x, y, z, sx, sy, sz, mat, layer, only });
+    };
+    const addVoxel = (x, y, z, mat, layer, s = 0.96) => addBox(x, y, z, s, s, s, mat, layer);
+    const column = (x, z, height, mat, capMat, layer) => {
+      for (let i = 0; i < height; i++) {
+        addVoxel(x, 1.05 - i, z, capMat && i === height - 1 ? capMat : mat, layer);
+      }
+    };
+
+    // 展示台（抽象展示であることを形で示す）。上面はタイル分割して
+    // 構造物との前後関係（描画順）が場所ごとに正しくなるようにする
+    for (let ix = 0; ix < 8; ix++) {
+      for (let iz = 0; iz < 5; iz++) {
+        addBox(-3.2375 + ix * 0.925, 1.61, -1.92 + iz * 0.96, 0.925, 0.02, 0.96, 'plinth', 1, 'top');
+        addBox(-3.45625 + ix * 0.9875, 1.96, -2.08 + iz * 1.04, 0.9875, 0.02, 1.04, 'plinthEdge', 1, 'top');
+      }
+    }
+    addBox(0, 1.78, 2.39, 7.4, 0.36, 0.02, 'plinth', 1, 'side');
+    addBox(0, 1.78, -2.39, 7.4, 0.36, 0.02, 'plinth', 1, 'side');
+    addBox(-3.69, 1.78, 0, 0.02, 0.36, 4.8, 'plinth', 1, 'side');
+    addBox(3.69, 1.78, 0, 0.02, 0.36, 4.8, 'plinth', 1, 'side');
+    addBox(0, 2.04, 2.59, 7.9, 0.18, 0.02, 'plinthEdge', 1, 'side');
+    addBox(0, 2.04, -2.59, 7.9, 0.18, 0.02, 'plinthEdge', 1, 'side');
+    addBox(-3.94, 2.04, 0, 0.02, 0.18, 5.2, 'plinthEdge', 1, 'side');
+    addBox(3.94, 2.04, 0, 0.02, 0.18, 5.2, 'plinthEdge', 1, 'side');
+    // 後景: 淡いシルエットの丘と塔
+    column(-3.0, -1.7, 2, 'paleStone', 'paleGrass', 2);
+    column(-2.0, -1.85, 3, 'paleStone', 'paleGrass', 2);
+    column(2.1, -1.85, 2, 'paleStone', 'paleGrass', 2);
+    column(3.05, -1.7, 3, 'paleStone', 'paleGrass', 2);
+    [-1.0, 0, 1.0].forEach((x) => addVoxel(x, 1.05, -1.9, 'paleGrass', 2));
+    // 中景・主役: 高さの違う2塔 + 橋 + 中央の塔（シルエットで読める形）
+    column(-1.7, -0.4, 4, 'stone', 'grass', 1);
+    column(1.2, -0.5, 3, 'stone', 'grass', 1);
+    column(-0.25, -1.05, 3, 'stoneDark', 'grass', 1);
+    addVoxel(-0.7, -0.95, -0.45, 'stone', 1);
+    addVoxel(0.25, -0.95, -0.45, 'stone', 1);
+    // 中景・テラスと木
+    [-2.7, -1.7, -0.7, 0.3, 1.3].forEach((x) => addVoxel(x, 1.05, 0.55, 'grass', 1));
+    column(2.35, 0.35, 2, 'wood', null, 1);
+    [[2.35, -0.95, 0.35], [1.85, -0.95, 0.35], [2.85, -0.95, 0.35],
+     [2.35, -0.95, -0.15], [2.35, -0.95, 0.85], [2.35, -1.95, 0.35]
+    ].forEach(([x, y, z]) => addVoxel(x, y, z, 'leaf', 1));
+    // ブランド色の差し色と扉（面に貼る薄い板）
+    addBox(-1.7, -0.95, 0.13, 0.34, 0.62, 0.08, 'indigo', 1);
+    addBox(1.2, 0.05, 0.03, 0.34, 0.62, 0.08, 'indigo', 1);
+    addBox(-0.25, -0.95, -0.52, 0.3, 0.5, 0.08, 'indigo', 1);
+    addBox(-0.25, 1.12, -0.52, 0.42, 0.72, 0.08, 'dark', 1);
+    // 前景: 両隅の低い草ブロックで奥行きの手前を作る（主役を隠さない高さ）
+    addVoxel(-2.85, 1.05, 1.55, 'grass', 0);
+    addVoxel(-2.85, 0.36, 1.55, 'indigo', 0, 0.42);
+    addVoxel(-1.85, 1.3, 1.7, 'grass', 0, 0.5);
+    addVoxel(2.9, 1.05, 1.5, 'grass', 0);
+    addVoxel(2.9, 0.36, 1.5, 'leaf', 0, 0.42);
+    // 浮遊する小片（実景ではなく展示模型である合図）
+    addVoxel(-3.1, -2.35, -0.6, 'indigo', 2, 0.36);
+    addVoxel(3.05, -2.6, 0.2, 'grass', 1, 0.4);
+    addVoxel(0.9, -3.05, -1.3, 'indigo', 2, 0.3);
+    addVoxel(-0.9, -2.8, 0.9, 'leaf', 0, 0.28);
+
+    const FACES = [
+      { n: [0, -1, 0], kind: 'top', c: [[-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1]] },
+      { n: [0, 1, 0], kind: 'bottom', c: [[-1, 1, 1], [1, 1, 1], [1, 1, -1], [-1, 1, -1]] },
+      { n: [0, 0, 1], kind: 'side', c: [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]] },
+      { n: [0, 0, -1], kind: 'side', c: [[1, -1, -1], [-1, -1, -1], [-1, 1, -1], [1, 1, -1]] },
+      { n: [1, 0, 0], kind: 'side', c: [[1, -1, 1], [1, -1, -1], [1, 1, -1], [1, 1, 1]] },
+      { n: [-1, 0, 0], kind: 'side', c: [[-1, -1, -1], [-1, -1, 1], [-1, 1, 1], [-1, 1, -1]] }
+    ];
+    const LIGHT = [-0.42, -0.78, 0.46]; // 左上前からの光（ほぼ単位ベクトル）
+
+    const rotate = (p) => {
+      const cy = Math.cos(rotY);
+      const sy = Math.sin(rotY);
+      const cx = Math.cos(rotX);
+      const sx = Math.sin(rotX);
       const x = p[0] * cy + p[2] * sy;
       let z = -p[0] * sy + p[2] * cy;
       const y = p[1] * cx - z * sx;
       z = p[1] * sx + z * cx;
-      const s = Math.min(w, h) * 0.36 * (3.6 / (3.6 - z));
-      return [w / 2 + x * s, h / 2 + y * s, z];
+      return [x, y, z];
     };
-    // 面定義: 法線と、面内2軸。色は草ブロック（上面=草、側面=土+草の縁）
-    const FACES = [
-      { n: [0, -1, 0], u: [1, 0, 0], v: [0, 0, 1], kind: 'top', shade: 1 },
-      { n: [0, 1, 0], u: [1, 0, 0], v: [0, 0, -1], kind: 'bottom', shade: 0.45 },
-      { n: [0, 0, 1], u: [1, 0, 0], v: [0, 1, 0], kind: 'side', shade: 0.82 },
-      { n: [0, 0, -1], u: [-1, 0, 0], v: [0, 1, 0], kind: 'side', shade: 0.62 },
-      { n: [1, 0, 0], u: [0, 0, -1], v: [0, 1, 0], kind: 'side', shade: 0.72 },
-      { n: [-1, 0, 0], u: [0, 0, 1], v: [0, 1, 0], kind: 'side', shade: 0.55 }
-    ];
-    const cellColor = (kind, i, j, shade) => {
-      const seed = (i * 7 + j * 13 + i * j * 3) % 5;
-      let rgb;
-      if (kind === 'top') rgb = [[86, 172, 62], [76, 158, 54], [96, 186, 70], [70, 148, 50], [90, 178, 66]][seed];
-      else if (kind === 'side' && j === 0) rgb = [[86, 172, 62], [76, 158, 54], [96, 186, 70], [70, 148, 50], [90, 178, 66]][seed];
-      else rgb = [[134, 96, 67], [121, 85, 58], [146, 106, 74], [112, 78, 52], [128, 92, 64]][seed];
-      return 'rgb(' + rgb.map((c) => Math.round(c * shade)).join(',') + ')';
+
+    const faceColor = (box, face, faceIndex) => {
+      const mat = MAT[box.mat];
+      const variants = mat[face.kind] || mat.side;
+      const seed = Math.abs(Math.round(box.x * 7 + box.y * 13 + box.z * 17 + faceIndex * 3));
+      let rgb = variants[seed % variants.length];
+      const n = rotate(face.n);
+      const dot = n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2];
+      let shade = 0.55 + 0.45 * Math.max(0, dot);
+      if (face.kind === 'bottom') shade *= 0.55;
+      if (box.layer === 2) rgb = rgb.map((c) => Math.round(c + (240 - c) * 0.32)); // 後景は淡く
+      if (box.layer === 0) shade *= 0.97; // 前景はわずかに濃く
+      return 'rgb(' + rgb.map((c) => Math.min(255, Math.round(c * shade))).join(',') + ')';
     };
+
     const draw = () => {
-      const w = canvas.width, h = canvas.height;
+      const w = canvas.width;
+      const h = canvas.height;
       if (!w || !h) return;
       ctx.clearRect(0, 0, w, h);
-      const N = 4, cells = [];
-      FACES.forEach((face) => {
-        for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-          const corner = (a, b) => [0, 1, 2].map((k) =>
-            face.n[k] * 0.5 + face.u[k] * (a / N - 0.5) + face.v[k] * (b / N - 0.5));
-          const pts = [corner(i, j), corner(i + 1, j), corner(i + 1, j + 1), corner(i, j + 1)]
-            .map((p) => project(p, w, h));
-          cells.push({ pts, z: pts.reduce((s, p) => s + p[2], 0) / 4,
-                       color: cellColor(face.kind, i, j, face.shade) });
-        }
+      // 展示の破線リングと四隅の枠（図面のような合図）
+      ctx.save();
+      ctx.strokeStyle = 'rgba(86,70,255,.30)';
+      ctx.lineWidth = Math.max(1, w / 360);
+      ctx.setLineDash([w * 0.014, w * 0.01]);
+      ctx.beginPath();
+      ctx.ellipse(w / 2, h / 2, w * 0.44, h * 0.34, rotY * 0.12, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(22,24,29,.38)';
+      const ix = w * 0.025;
+      const iy = h * 0.04;
+      const lx = w * 0.055;
+      const ly = h * 0.09;
+      ctx.beginPath();
+      [[ix, iy, 1, 1], [w - ix, iy, -1, 1], [ix, h - iy, 1, -1], [w - ix, h - iy, -1, -1]
+      ].forEach(([x, y, dx, dy]) => {
+        ctx.moveTo(x + dx * lx, y);
+        ctx.lineTo(x, y);
+        ctx.lineTo(x, y + dy * ly);
       });
-      cells.sort((a, b) => a.z - b.z).forEach(({ pts, color }) => {
+      ctx.stroke();
+      ctx.restore();
+
+      const scaleBase = Math.min(w / 8.9, h / 6.2);
+      const project = (p) => {
+        const r = rotate(p);
+        const s = scaleBase * (10 / (10 - r[2]));
+        return [w / 2 + r[0] * s, h / 2 + (r[1] + 0.5) * s, r[2]];
+      };
+      const polys = [];
+      boxes.forEach((box) => {
+        FACES.forEach((face, faceIndex) => {
+          if (box.only && face.kind !== box.only) return;
+          if (rotate(face.n)[2] <= 0.02) return; // 裏面は描かない
+          const pts = face.c.map(([cx, cy, cz]) => project([
+            box.x + (cx * box.sx) / 2,
+            box.y + (cy * box.sy) / 2,
+            box.z + (cz * box.sz) / 2
+          ]));
+          const z = pts.reduce((sum, p) => sum + p[2], 0) / 4;
+          const mat = MAT[box.mat];
+          if (face.kind === 'side' && mat.upper && box.sy <= 1.01) {
+            // 草の縁: 側面上部30%だけ緑、下は土
+            const t = 0.3;
+            const midL = [pts[0][0] + (pts[3][0] - pts[0][0]) * t,
+                          pts[0][1] + (pts[3][1] - pts[0][1]) * t];
+            const midR = [pts[1][0] + (pts[2][0] - pts[1][0]) * t,
+                          pts[1][1] + (pts[2][1] - pts[1][1]) * t];
+            const upperColor = faceColor(box, { n: face.n, kind: 'upper' }, faceIndex);
+            polys.push({ pts: [pts[0], pts[1], midR, midL], z, color: upperColor });
+            polys.push({ pts: [midL, midR, pts[2], pts[3]], z, color: faceColor(box, face, faceIndex) });
+          } else {
+            polys.push({ pts, z, color: faceColor(box, face, faceIndex) });
+          }
+        });
+      });
+      polys.sort((a, b) => a.z - b.z).forEach(({ pts, color }) => {
         ctx.beginPath();
-        pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+        pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
         ctx.closePath();
         ctx.fillStyle = color;
         ctx.fill();
-        ctx.strokeStyle = 'rgba(0,0,0,.18)';
-        ctx.lineWidth = Math.max(1, w / 300);
+        ctx.strokeStyle = 'rgba(20,24,18,.16)';
+        ctx.lineWidth = Math.max(1, w / 420);
         ctx.stroke();
       });
     };
+
+    const stopInertia = () => {
+      velY = 0;
+      velX = 0;
+      if (raf) { window.cancelAnimationFrame(raf); raf = 0; }
+    };
     const tick = (t) => {
       raf = 0;
-      if (!visible) return;
-      const dt = Math.min(50, t - (lastT || t));
+      if (!visible || dragging) return;
+      const dt = Math.min(50, Math.max(1, t - (lastT || t)));
       lastT = t;
-      if (!dragging) {
-        rotY += (0.00022 + velY) * dt;
-        velY *= 0.94;
-        draw();
-        raf = requestAnimationFrame(tick);
+      rotY += velY * dt;
+      rotX += velX * dt;
+      if (rotX < ROT_X_MIN) { rotX = ROT_X_MIN; velX = 0; }
+      if (rotX > ROT_X_MAX) { rotX = ROT_X_MAX; velX = 0; }
+      const decay = Math.exp(-dt / 55); // 時定数55ms: 120–200msで収束
+      velY *= decay;
+      velX *= decay;
+      draw();
+      if (Math.abs(velY) > 0.00012 || Math.abs(velX) > 0.00012) {
+        raf = window.requestAnimationFrame(tick);
+      } else {
+        velY = 0;
+        velX = 0; // 静止中は描画を止める
       }
     };
-    const kick = () => {
-      if (!raf && visible && !reduced()) { lastT = 0; raf = requestAnimationFrame(tick); }
+    const kickInertia = () => {
+      if (reduced() || !visible) { stopInertia(); draw(); return; }
+      if (!raf) { lastT = 0; raf = window.requestAnimationFrame(tick); }
     };
-    canvas.addEventListener('pointerdown', (e) => {
-      dragging = true; velY = 0; lastX = e.clientX; lastY = e.clientY;
-      canvas.setPointerCapture(e.pointerId);
+
+    canvas.addEventListener('pointerdown', (event) => {
+      dragging = true;
+      stopInertia();
+      lastX = event.clientX;
+      lastY = event.clientY;
+      lastMoveT = performance.now();
+      try { canvas.setPointerCapture(event.pointerId); } catch (_error) { /* 捕捉できなくてもドラッグは続く */ }
     });
-    canvas.addEventListener('pointermove', (e) => {
+    canvas.addEventListener('pointermove', (event) => {
       if (!dragging) return;
-      const dx = e.clientX - lastX, dy = e.clientY - lastY;
-      rotY += dx * 0.014;
-      velY = dx * 0.0006;
-      rotX = Math.max(-1.1, Math.min(0.5, rotX + dy * 0.008));
-      lastX = e.clientX; lastY = e.clientY;
+      const now = performance.now();
+      const dt = Math.max(8, now - lastMoveT);
+      const dx = event.clientX - lastX;
+      const dy = event.clientY - lastY;
+      const dRotY = dx * 0.012;
+      const dRotX = dy * 0.008;
+      rotY += dRotY;
+      rotX = Math.max(ROT_X_MIN, Math.min(ROT_X_MAX, rotX + dRotX));
+      // 直近の速度を平滑化して慣性に渡す（上限つき）
+      velY = Math.max(-0.004, Math.min(0.004, velY * 0.55 + (dRotY / dt) * 0.45));
+      velX = Math.max(-0.002, Math.min(0.002, velX * 0.55 + (dRotX / dt) * 0.45));
+      lastX = event.clientX;
+      lastY = event.clientY;
+      lastMoveT = now;
       draw();
     });
-    const endDrag = () => { dragging = false; kick(); };
-    canvas.addEventListener('pointerup', endDrag);
-    canvas.addEventListener('pointercancel', endDrag);
+    canvas.addEventListener('pointerup', () => {
+      if (!dragging) return;
+      dragging = false;
+      // 止めてから離した場合は慣性を付けない
+      if (performance.now() - lastMoveT > 90) { stopInertia(); draw(); return; }
+      kickInertia();
+    });
+    canvas.addEventListener('pointercancel', () => {
+      // 縦スクロール等にジェスチャを譲った場合は慣性なしで止める
+      dragging = false;
+      stopInertia();
+      draw();
+    });
     if ('IntersectionObserver' in window) {
       new IntersectionObserver((entries) => {
         visible = entries[0].isIntersecting;
-        if (visible) { resize(); draw(); kick(); }
+        if (visible) { resize(); draw(); }
+        else stopInertia();
       }).observe(canvas);
+    }
+    if (reducedMQ.addEventListener) {
+      reducedMQ.addEventListener('change', () => { stopInertia(); draw(); });
     }
     window.addEventListener('resize', () => { resize(); draw(); });
     resize();
-    draw();
-    kick();
+    draw(); // 静止画を1枚だけ描いて止まる
   })();
 })();
