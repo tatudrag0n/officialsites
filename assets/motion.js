@@ -128,9 +128,9 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const faces = [
-      { brand: 'mifron', label: 'Mifron', fill: '#7c3aed', edge: '#4c1d95', ink: '#ffffff' },
-      { brand: 'crewmate', label: 'CREWMATE', fill: '#0a7a5c', edge: '#03402f', ink: '#ffffff' },
-      { brand: 'texroot', label: 'TEXROOT', fill: '#d97706', edge: '#8a4300', ink: '#ffffff' }
+      { brand: 'mifron', label: 'Mifron', fill: '#7a5cc9', edge: '#3f2a7a', ink: '#ffffff' },
+      { brand: 'crewmate', label: 'CREWMATE', fill: '#2e7d6b', edge: '#123f35', ink: '#ffffff' },
+      { brand: 'texroot', label: 'TEXROOT', fill: '#c07a2e', edge: '#6e3f0e', ink: '#ffffff' }
     ];
     const REST_X = -0.24;
     const targetFor = (brand) => {
@@ -202,7 +202,7 @@
         ctx.beginPath();
         pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
         ctx.closePath();
-        ctx.globalAlpha = 0.38 + front * 0.62;
+        ctx.globalAlpha = 0.30 + front * 0.58;
         const ys = pts.map((p) => p[1]);
         const shade = ctx.createLinearGradient(0, Math.min(...ys), 0, Math.max(...ys));
         shade.addColorStop(0, face.fill);
@@ -214,9 +214,10 @@
         ctx.clip();
         const xs = pts.map((p) => p[0]);
         const facet = ctx.createLinearGradient(Math.min(...xs), 0, Math.max(...xs), 0);
-        facet.addColorStop(0, 'rgba(255,255,255,.20)');
-        facet.addColorStop(.45, 'rgba(255,255,255,0)');
-        facet.addColorStop(1, 'rgba(0,0,0,.20)');
+        facet.addColorStop(0, 'rgba(255,255,255,.36)');
+        facet.addColorStop(.38, 'rgba(255,255,255,0)');
+        facet.addColorStop(.62, 'rgba(0,0,0,.10)');
+        facet.addColorStop(1, 'rgba(0,0,0,.36)');
         ctx.fillStyle = facet;
         ctx.fillRect(Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
         ctx.restore();
