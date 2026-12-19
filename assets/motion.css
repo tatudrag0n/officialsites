@@ -897,3 +897,17 @@ body.astra-home .brand-step{top:248px}
   body.astra-home .brand-prism{top:2px;width:min(286px,82%);height:calc(100% - 74px)}
   body.astra-home .brand-step{top:92px}
 }
+
+/* PR #162確認の修正（MCT）:
+   プリズム面が主行動行より視線を奪い、クリック可能にも見えたため、
+   面を少し小さく・右へ寄せ・彩度を落として補助に落とす。主行動は
+   紫塗りのMifron行。左下ロゴカードは前面に出して半分覆われをなくす。 */
+body.astra-home .brand-prism{top:18px;left:55%;width:min(360px,74%);height:calc(100% - 152px);
+  filter:saturate(.78) brightness(1.03)}
+body.astra-home .brand-step{top:196px}
+body.astra-home .brand-preview.has-prism .brand-panel-icon{opacity:1;z-index:5;
+  box-shadow:0 14px 28px -16px rgba(22,24,29,.45)}
+@media(max-width:899px){
+  body.astra-home .brand-prism{top:6px;left:56%;width:min(240px,68%);height:calc(100% - 98px)}
+  body.astra-home .brand-step{top:84px}
+}
