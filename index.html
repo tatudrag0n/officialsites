@@ -10,11 +10,11 @@
   <link rel="apple-touch-icon" href="assets/mct-icon.png">
   <link rel="preload" href="assets/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/chakra-petch-500.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/styles.css?v=20261219e">
-  <link rel="stylesheet" href="assets/motion.css?v=20261219e">
+  <link rel="stylesheet" href="assets/styles.css?v=20261219f">
+  <link rel="stylesheet" href="assets/motion.css?v=20261219f">
   <script src="assets/config.js" defer></script>
   <script src="assets/site.js" defer></script>
-  <script src="assets/motion.js?v=20261219e" defer></script>
+  <script src="assets/motion.js?v=20261219f" defer></script>
 </head>
 <body class="astra-home">
   <a class="skip" href="#main">本文へ移動</a>
@@ -31,9 +31,11 @@
   </header>
 
   <main id="main">
-    <!-- Astra案: 配置で理解させ、操作で発見させるブランドインデックス。
-         左=言葉＋3行インデックス、右=選択中ブランドの実素材プレビュー。
-         状態ボードとブランドカードの重複をここに統合した。 -->
+    <!-- Astra第2次案「選ぶ」: 配置で理解させ、操作で発見させるブランドインデックス。
+         デスクトップは左=言葉＋3行インデックス、右=プリズム＋実素材プレビューを
+         同一操作領域に置く。スマホは言葉→プレビュー→インデックスの順で、
+         主要CTAとプリズムがファーストビューに入る。選択状態は
+         プリズム正面・行強調・パネル・data-active で常に一致させる（motion.js）。 -->
     <section class="hero">
       <div class="shell hero-grid astra-hero">
         <div class="hero-copy">
@@ -48,6 +50,8 @@
 
         <div class="brand-preview" data-active="mifron">
           <canvas class="brand-prism" aria-hidden="true" title="ドラッグで回転"></canvas>
+          <button class="brand-step brand-step-prev" type="button" data-step="-1" aria-label="前のブランドを表示"><span aria-hidden="true">‹</span></button>
+          <button class="brand-step brand-step-next" type="button" data-step="1" aria-label="次のブランドを表示"><span aria-hidden="true">›</span></button>
           <div class="brand-panel is-active" data-brand="mifron">
             <div class="brand-panel-visual visual-mifron">
               <video class="hero-video" autoplay muted loop playsinline preload="metadata" tabindex="-1" data-smart-video poster="assets/hero-poster.webp" aria-hidden="true">
@@ -74,19 +78,16 @@
 
         <nav class="brand-index" id="brands" aria-label="ブランド">
           <a class="brand-row mifron is-active" data-brand="mifron" href="https://mifron.mct-official.com/">
-            <span class="brand-row-no" aria-hidden="true">01</span>
             <span class="brand-row-main"><span class="brand-row-name">Mifron</span><span class="brand-row-tag">ゲーム制作・運営</span></span>
             <span class="brand-state is-live">公開中</span>
             <span class="brand-row-arrow" aria-hidden="true">→</span>
           </a>
           <a class="brand-row crewmate" data-brand="crewmate" href="https://crewmate.mct-official.com/">
-            <span class="brand-row-no" aria-hidden="true">02</span>
             <span class="brand-row-main"><span class="brand-row-name">CREWMATE</span><span class="brand-row-tag">クリエイターコミュニティ</span></span>
             <span class="brand-state">準備中</span>
             <span class="brand-row-arrow" aria-hidden="true">→</span>
           </a>
           <a class="brand-row texroot" data-brand="texroot" href="https://texroot.mct-official.com/">
-            <span class="brand-row-no" aria-hidden="true">03</span>
             <span class="brand-row-main"><span class="brand-row-name">TEXROOT</span><span class="brand-row-tag">PC・電化製品</span></span>
             <span class="brand-state">準備中</span>
             <span class="brand-row-arrow" aria-hidden="true">→</span>

@@ -630,27 +630,29 @@ a:hover .go span,.brand-card:hover .go span,.row-card:hover .go span{transform:t
 }
 
 /* ============================================================
-   Astra層（2026-12-19）「触れるブランドインデックス」— MCT本体のみ
+   Astra層（2026-12-19、第2次「選ぶ」）「触れるブランドインデックス」— MCT本体のみ
    核心: 配置で理解させ、操作で発見させ、動きで関係性を伝える。
    静止画として完成し、触るとさらに気持ちいい。
-   状態ボード＋ブランドカードの重複を、左=3行インデックス／
-   右=実素材プレビューに統合。白85・文字10・ブランド色5、
+   状態ボード＋ブランドカードの重複を、左=言葉＋3行インデックス／
+   右=プリズム＋実素材プレビューに統合し、行のすぐ隣で反応させる。
+   スマホは言葉→プレビュー→インデックス。白85・文字10・ブランド色5、
    角丸0–8px、1px境界線、左端揃え。自動ローテーションなし。
    他ページ（Mifron等）へ波及しないよう body.astra-home 配下に限定。
    ============================================================ */
 body.astra-home { background: #fff; }
 body.astra-home .hero { display: block; padding: clamp(36px, 5vw, 64px) 0 clamp(40px, 5vw, 64px); }
 body.astra-home .astra-hero {
-  display: grid; gap: 28px clamp(36px, 4.5vw, 64px); align-items: stretch;
+  display: grid; gap: 20px clamp(36px, 4.5vw, 64px); align-items: stretch;
   grid-template-columns: minmax(0, .98fr) minmax(380px, 1.02fr);
+  grid-template-rows: auto 1fr;
   grid-template-areas: "copy preview" "index preview";
 }
-body.astra-home .hero-copy { grid-area: copy; width: auto; max-width: none; margin: 0; align-self: end; }
+body.astra-home .hero-copy { grid-area: copy; width: auto; max-width: none; margin: 0; align-self: start; }
 body.astra-home .hero h1 { font-size: clamp(40px, 4.4vw, 58px); }
 body.astra-home .hero-actions { margin-top: 26px; }
 body.astra-home .hero-actions .btn { border-radius: 8px; min-height: 52px; }
 
-/* --- インデックス行: 番号 / 名前＋領域 / 状態 / 矢印 --- */
+/* --- インデックス行: 名前＋領域 / 状態 / 矢印 --- */
 body.astra-home .brand-index {
   grid-area: index; align-self: start; scroll-margin-top: 84px;
   border-top: 1px solid var(--ink, #16181d);
@@ -658,8 +660,8 @@ body.astra-home .brand-index {
 body.astra-home .brand-row {
   --brand: var(--ink, #16181d); --brand-soft: var(--mist, #f4f5f7);
   position: relative; display: grid; align-items: center;
-  grid-template-columns: 44px minmax(0, 1fr) auto 28px; gap: 14px;
-  padding: 15px 10px 15px 14px; text-decoration: none; color: var(--ink, #16181d);
+  grid-template-columns: minmax(0, 1fr) auto 28px; gap: 14px;
+  padding: 15px 10px 15px 18px; text-decoration: none; color: var(--ink, #16181d);
   border-bottom: 1px solid var(--line, #e2e4e8); border-radius: 0;
   transition: background-color .24s cubic-bezier(.22,.61,.24,1);
 }
@@ -678,14 +680,6 @@ body.astra-home .brand-row:focus-visible { background: var(--brand-soft); }
 body.astra-home .brand-row.is-active::before,
 body.astra-home .brand-row:hover::before,
 body.astra-home .brand-row:focus-visible::before { transform: scaleY(1); }
-body.astra-home .brand-row-no {
-  font-family: "Chakra Petch", sans-serif; font-weight: 700; font-size: 13px;
-  letter-spacing: .1em; color: var(--muted, #545962);
-  transition: color .24s ease;
-}
-body.astra-home .brand-row.is-active .brand-row-no,
-body.astra-home .brand-row:hover .brand-row-no,
-body.astra-home .brand-row:focus-visible .brand-row-no { color: var(--brand); }
 body.astra-home .brand-row-main { display: grid; gap: 2px; min-width: 0; }
 body.astra-home .brand-row-name { font-size: 24px; font-weight: 700; line-height: 1.15; letter-spacing: .01em; }
 body.astra-home .brand-row-tag { font-size: 12.5px; font-weight: 600; letter-spacing: .04em; color: var(--muted, #545962); }
@@ -730,13 +724,6 @@ body.astra-home .brand-panel-visual::after {
   background: var(--panel-brand, var(--ink, #16181d));
 }
 body.astra-home .visual-mifron { --panel-brand: var(--mifron, #5646ff); background: var(--mist, #f4f5f7) url("hero-poster.webp") center / cover no-repeat; }
-body.astra-home .visual-mifron::before {
-  content: "01"; position: absolute; top: 10px; right: 22px; z-index: 1;
-  font-family: "Chakra Petch", sans-serif; font-weight: 700;
-  font-size: clamp(96px, 10vw, 148px); line-height: 1; letter-spacing: -.02em;
-  color: transparent; -webkit-text-stroke: 1.5px var(--mifron, #5646ff);
-  opacity: .3; pointer-events: none;
-}
 body.astra-home .visual-mifron .hero-video {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 1;
 }
@@ -745,7 +732,7 @@ body.astra-home .brand-panel-icon {
   background: #fff; border: 1px solid var(--line, #e2e4e8); border-radius: 8px; padding: 6px;
 }
 /* 準備中ブランドの面: 淡いグラデーションだけだと上半分が空くため、
-   設計図の格子＋大きなロゴ＋インデックス番号で面いっぱいに構成する */
+   設計図の格子＋大きなロゴで面いっぱいに構成する */
 body.astra-home .visual-crewmate,
 body.astra-home .visual-texroot {
   display: grid; place-items: center; padding: 40px 36px;
@@ -755,19 +742,9 @@ body.astra-home .visual-texroot {
     linear-gradient(160deg, var(--visual-soft, #f4f5f7), #fff 68%);
   background-size: 44px 44px, 44px 44px, 100% 100%;
 }
-body.astra-home .visual-crewmate::before,
-body.astra-home .visual-texroot::before {
-  position: absolute; top: 10px; right: 22px; z-index: 0;
-  font-family: "Chakra Petch", sans-serif; font-weight: 700;
-  font-size: clamp(96px, 10vw, 148px); line-height: 1; letter-spacing: -.02em;
-  color: transparent; -webkit-text-stroke: 1.5px var(--panel-brand);
-  opacity: .28; pointer-events: none;
-}
 body.astra-home .visual-crewmate { --panel-brand: var(--crew, #03624c); --visual-soft: var(--crew-soft, #e4f4ee); }
-body.astra-home .visual-crewmate::before { content: "02"; }
 body.astra-home .brand-panel-wordmark { position: relative; z-index: 1; width: min(96%, 540px); height: auto; }
 body.astra-home .visual-texroot { --panel-brand: var(--tex, #c25e00); --visual-soft: var(--tex-soft, #fdeee0); }
-body.astra-home .visual-texroot::before { content: "03"; }
 body.astra-home .brand-panel-texroot {
   position: relative; z-index: 1;
   font-family: "Chakra Petch", sans-serif; font-weight: 700; letter-spacing: .04em;
@@ -799,10 +776,10 @@ html:not(.motion-on) body.astra-home .astra-hero:has(.brand-row[data-brand="crew
     grid-template-areas: "copy" "preview" "index";
   }
   body.astra-home .hero-copy { align-self: start; }
-  body.astra-home .brand-preview { min-height: 0; height: 268px; }
+  body.astra-home .brand-preview { min-height: 0; height: 256px; }
   body.astra-home .brand-panel-icon { width: 64px; height: 64px; left: 14px; bottom: 14px; }
   body.astra-home .brand-panel-desc { padding: 14px 16px 16px; font-size: 13.5px; line-height: 1.7; }
-  body.astra-home .brand-row { grid-template-columns: 36px minmax(0, 1fr) auto 24px; gap: 10px; padding: 16px 6px 16px 12px; }
+  body.astra-home .brand-row { grid-template-columns: minmax(0, 1fr) auto 24px; gap: 10px; padding: 16px 6px 16px 16px; }
   body.astra-home .brand-row-name { font-size: 22px; }
   body.astra-home .brand-index { scroll-margin-top: 72px; }
 }
@@ -811,8 +788,8 @@ html:not(.motion-on) body.astra-home .astra-hero:has(.brand-row[data-brand="crew
 @media (prefers-reduced-motion: reduce) {
   body.astra-home .brand-row,
   body.astra-home .brand-row::before,
-  body.astra-home .brand-row-no,
   body.astra-home .brand-row-arrow,
+  body.astra-home .brand-step,
   body.astra-home .brand-panel,
   body.astra-home .brand-panel.is-active { transition: none; }
   body.astra-home .brand-panel { transform: none; }
@@ -822,14 +799,36 @@ html:not(.motion-on) body.astra-home .astra-hero:has(.brand-row[data-brand="crew
   body.astra-home .visual-mifron .hero-video { display: none; animation: none; }
 }
 
-/* 3Dプリズム: 3ブランドを3面に持ち、行の選択でその面が正面を向く。
-   canvasが描けない環境では従来の実素材プレビューがそのまま残る */
+/* 3Dプリズム: 3ブランドを3面に持ち、選択中の面が正面を向く。
+   canvasが描けない環境では従来の実素材プレビューがそのまま残る。
+   touch-action は縦スクロールとピンチズームをブラウザに残し、
+   横ドラッグだけをプリズム回転に使う（縦スクロールを奪わない）。 */
 body.astra-home .brand-prism{position:absolute;top:14px;left:50%;transform:translateX(-50%);
-  width:min(330px,76%);height:302px;z-index:3;cursor:grab;touch-action:none}
+  width:min(330px,76%);height:302px;z-index:3;cursor:grab;
+  touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent}
 body.astra-home .brand-prism:active{cursor:grabbing}
 body.astra-home .brand-preview.has-prism .brand-panel-wordmark,
 body.astra-home .brand-preview.has-prism .brand-panel-texroot{opacity:.16}
 body.astra-home .brand-preview.has-prism .brand-panel-icon{opacity:.85}
+/* スマホの左右ボタン: ドラッグしなくても前後の面へ切り替えられる。
+   デスクトップは行hover/focusとドラッグがあるため出さない。 */
+body.astra-home .brand-step{display:none}
 @media(max-width:899px){
   body.astra-home .brand-prism{top:6px;width:min(230px,72%);height:172px}
+  body.astra-home .brand-step{
+    position:absolute;top:88px;transform:translateY(-50%);z-index:4;
+    display:grid;place-items:center;width:44px;height:44px;padding:0;
+    border:1px solid var(--line-strong,#c6c9d1);border-radius:8px;
+    background:rgba(255,255,255,.92);color:var(--ink,#16181d);
+    font:inherit;font-size:24px;line-height:1;cursor:pointer;
+    transition:transform .12s ease,background-color .12s ease}
+  body.astra-home .brand-step-prev{left:10px}
+  body.astra-home .brand-step-next{right:10px}
+  body.astra-home .brand-step:active{transform:translateY(-50%) scale(.96);background:#fff}
+  body.astra-home .brand-step:focus-visible{outline:2px solid var(--ink,#16181d);outline-offset:2px}
+}
+@media(prefers-reduced-motion:reduce){
+  body.astra-home .brand-step{transition:none}
+  body.astra-home .brand-step:active{transform:translateY(-50%)}
 }
