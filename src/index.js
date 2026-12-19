@@ -64,7 +64,7 @@ function preparationResponse(name) {
 <g class="part part-base"><g class="part-in" style="--dy:20px;--d:0s"><rect class="part-shape part-soft" x="84" y="140" width="152" height="14"/><circle class="hole" cx="98" cy="147" r="3.5"/><circle class="hole" cx="222" cy="147" r="3.5"/><path class="thin" d="M104 154V164M216 154V164"/></g></g>
 <g class="part part-side"><g class="part-in" style="--dx:-16px;--d:.08s"><circle class="part-shape" cx="76" cy="90" r="9"/><path class="thin" d="M76 84V96M70 90H82"/></g></g>
 <g class="part part-side"><g class="part-in" style="--dx:16px;--d:.08s"><circle class="part-shape" cx="244" cy="90" r="9"/><path class="thin" d="M244 84V96M238 90H250"/></g></g>
-</svg><div class="explode-ctl"><span>組立</span><input class="explode-range" type="range" min="0" max="1" step="0.01" value="0.25" aria-label="分解量"><span>分解</span></div></div>`;
+</svg><div class="explode-ctl"><span>組立</span><input class="explode-range" type="range" min="0" max="1" step="0.01" value="0.25" aria-label="分解量"><span>分解</span><button type="button" class="explode-reset">リセット</button></div></div>`;
 
   const html = `<!doctype html>
 <html lang="ja">
@@ -305,6 +305,13 @@ main:has(.hero-crew){padding:28px 0 36px}
 .explode-ctl{display:none;align-items:center;gap:10px;margin:4px 2px 12px;color:var(--muted);font-size:12px;font-weight:600}
 .figure.has-3d .explode-ctl{display:flex}
 .explode-range{flex:1;min-width:0;margin:0;padding:8px 0;accent-color:var(--accent);cursor:pointer}
+/* Astra形: スライダー+リセットを丸いツールバーにまとめる */
+.explode-ctl{border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 16px;background:#fff}
+.explode-reset{flex:none;min-height:44px;padding:0 16px;border:1px solid var(--line-strong);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.explode-reset:hover{border-color:var(--accent);color:var(--accent)}
+.explode-reset:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Astra形: 大きな見出し。CREWMATEはワードマーク画像なのでTEXROOT文字見出しに効く */
+.hero h1{letter-spacing:-.01em}
 </style>
 </head>
 <body>
@@ -568,6 +575,9 @@ setSelected(Number(btn.getAttribute("data-node")));});});
 var range=fig.querySelector(".explode-range");
 if(range){range.addEventListener("input",function(){
 explodeTarget=parseFloat(range.value);kick();});}
+var resetBtn=fig.querySelector(".explode-reset");
+if(resetBtn&&range){resetBtn.addEventListener("click",function(){
+range.value="0.25";explodeTarget=0.25;targetY=0.65;targetX=0.52;kick();});}
 canvas.addEventListener("pointerdown",function(e){
 dragging=true;moved=false;startX=lastX=e.clientX;startY=lastY=e.clientY;
 try{canvas.setPointerCapture(e.pointerId);}catch(err){}});
