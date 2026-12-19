@@ -1015,3 +1015,14 @@ body.astra-home .brand-panel-icon{background:transparent;border-color:transparen
       スクロール余白を持たせる */
 .lp-end{scroll-margin-top:76px}
 .lp-end h2{scroll-margin-top:76px}
+
+/* PR #169確認の修正（2026-12-19）MCT側
+   2) 末尾見出し「全ての人にICTを。」が固定ヘッダーに隠れていた。
+      原因は2つ: スクロール余白を末尾CTA(.lp-end)に付けていて
+      見出しのある #mission 側に無かったことと、ヘッダーが
+      半透明(rgba .92 + blur)で下の文字が透けて重なって見えたこと。
+      #mission と見出しに余白を持たせ、ヘッダーは不透明にする */
+html{scroll-padding-top:84px}
+#mission{scroll-margin-top:8px} /* html側のscroll-padding-top:84pxと合わせて92px */
+#mission .section-head h2{scroll-margin-top:84px}
+.site-header{background:#fff}
