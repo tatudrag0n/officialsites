@@ -76,8 +76,8 @@ function preparationResponse(name) {
 <meta name="description" content="${description}">
 <title>${name} | MCT Official</title>
 <style>
-@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:600;font-display:swap;src:url("https://mct-official.com/assets/fonts/chakra-petch-600.woff2") format("woff2")}
-@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:700;font-display:swap;src:url("https://mct-official.com/assets/fonts/chakra-petch-700.woff2") format("woff2")}
+@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:600;font-display:swap;src:url("/assets/fonts/chakra-petch-600.woff2") format("woff2")}
+@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:700;font-display:swap;src:url("/assets/fonts/chakra-petch-700.woff2") format("woff2")}
 :root{--accent:${accent};--accent-soft:${accentSoft};--ease:${ease};--paper:#ffffff;--card:#fff;--ink:#16181d;--muted:#4b515b;--line:#e2e4e8;--line-strong:#c6c9d1;--mist:#f4f5f7}
 *{box-sizing:border-box}
 html{background:var(--paper)}
@@ -1808,6 +1808,20 @@ export default {
       } catch (error) {
         return storageError("proposals", error);
       }
+    }
+
+    // 準備中ページのWebフォントは同一オリジンで配信する。
+    // 以前は mct-official.com の絶対URLを参照していたが、応答に
+    // Access-Control-Allow-Origin がなくCORSで遮断され、代替フォントに
+    // なっていた（2026-12-19モバイル最終確認）。同一オリジン化に加え、
+    // ACAOも付けて他サブドメインからの参照でも読めるようにする。
+    if (/^\/assets\/fonts\/chakra-petch-(600|700)\.woff2$/.test(url.pathname)) {
+      const font = await fetchAsset(env, url.pathname);
+      if (font.status !== 200) return font;
+      const headers = new Headers(font.headers);
+      headers.set("access-control-allow-origin", "*");
+      headers.set("cache-control", "public, max-age=31536000, immutable");
+      return new Response(font.body, { status: font.status, headers });
     }
 
     if (PREPARING[host]) {

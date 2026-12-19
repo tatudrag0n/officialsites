@@ -911,3 +911,14 @@ body.astra-home .brand-preview.has-prism .brand-panel-icon{opacity:1;z-index:5;
   body.astra-home .brand-prism{top:6px;left:56%;width:min(240px,68%);height:calc(100% - 98px)}
   body.astra-home .brand-step{top:84px}
 }
+
+/* モバイル最終確認（2026-12-19）: ロゴカードが左ステップボタンの
+   下端約7pxに重なっていた。カードを8px下げ、ボタンは前面に出して
+   タップ領域を完全に空ける。 */
+body.astra-home .brand-step{z-index:6}
+@media(max-width:899px){
+  body.astra-home .brand-panel-icon{bottom:6px}
+  /* 360px幅ではパネルが短く、カードを下げるだけでは足りないため
+     ステップボタンも上へ寄せて重なりをなくす */
+  body.astra-home .brand-step{top:60px}
+}

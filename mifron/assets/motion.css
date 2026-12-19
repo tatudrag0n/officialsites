@@ -898,13 +898,16 @@ body.join-lock{overflow:hidden}
   right:clamp(10px,3vw,36px);bottom:8px;
   touch-action:pan-y pinch-zoom;
 }
-/* スマホは右上へ移し、左下のボード文字
-   （.hero-board-sub「Mifron Minecraft / GAMES / Apps」）と重ねない（欠陥2） */
+/* スマホは右上へ移し、左下のボード文字と重ねない（欠陥2）。
+   148px幅ではボード見出し「Mifron」を覆ったため（2026-12-19モバイル最終確認）、
+   116x82pxまで縮小し、ボード自体もcanvasより前面に出して
+   見出し・subが常時読めるようにする。360px幅でも縦方向に重ならない。 */
 @media(max-width:899px){
   .hero-voxel{
-    width:min(148px,44vw);height:min(104px,31vw);
-    top:6px;right:6px;bottom:auto;
+    width:min(100px,30vw);height:min(64px,19vw);
+    top:auto;right:6px;bottom:3px;
   }
+  body.studio-page .hero-board{z-index:4}
 }
 
 /* 3) 参加ドロワー: 開いている間、背景（main/フッター）が奥へ下がる。
