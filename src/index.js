@@ -218,14 +218,14 @@ h1{animation-delay:.02s}.lead{animation-delay:.06s}.copy{animation-delay:.09s}.a
 body{background:#fff}
 .hero{border:1px solid var(--line);border-radius:8px;box-shadow:none}
 .hero::after{display:none}
-.panel{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:none;text-align:left}
+.panel{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:none;text-align:left;padding:16px}
 .btn{border-width:1px;border-radius:6px;box-shadow:none;transition:transform .3s var(--ease),background .2s ease,color .2s ease,border-color .2s ease}
 .btn.primary{box-shadow:none}
 .btn:hover{box-shadow:none}
 .btn::after{display:none}
-.figure{margin:0 0 18px;padding:10px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.figure{margin:0 0 14px;padding:4px;border:1px solid var(--line);border-radius:6px;background:#fff}
 /* 3D図: canvasが描けるときだけSVGと差し替える（描けない環境ではSVGの完成形が残る） */
-.fig3d{display:none;width:100%;height:auto;aspect-ratio:320/196;cursor:grab;touch-action:none}
+.fig3d{display:none;width:100%;height:auto;aspect-ratio:320/232;cursor:grab;touch-action:none}
 .fig3d:active{cursor:grabbing}
 .figure.has-3d svg{display:none}
 .figure.has-3d .fig3d{display:block}
@@ -314,40 +314,42 @@ var isCrew=fig.classList.contains("figure-crewmate");
 var accent=getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()||"#03624c";
 var soft=getComputedStyle(document.documentElement).getPropertyValue("--accent-soft").trim()||"#e4f4ee";
 var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
-var rotY=isCrew?0.5:0.65,rotX=isCrew?-0.28:0.52,targetY=rotY,targetX=rotX;
-var dragging=false,lastX=0,lastY=0,explode=0.35,explodeTarget=0.35,raf=0,visible=true,lastT=0;
+var rotY=isCrew?0.5:0.65,rotX=isCrew?-0.40:0.52,targetY=rotY,targetX=rotX;
+var dragging=false,lastX=0,lastY=0,zoom=1,explode=0.35,explodeTarget=0.35,raf=0,visible=true,lastT=0;
 function resize(){var r=canvas.getBoundingClientRect();var dpr=Math.min(2,window.devicePixelRatio||1);
 canvas.width=Math.max(2,Math.round(r.width*dpr));canvas.height=Math.max(2,Math.round(r.height*dpr));}
 function project(p,w,h){var cy=Math.cos(rotY),sy=Math.sin(rotY),cx=Math.cos(rotX),sx=Math.sin(rotX);
 var x=p[0]*cy+p[2]*sy;var z=-p[0]*sy+p[2]*cy;var y=p[1]*cx-z*sx;z=p[1]*sx+z*cx;
-var s=Math.min(w*0.36,h*0.58)*(3.6/(3.6-z));return[w/2+x*s,h/2+y*s,z,s];}
+var s=(isCrew?Math.min(w*0.43,h*0.66):Math.min(w*0.40,h*0.58))*(3.6/(3.6-z))*zoom;return[w/2+x*s,h/2+y*s,z,s];}
 // CREWMATE: ノードと接続（3D座標）
-var nodes=[[-0.85,-0.35,0.1],[-0.35,-0.62,-0.25],[0.25,-0.45,0.3],[0.8,-0.55,-0.1],
-[-0.6,0.35,-0.3],[0,0.15,0.35],[0.55,0.4,-0.25],[0.95,0.1,0.2],[-0.1,0.65,-0.05],[0.35,-0.05,-0.55]];
+var nodes=[[-0.88,-0.38,0.18],[-0.36,-0.66,-0.45],[0.26,-0.48,0.55],[0.82,-0.58,-0.2],
+[-0.62,0.38,-0.55],[0,0.16,0.62],[0.56,0.42,-0.45],[0.96,0.1,0.35],[-0.1,0.68,-0.1],[0.36,-0.06,-0.85]];
 var edges=[[0,1],[1,2],[2,3],[0,4],[1,5],[2,5],[2,6],[3,7],[4,5],[5,6],[6,7],[5,8],[6,8],[1,9],[5,9],[9,6]];
 var shapes=[0,1,2,0,2,1,1,0,2,1]; // 0=円 1=四角 2=ひし形
-function drawCrew(w,h){
+function drawCrew(w,h){zoom=1;
 var pts=nodes.map(function(p){return project(p,w,h);});
-ctx.lineWidth=Math.max(1,w/320);
 edges.forEach(function(e){var a=pts[e[0]],b=pts[e[1]];
-ctx.globalAlpha=0.35+Math.max(0,Math.min(1,((a[2]+b[2])/2+0.6)/1.2))*0.5;
+var dn=Math.max(0,Math.min(1,((a[2]+b[2])/2+0.85)/1.7));
+ctx.globalAlpha=0.14+dn*0.82;ctx.lineWidth=Math.max(0.8,w/420)*(0.6+dn*1.5);
 ctx.strokeStyle=accent;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();});
 ctx.globalAlpha=1;
 pts.map(function(p,i){return[p,i];}).sort(function(a,b){return a[0][2]-b[0][2];}).forEach(function(pair){
-var p=pair[0],i=pair[1];var r=p[3]*0.10;
+var p=pair[0],i=pair[1];var dn=Math.max(0,Math.min(1,(p[2]+0.85)/1.7));
+var r=p[3]*(0.055+dn*0.105);ctx.globalAlpha=0.42+dn*0.58;
 ctx.beginPath();
 if(shapes[i]===0){ctx.arc(p[0],p[1],r,0,Math.PI*2);}
 else if(shapes[i]===1){ctx.rect(p[0]-r,p[1]-r,r*2,r*2);}
 else{ctx.moveTo(p[0],p[1]-r*1.25);ctx.lineTo(p[0]+r*1.25,p[1]);ctx.lineTo(p[0],p[1]+r*1.25);ctx.lineTo(p[0]-r*1.25,p[1]);ctx.closePath();}
 ctx.fillStyle=i%3===0?accent:(i%3===1?"#fff":soft);ctx.fill();
-ctx.strokeStyle=accent;ctx.lineWidth=Math.max(1.2,w/260);ctx.stroke();});
+ctx.strokeStyle=accent;ctx.lineWidth=Math.max(1,w/300)*(0.7+dn*0.9);ctx.stroke();});
+ctx.globalAlpha=1;
 }
 // TEXROOT: パーツ（中心Y, 幅, 高さ, 奥行き, 色種別）。explodeで軸方向に離れる
-var parts=[[-0.62,0.95,0.13,0.62,1],[-0.18,0.72,0.3,0.5,0],[0.28,0.85,0.14,0.56,0],[0.62,1.05,0.12,0.66,1]];
-function drawTex(w,h){
+var parts=[[-0.74,1.34,0.22,0.92,1],[-0.24,1.02,0.46,0.74,0],[0.34,1.2,0.24,0.84,0],[0.78,1.5,0.2,0.98,1]];
+function drawTex(w,h){zoom=1/(0.96+explode*0.46);
 var faces=[];
 parts.forEach(function(part,pi){
-var cy0=part[0]*(0.55+explode*0.85),hw=part[1]/2,hh=part[2]/2,hd=part[3]/2;
+var cy0=part[0]*(0.48+explode*1.15),hw=part[1]/2,hh=part[2]/2,hd=part[3]/2;
 var c=[[-hw,-hh,-hd],[hw,-hh,-hd],[hw,-hh,hd],[-hw,-hh,hd],[-hw,hh,-hd],[hw,hh,-hd],[hw,hh,hd],[-hw,hh,hd]]
 .map(function(p){return project([p[0],p[1]+cy0,p[2]],w,h);});
 var quads=[[0,1,2,3,1],[4,7,6,5,0.55],[3,2,6,7,0.8],[1,0,4,5,0.62],[2,1,5,6,0.7],[0,3,7,4,0.5]];
@@ -357,16 +359,16 @@ faces.push({pts:pts,z:pts.reduce(function(s,p){return s+p[2];},0)/4,shade:q[4],s
 faces.sort(function(a,b){return a.z-b.z;}).forEach(function(f){
 ctx.beginPath();f.pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});ctx.closePath();
 ctx.globalAlpha=0.25+f.shade*0.75;ctx.fillStyle=f.soft?soft:"#fff";ctx.fill();
-ctx.globalAlpha=1;ctx.strokeStyle=accent;ctx.lineWidth=Math.max(1.1,w/300);ctx.stroke();});
+ctx.globalAlpha=1;ctx.strokeStyle=accent;ctx.lineWidth=Math.max(1.6,w/220);ctx.stroke();});
 // 中心軸の補助線
-var a=project([0,-1.05,0],w,h),b=project([0,1.05,0],w,h);
+var a=project([0,-1.28,0],w,h),b=project([0,1.28,0],w,h);
 ctx.globalAlpha=0.35;ctx.strokeStyle="#9aa0aa";ctx.setLineDash([4,4]);
 ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
 }
 function draw(){var w=canvas.width,h=canvas.height;if(!w||!h)return;
 ctx.clearRect(0,0,w,h);if(isCrew)drawCrew(w,h);else drawTex(w,h);}
 function tick(t){raf=0;if(!visible)return;var dt=Math.min(50,t-(lastT||t));lastT=t;
-if(!dragging){if(!reduced)targetY+=dt*0.00012;
+if(!dragging){if(!reduced)targetY+=dt*(isCrew?0.00026:0.00012);
 rotY+=(targetY-rotY)*0.06;rotX+=(targetX-rotX)*0.06;
 explode+=(explodeTarget-explode)*0.08;draw();raf=requestAnimationFrame(tick);}}
 function kick(){if(!raf&&visible&&!reduced){lastT=0;raf=requestAnimationFrame(tick);}}
