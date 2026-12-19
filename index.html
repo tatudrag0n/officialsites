@@ -10,13 +10,13 @@
   <link rel="apple-touch-icon" href="assets/mct-icon.png">
   <link rel="preload" href="assets/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/chakra-petch-500.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/styles.css?v=20261219b">
-  <link rel="stylesheet" href="assets/motion.css?v=20261219b">
+  <link rel="stylesheet" href="assets/styles.css?v=20261219c">
+  <link rel="stylesheet" href="assets/motion.css?v=20261219c">
   <script src="assets/config.js" defer></script>
   <script src="assets/site.js" defer></script>
-  <script src="assets/motion.js?v=20261219b" defer></script>
+  <script src="assets/motion.js?v=20261219c" defer></script>
 </head>
-<body>
+<body class="astra-home">
   <a class="skip" href="#main">本文へ移動</a>
   <header class="site-header">
     <div class="shell nav">
@@ -31,9 +31,11 @@
   </header>
 
   <main id="main">
-    <!-- 視線の起点: 左上 -->
+    <!-- Astra案: 配置で理解させ、操作で発見させるブランドインデックス。
+         左=言葉＋3行インデックス、右=選択中ブランドの実素材プレビュー。
+         状態ボードとブランドカードの重複をここに統合した。 -->
     <section class="hero">
-      <div class="shell hero-grid">
+      <div class="shell hero-grid astra-hero">
         <div class="hero-copy">
           <p class="kicker">MCT | Minerva Creative Technologies</p>
           <h1>MCTの<br><em>3つのブランド</em></h1>
@@ -43,61 +45,52 @@
             <a class="btn" href="#brands">ブランドを見る</a>
           </div>
         </div>
-        <div class="hero-side">
-          <div class="hero-media">
-            <video class="hero-video" autoplay muted loop playsinline preload="metadata" tabindex="-1" data-smart-video poster="assets/hero-poster.webp" aria-hidden="true">
-              <source src="assets/hero-loop.webm" type="video/webm">
-              <source src="assets/hero-loop.mp4" type="video/mp4">
-            </video>
-            <div class="hero-board">
-              <div><img class="hero-board-logo" src="assets/mct-wordmark-transparent.png" alt="MCT" width="1500" height="500"><p class="hero-board-sub">Minerva Creative Technologies</p></div>
-              <ul class="hero-board-list" aria-label="いまの状況">
-                <li><span class="board-dot dot-mifron" aria-hidden="true"></span><span class="board-name">Mifron</span><span class="board-state is-live">公開中</span></li>
-                <li><span class="board-dot dot-crewmate" aria-hidden="true"></span><span class="board-name">CREWMATE</span><span class="board-state">準備中</span></li>
-                <li><span class="board-dot dot-texroot" aria-hidden="true"></span><span class="board-name">TEXROOT</span><span class="board-state">準備中</span></li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="scroll-cue" aria-hidden="true"><span class="scroll-cue-label">SCROLL</span><span class="scroll-cue-line"></span></div>
-    </section>
 
-    <section id="brands" class="section">
-      <div class="shell">
-        <div class="section-head reveal">
-          <div>
-            <p class="eyebrow">ブランド</p>
-            <h2>3つのブランド</h2>
+        <div class="brand-preview" data-active="mifron">
+          <div class="brand-panel is-active" data-brand="mifron">
+            <div class="brand-panel-visual visual-mifron">
+              <video class="hero-video" autoplay muted loop playsinline preload="metadata" tabindex="-1" data-smart-video poster="assets/hero-poster.webp" aria-hidden="true">
+                <source src="assets/hero-loop.webm" type="video/webm">
+                <source src="assets/hero-loop.mp4" type="video/mp4">
+              </video>
+              <img class="brand-panel-icon" src="assets/mifron-icon.webp" alt="" width="512" height="512">
+            </div>
+            <p class="brand-panel-desc">Minecraftサーバー「Mifron Minecraft」とブラウザゲームを公開しているゲームスタジオです。</p>
           </div>
-          <p>公開中はMifronだけです。他の2つは準備中で、公開日は決まっていません。</p>
+          <div class="brand-panel" data-brand="crewmate">
+            <div class="brand-panel-visual visual-crewmate">
+              <img class="brand-panel-wordmark" src="assets/crewmate-wordmark.png" alt="CREWMATE" width="1434" height="316">
+            </div>
+            <p class="brand-panel-desc">クリエイター向けのコミュニティです。準備中で、公開日は決まっていません。</p>
+          </div>
+          <div class="brand-panel" data-brand="texroot">
+            <div class="brand-panel-visual visual-texroot">
+              <span class="brand-panel-texroot" aria-hidden="true">TEXROOT</span>
+            </div>
+            <p class="brand-panel-desc">PCや電化製品を扱うブランドとして準備中です。公開日は決まっていません。</p>
+          </div>
         </div>
-        <div class="brand-grid">
-          <a class="brand-card mifron reveal" href="https://mifron.mct-official.com/">
-            <div class="brand-card-head">
-              <span class="brand-tag">ゲーム制作・運営</span><span class="brand-state is-live">公開中</span>
-            </div>
-            <h3>Mifron</h3>
-            <p>Minecraftサーバー「Mifron Minecraft」とブラウザゲームを公開しているゲームスタジオです。</p>
-            <span class="go">Mifron公式サイトへ<span aria-hidden="true">→</span></span>
+
+        <nav class="brand-index" id="brands" aria-label="ブランド">
+          <a class="brand-row mifron is-active" data-brand="mifron" href="https://mifron.mct-official.com/">
+            <span class="brand-row-no" aria-hidden="true">01</span>
+            <span class="brand-row-main"><span class="brand-row-name">Mifron</span><span class="brand-row-tag">ゲーム制作・運営</span></span>
+            <span class="brand-state is-live">公開中</span>
+            <span class="brand-row-arrow" aria-hidden="true">→</span>
           </a>
-          <a class="brand-card crewmate reveal" href="https://crewmate.mct-official.com/">
-            <div class="brand-card-head">
-              <span class="brand-tag">クリエイターコミュニティ</span><span class="brand-state">準備中</span>
-            </div>
-            <h3><img class="brand-logo" src="assets/crewmate-wordmark.png" alt="CREWMATE" width="1434" height="316"></h3>
-            <p>クリエイター向けのコミュニティです。準備中で、公開日は決まっていません。</p>
-            <span class="go">ページを見る<span aria-hidden="true">→</span></span>
+          <a class="brand-row crewmate" data-brand="crewmate" href="https://crewmate.mct-official.com/">
+            <span class="brand-row-no" aria-hidden="true">02</span>
+            <span class="brand-row-main"><span class="brand-row-name">CREWMATE</span><span class="brand-row-tag">クリエイターコミュニティ</span></span>
+            <span class="brand-state">準備中</span>
+            <span class="brand-row-arrow" aria-hidden="true">→</span>
           </a>
-          <a class="brand-card texroot reveal" href="https://texroot.mct-official.com/">
-            <div class="brand-card-head">
-              <span class="brand-tag">PC・電化製品</span><span class="brand-state">準備中</span>
-            </div>
-            <h3>TEXROOT</h3>
-            <p>PCや電化製品を扱うブランドとして準備中です。公開日は決まっていません。</p>
-            <span class="go">ページを見る<span aria-hidden="true">→</span></span>
+          <a class="brand-row texroot" data-brand="texroot" href="https://texroot.mct-official.com/">
+            <span class="brand-row-no" aria-hidden="true">03</span>
+            <span class="brand-row-main"><span class="brand-row-name">TEXROOT</span><span class="brand-row-tag">PC・電化製品</span></span>
+            <span class="brand-state">準備中</span>
+            <span class="brand-row-arrow" aria-hidden="true">→</span>
           </a>
-        </div>
+        </nav>
       </div>
     </section>
 

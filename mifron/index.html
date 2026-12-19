@@ -45,11 +45,11 @@
   <link rel="icon" href="assets/mifron-favicon.png">
   <link rel="icon" type="image/webp" href="assets/mifron-favicon-64.webp">
   <link rel="preload" href="assets/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/styles.css?v=20261219b">
-  <link rel="stylesheet" href="assets/motion.css?v=20261219b">
+  <link rel="stylesheet" href="assets/styles.css?v=20261219c">
+  <link rel="stylesheet" href="assets/motion.css?v=20261219c">
   <script src="assets/config.js" defer></script>
   <script src="assets/site.js" defer></script>
-  <script src="assets/motion.js?v=20261219b" defer></script>
+  <script src="assets/motion.js?v=20261219c" defer></script>
 </head>
 <body class="studio-page">
   <a class="skip" href="#main">本文へ移動</a>
@@ -95,6 +95,7 @@
           <p class="lead">MCTが運営するゲームスタジオです。Minecraftサーバー「Mifron Minecraft」とブラウザゲームを公開しています。</p>
           <div class="hero-actions">
             <a class="btn primary" href="./minecraft.html">Mifron Minecraftをプレイ</a>
+            <button class="btn join-open" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="join-drawer">参加方法</button>
             <a class="btn discord" data-discord href="#">Discordに参加</a>
             <a class="btn" href="#projects">Projectsを見る</a>
           </div>
@@ -424,5 +425,27 @@
       </nav>
     </div>
   </footer>
+  <!-- 参加パネル: 配置で理解させ、操作で発見させる（Astra案） -->
+  <div class="join-backdrop" data-join-backdrop hidden>
+    <section class="join-drawer" id="join-drawer" role="dialog" aria-modal="true" aria-labelledby="join-drawer-title">
+      <div class="join-drawer-head">
+        <h2 id="join-drawer-title">参加方法</h2>
+        <button class="join-close" type="button" data-join-close aria-label="参加方法を閉じる">×</button>
+      </div>
+      <p class="join-label">サーバーアドレス</p>
+      <div class="join-address-row">
+        <code class="join-address" id="join-address">play.mct-official.com</code>
+        <button class="join-copy" type="button" data-join-copy aria-live="polite">コピー</button>
+      </div>
+      <dl class="join-specs">
+        <div><dt>対応</dt><dd>Java版 / Bedrock（統合版）</dd></div>
+        <div><dt>Bedrock（統合版）ポート</dt><dd>19132</dd></div>
+      </dl>
+      <nav class="join-links" aria-label="参加手順">
+        <a href="./tutorial.html">チュートリアル<span aria-hidden="true">→</span></a>
+        <a href="./minecraft.html">Mifron Minecraft<span aria-hidden="true">→</span></a>
+      </nav>
+    </section>
+  </div>
 </body>
 </html>

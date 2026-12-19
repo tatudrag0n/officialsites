@@ -21,6 +21,34 @@ function preparationResponse(name) {
   const heading = isCrewmate
     ? `<img class="logo" src="https://mct-official.com/assets/crewmate-wordmark.png" alt="CREWMATE" width="1434" height="316">`
     : name;
+  // Astra案: CREWMATE「つながる」/ TEXROOT「組み上がる」。図は装飾（aria-hidden）で、
+  // 静止画としても完成形に見える。動きは初回のみ（合計800ms以内）で止まる。
+  const ease = isCrewmate ? "cubic-bezier(.22,1,.36,1)" : "cubic-bezier(.4,0,.2,1)";
+  const figure = isCrewmate
+    ? `<div class="figure figure-crewmate" aria-hidden="true"><svg viewBox="0 0 320 196" focusable="false" role="presentation">
+<path class="fig-link" pathLength="100" d="M58 54L128 40M128 40L205 58M205 58L262 46M58 54L88 128M128 40L168 118M205 58L168 118M205 58L239 133M88 128L168 118M168 118L239 133M239 133L292 112M262 46L292 112"/>
+<g class="node"><g class="node-in" style="--dx:-30px;--dy:-18px;--d:0s"><circle class="shape" cx="58" cy="54" r="18"/></g></g>
+<g class="node"><g class="node-in" style="--dx:-10px;--dy:-26px;--d:.04s"><rect class="shape shape-soft" x="112" y="24" width="32" height="32" rx="3"/></g></g>
+<g class="node"><g class="node-in" style="--dx:14px;--dy:-24px;--d:.08s"><polygon class="shape" points="229,58 217,79 193,79 181,58 193,37 217,37"/></g></g>
+<g class="node"><g class="node-in" style="--dx:30px;--dy:-18px;--d:.1s"><circle class="shape shape-solid" cx="262" cy="46" r="13"/></g></g>
+<g class="node"><g class="node-in" style="--dx:-28px;--dy:22px;--d:.06s"><polygon class="shape shape-soft" points="88,106 110,128 88,150 66,128"/></g></g>
+<g class="node"><g class="node-in" style="--dx:-6px;--dy:28px;--d:.1s"><polygon class="shape" points="168,96 189,111 181,136 155,136 147,111"/></g></g>
+<g class="node"><g class="node-in" style="--dx:24px;--dy:22px;--d:.12s"><rect class="shape" x="222" y="116" width="34" height="34" rx="3"/></g></g>
+<g class="node"><g class="node-in" style="--dx:34px;--dy:8px;--d:.12s"><circle class="shape shape-ink" cx="292" cy="112" r="8"/></g></g>
+</svg></div>`
+    : `<div class="figure figure-texroot" aria-hidden="true"><svg viewBox="0 0 320 196" focusable="false" role="presentation">
+<g class="guides">
+<path class="guide-line" d="M160 12V184M34 90H286"/>
+<path class="dim-line" d="M92 24H228M92 18V30M228 18V30M40 46V154M34 46H46M34 154H46"/>
+<path class="guide-line" d="M120 64V140M200 64V140M85 90H108M212 90H235"/>
+</g>
+<g class="part part-top"><g class="part-in" style="--dy:-20px;--d:0s"><rect class="part-shape part-soft" x="92" y="46" width="136" height="18"/><circle class="hole" cx="112" cy="55" r="4"/><circle class="hole" cx="208" cy="55" r="4"/></g></g>
+<g class="part part-upper"><g class="part-in" style="--dy:-10px;--d:.05s"><rect class="part-shape" x="108" y="72" width="104" height="36"/><circle class="part-shape part-soft" cx="160" cy="90" r="13"/><path class="thin" d="M160 77V103M147 90H173M118 82H138M118 90H136M118 98H138M182 82H202M184 90H202M182 98H202"/></g></g>
+<g class="part part-lower"><g class="part-in" style="--dy:10px;--d:.05s"><rect class="part-shape" x="100" y="116" width="120" height="16"/><path class="thin" d="M116 124H148M172 124H204"/></g></g>
+<g class="part part-base"><g class="part-in" style="--dy:20px;--d:0s"><rect class="part-shape part-soft" x="84" y="140" width="152" height="14"/><circle class="hole" cx="98" cy="147" r="3.5"/><circle class="hole" cx="222" cy="147" r="3.5"/><path class="thin" d="M104 154V164M216 154V164"/></g></g>
+<g class="part part-side"><g class="part-in" style="--dx:-16px;--d:.08s"><circle class="part-shape" cx="76" cy="90" r="9"/><path class="thin" d="M76 84V96M70 90H82"/></g></g>
+<g class="part part-side"><g class="part-in" style="--dx:16px;--d:.08s"><circle class="part-shape" cx="244" cy="90" r="9"/><path class="thin" d="M244 84V96M238 90H250"/></g></g>
+</svg></div>`;
 
   const html = `<!doctype html>
 <html lang="ja">
@@ -34,7 +62,7 @@ function preparationResponse(name) {
 <style>
 @font-face{font-family:"Chakra Petch";font-style:normal;font-weight:600;font-display:swap;src:url("https://mct-official.com/assets/fonts/chakra-petch-600.woff2") format("woff2")}
 @font-face{font-family:"Chakra Petch";font-style:normal;font-weight:700;font-display:swap;src:url("https://mct-official.com/assets/fonts/chakra-petch-700.woff2") format("woff2")}
-:root{--accent:${accent};--accent-soft:${accentSoft};--paper:#ffffff;--card:#fff;--ink:#16181d;--muted:#4b515b;--line:#e2e4e8;--line-strong:#c6c9d1;--mist:#f4f5f7}
+:root{--accent:${accent};--accent-soft:${accentSoft};--ease:${ease};--paper:#ffffff;--card:#fff;--ink:#16181d;--muted:#4b515b;--line:#e2e4e8;--line-strong:#c6c9d1;--mist:#f4f5f7}
 *{box-sizing:border-box}
 html{background:var(--paper)}
 body{margin:0;min-height:100vh;color:var(--ink);background:var(--paper);font-family:"Chakra Petch","Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",Meiryo,system-ui,sans-serif;font-size:16px;line-height:1.8}
@@ -183,6 +211,57 @@ h1{animation-delay:.02s}.lead{animation-delay:.06s}.copy{animation-delay:.09s}.a
 .hero::after,.btn::after{display:none}
 .status,.btn,.nav-link,.brand{transition:none}
 }
+
+/* Astra案（2026-12-19）: CREWMATE「つながる」/ TEXROOT「組み上がる」。
+   白85/文字10/ブランド5、角丸と影とグローは抑え、1px境界線と左端揃えで精錬する。
+   図の動きは初回800msで静止し、常時動き続けない。 */
+body{background:#fff}
+.hero{border:1px solid var(--line);border-radius:8px;box-shadow:none}
+.hero::after{display:none}
+.panel{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:none;text-align:left}
+.btn{border-width:1px;border-radius:6px;box-shadow:none;transition:transform .3s var(--ease),background .2s ease,color .2s ease,border-color .2s ease}
+.btn.primary{box-shadow:none}
+.btn:hover{box-shadow:none}
+.btn::after{display:none}
+.figure{margin:0 0 18px;padding:10px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.figure svg{display:block;width:100%;height:auto}
+.status-line{display:flex;align-items:flex-start;gap:10px;margin:0;font-size:14px;font-weight:600;line-height:1.7}
+.status-dot{flex:none;width:8px;height:8px;margin-top:9px;border-radius:50%;background:var(--accent)}
+.panel-cta{width:100%;margin-top:18px}
+/* CREWMATE: 図形が集まり、接続線が引かれて止まる。外側.nodeはカーソル反応用。 */
+.fig-link{fill:none;stroke:var(--accent);stroke-width:1.5;opacity:.45}
+.shape{fill:#fff;stroke:var(--accent);stroke-width:2}
+.shape-soft{fill:var(--accent-soft)}
+.shape-solid{fill:var(--accent)}
+.shape-ink{stroke:var(--ink)}
+.node{transition:transform .3s cubic-bezier(.22,1,.36,1)}
+/* TEXROOT: 設計図のパーツ。外側.partはhover分解用、内側.part-inは初回組立用。 */
+.part-shape{fill:#fff;stroke:var(--accent);stroke-width:1.5}
+.part-soft{fill:var(--accent-soft)}
+.hole{fill:#fff;stroke:var(--accent);stroke-width:1.2}
+.thin{fill:none;stroke:var(--accent);stroke-width:1;opacity:.65}
+.guide-line{fill:none;stroke:#9aa0aa;stroke-width:1;stroke-dasharray:4 4}
+.dim-line{fill:none;stroke:#9aa0aa;stroke-width:1}
+.guides{opacity:.45;transition:opacity .45s var(--ease)}
+.part{transition:transform .45s var(--ease)}
+@media(prefers-reduced-motion:no-preference){
+.node-in{animation:gather .68s var(--ease) both;animation-delay:var(--d,0s)}
+@keyframes gather{from{opacity:0;transform:translate(var(--dx,0),var(--dy,0))}to{opacity:1;transform:none}}
+.fig-link{stroke-dasharray:100;animation:draw .55s var(--ease) .2s both}
+@keyframes draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.part-in{animation:assemble .72s var(--ease) both;animation-delay:var(--d,0s)}
+@keyframes assemble{from{opacity:.25;transform:translate(var(--dx,0),var(--dy,0))}to{opacity:1;transform:none}}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+.panel:hover .part-top{transform:translateY(-10px)}
+.panel:hover .part-upper{transform:translateY(-5px)}
+.panel:hover .part-lower{transform:translateY(5px)}
+.panel:hover .part-base{transform:translateY(10px)}
+.panel:hover .guides{opacity:.9}
+}
+@media(prefers-reduced-motion:reduce){
+*,*::before,*::after{animation:none!important;transition:none!important}
+}
 </style>
 </head>
 <body>
@@ -198,16 +277,13 @@ h1{animation-delay:.02s}.lead{animation-delay:.06s}.copy{animation-delay:.09s}.a
     <p class="lead">${lead}</p>
     <p class="copy">${copy}</p>
     <div class="actions">
-      ${xAccount ? `<a class="btn primary" href="${xAccount.url}" target="_blank" rel="noopener noreferrer">X ${xAccount.label}</a><a class="btn" href="https://mifron.mct-official.com/">Mifronを見る</a><a class="btn" href="https://mct-official.com/">MCT公式サイト</a>` : `<a class="btn primary" href="https://mifron.mct-official.com/">Mifronを見る</a><a class="btn" href="https://mct-official.com/">MCT公式サイト</a>`}
+      ${xAccount ? `<a class="btn" href="https://mifron.mct-official.com/">Mifronを見る</a><a class="btn" href="https://mct-official.com/">MCT公式サイト</a>` : `<a class="btn primary" href="https://mifron.mct-official.com/">Mifronを見る</a><a class="btn" href="https://mct-official.com/">MCT公式サイト</a>`}
     </div>
   </div>
   <aside class="panel">
-    <div class="status"><span class="mark-sq" aria-hidden="true"></span>準備中</div>
-    <div class="meta">
-      <div class="meta-row"><span>ブランド</span><span>${name}</span></div>
-      <div class="meta-row"><span>運営</span><span>MCT</span></div>
-      <div class="meta-row"><span>公開日</span><span>未定</span></div>
-    </div>
+    ${figure}
+    <p class="status-line"><span class="status-dot" aria-hidden="true"></span>準備中で、公開日は決まっていません。</p>
+    ${xAccount ? `<a class="btn primary panel-cta" href="${xAccount.url}" target="_blank" rel="noopener noreferrer">X ${xAccount.label}</a>` : ``}
   </aside>
 </section>
 </main>
@@ -223,6 +299,15 @@ if(hero){hero.addEventListener("pointermove",function(e){var r=hero.getBoundingC
 var panel=document.querySelector(".panel");
 if(panel){panel.addEventListener("pointermove",function(e){var r=panel.getBoundingClientRect();var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;panel.style.transform="perspective(800px) rotateX("+(-y*6).toFixed(2)+"deg) rotateY("+(x*8).toFixed(2)+"deg)";});
 panel.addEventListener("pointerleave",function(){panel.style.transform="";});}
+// CREWMATE「つながる」: カーソル近くの図形だけ最大5px寄る（このIIFE自体が
+// hover可能な精密ポインタかつreduced-motionでない場合のみ動く＝デスクトップのみ）。
+var fig=document.querySelector(".figure-crewmate svg");
+if(fig&&hero){var nodes=Array.prototype.slice.call(fig.querySelectorAll(".node"));
+hero.addEventListener("pointermove",function(e){nodes.forEach(function(n){
+var r=n.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),dist=Math.hypot(dx,dy);
+if(dist>0&&dist<96){var pull=(1-dist/96)*5;n.style.transform="translate("+(dx/dist*pull).toFixed(1)+"px,"+(dy/dist*pull).toFixed(1)+"px)";}
+else{n.style.transform="";}});});
+hero.addEventListener("pointerleave",function(){nodes.forEach(function(n){n.style.transform="";});});}
 })();
 </script>
 </body>
