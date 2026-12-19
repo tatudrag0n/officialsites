@@ -628,3 +628,171 @@ a:hover .go span,.brand-card:hover .go span,.row-card:hover .go span{transform:t
   .nav-links a::after,.footer-links a::after{transition:none}
   .brand-card::after,.row-card::after,.summary-card::after{display:none}
 }
+
+/* ============================================================
+   Astra層（2026-12-19）「触れるブランドインデックス」— MCT本体のみ
+   核心: 配置で理解させ、操作で発見させ、動きで関係性を伝える。
+   静止画として完成し、触るとさらに気持ちいい。
+   状態ボード＋ブランドカードの重複を、左=3行インデックス／
+   右=実素材プレビューに統合。白85・文字10・ブランド色5、
+   角丸0–8px、1px境界線、左端揃え。自動ローテーションなし。
+   他ページ（Mifron等）へ波及しないよう body.astra-home 配下に限定。
+   ============================================================ */
+body.astra-home { background: #fff; }
+body.astra-home .hero { display: block; padding: clamp(36px, 5vw, 64px) 0 clamp(40px, 5vw, 64px); }
+body.astra-home .astra-hero {
+  display: grid; gap: 28px clamp(36px, 4.5vw, 64px); align-items: stretch;
+  grid-template-columns: minmax(0, .98fr) minmax(380px, 1.02fr);
+  grid-template-areas: "copy preview" "index preview";
+}
+body.astra-home .hero-copy { grid-area: copy; width: auto; max-width: none; margin: 0; align-self: end; }
+body.astra-home .hero h1 { font-size: clamp(40px, 4.4vw, 58px); }
+body.astra-home .hero-actions { margin-top: 26px; }
+body.astra-home .hero-actions .btn { border-radius: 8px; min-height: 52px; }
+
+/* --- インデックス行: 番号 / 名前＋領域 / 状態 / 矢印 --- */
+body.astra-home .brand-index {
+  grid-area: index; align-self: start; scroll-margin-top: 84px;
+  border-top: 1px solid var(--ink, #16181d);
+}
+body.astra-home .brand-row {
+  --brand: var(--ink, #16181d); --brand-soft: var(--mist, #f4f5f7);
+  position: relative; display: grid; align-items: center;
+  grid-template-columns: 44px minmax(0, 1fr) auto 28px; gap: 14px;
+  padding: 15px 10px 15px 14px; text-decoration: none; color: var(--ink, #16181d);
+  border-bottom: 1px solid var(--line, #e2e4e8); border-radius: 0;
+  transition: background-color .24s cubic-bezier(.22,.61,.24,1);
+}
+body.astra-home .brand-row.mifron   { --brand: var(--mifron, #5646ff); --brand-soft: var(--mifron-soft, #eeecff); }
+body.astra-home .brand-row.crewmate { --brand: var(--crew, #03624c);   --brand-soft: var(--crew-soft, #e4f4ee); }
+body.astra-home .brand-row.texroot  { --brand: var(--tex, #c25e00);    --brand-soft: var(--tex-soft, #fdeee0); }
+/* 左端のブランド色バー: 選択中の行と右プレビューの関係を示す */
+body.astra-home .brand-row::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--brand); transform: scaleY(0); transform-origin: center;
+  transition: transform .24s cubic-bezier(.22,.61,.24,1);
+}
+body.astra-home .brand-row.is-active,
+body.astra-home .brand-row:hover,
+body.astra-home .brand-row:focus-visible { background: var(--brand-soft); }
+body.astra-home .brand-row.is-active::before,
+body.astra-home .brand-row:hover::before,
+body.astra-home .brand-row:focus-visible::before { transform: scaleY(1); }
+body.astra-home .brand-row-no {
+  font-family: "Chakra Petch", sans-serif; font-weight: 700; font-size: 13px;
+  letter-spacing: .1em; color: var(--muted, #545962);
+  transition: color .24s ease;
+}
+body.astra-home .brand-row.is-active .brand-row-no,
+body.astra-home .brand-row:hover .brand-row-no,
+body.astra-home .brand-row:focus-visible .brand-row-no { color: var(--brand); }
+body.astra-home .brand-row-main { display: grid; gap: 2px; min-width: 0; }
+body.astra-home .brand-row-name { font-size: 24px; font-weight: 700; line-height: 1.15; letter-spacing: .01em; }
+body.astra-home .brand-row-tag { font-size: 12.5px; font-weight: 600; letter-spacing: .04em; color: var(--muted, #545962); }
+body.astra-home .brand-row .brand-state {
+  font-size: 11px; font-weight: 700; letter-spacing: .06em; white-space: nowrap;
+  padding: 4px 10px; border: 1px solid var(--line-strong, #c6c9d1); border-radius: 4px;
+  background: #fff; color: var(--muted, #545962);
+}
+body.astra-home .brand-row .brand-state.is-live { background: #e2f3e8; border-color: #bfe3cd; color: #146c3c; animation: none; }
+/* 動くのは矢印だけ（4px）。行そのもの・文字は静止させる */
+body.astra-home .brand-row-arrow {
+  font-size: 20px; line-height: 1; text-align: right; color: var(--muted, #545962);
+  transition: transform .24s cubic-bezier(.22,.61,.24,1), color .24s ease;
+}
+body.astra-home .brand-row.is-active .brand-row-arrow,
+body.astra-home .brand-row:hover .brand-row-arrow,
+body.astra-home .brand-row:focus-visible .brand-row-arrow { transform: translateX(4px); color: var(--brand); }
+body.astra-home .brand-row:active { background: var(--brand-soft); }
+
+/* --- プレビュー: 実素材＋既存の説明文。切替は180–340ms・12px --- */
+body.astra-home .brand-preview {
+  grid-area: preview; position: relative; overflow: hidden; min-height: 500px;
+  border: 1px solid var(--line, #e2e4e8); border-radius: 8px; background: #fff;
+}
+body.astra-home .brand-panel {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  opacity: 0; visibility: hidden; transform: translateY(12px); pointer-events: none;
+  transition: opacity .28s cubic-bezier(.22,.61,.24,1),
+              transform .28s cubic-bezier(.22,.61,.24,1),
+              visibility 0s linear .28s;
+}
+body.astra-home .brand-panel.is-active {
+  opacity: 1; visibility: visible; transform: none; pointer-events: auto;
+  transition: opacity .28s cubic-bezier(.22,.61,.24,1),
+              transform .28s cubic-bezier(.22,.61,.24,1), visibility 0s;
+}
+body.astra-home .brand-panel-visual { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+body.astra-home .brand-panel-visual::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: var(--panel-brand, var(--ink, #16181d));
+}
+body.astra-home .visual-mifron { --panel-brand: var(--mifron, #5646ff); background: var(--mist, #f4f5f7) url("hero-poster.webp") center / cover no-repeat; }
+body.astra-home .visual-mifron .hero-video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 1;
+}
+body.astra-home .brand-panel-icon {
+  position: absolute; left: 18px; bottom: 18px; width: 58px; height: 58px; object-fit: contain;
+  background: #fff; border: 1px solid var(--line, #e2e4e8); border-radius: 8px; padding: 6px;
+}
+body.astra-home .visual-crewmate {
+  --panel-brand: var(--crew, #03624c); display: grid; place-items: center; padding: 32px;
+  background: linear-gradient(160deg, var(--crew-soft, #e4f4ee), #fff 62%);
+}
+body.astra-home .brand-panel-wordmark { width: min(82%, 380px); height: auto; }
+body.astra-home .visual-texroot {
+  --panel-brand: var(--tex, #c25e00); display: grid; place-items: center; padding: 32px;
+  background: linear-gradient(160deg, var(--tex-soft, #fdeee0), #fff 62%);
+}
+body.astra-home .brand-panel-texroot {
+  font-family: "Chakra Petch", sans-serif; font-weight: 700; letter-spacing: .05em;
+  font-size: clamp(40px, 4.6vw, 60px); line-height: 1; color: var(--tex, #c25e00);
+  background: linear-gradient(92deg, var(--tex, #c25e00), #e07f1a 58%, #8a4300);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+body.astra-home .brand-panel-desc {
+  padding: 18px 20px 20px; border-top: 1px solid var(--line, #e2e4e8);
+  font-size: 14.5px; line-height: 1.8; color: var(--ink-soft, #2a2e36); background: #fff;
+}
+
+/* JSなしでもhover/focusで切り替わる（JS有効時はmotion.jsが担当） */
+html:not(.motion-on) body.astra-home .astra-hero:has(.brand-row[data-brand="crewmate"]:is(:hover, :focus-visible)) .brand-panel[data-brand="crewmate"],
+html:not(.motion-on) body.astra-home .astra-hero:has(.brand-row[data-brand="texroot"]:is(:hover, :focus-visible)) .brand-panel[data-brand="texroot"] {
+  opacity: 1; visibility: visible; transform: none; pointer-events: auto;
+  transition: opacity .28s cubic-bezier(.22,.61,.24,1), transform .28s cubic-bezier(.22,.61,.24,1), visibility 0s;
+}
+html:not(.motion-on) body.astra-home .astra-hero:has(.brand-row[data-brand="crewmate"]:is(:hover, :focus-visible), .brand-row[data-brand="texroot"]:is(:hover, :focus-visible)) .brand-panel[data-brand="mifron"] {
+  opacity: 0; visibility: hidden; transform: translateY(12px); pointer-events: none;
+}
+
+/* --- スマホ: 言葉→プレビュー（小さく）→インデックス。行は1タップで遷移 --- */
+@media (max-width: 899px) {
+  body.astra-home .hero { padding: 28px 0 40px; }
+  body.astra-home .astra-hero {
+    grid-template-columns: minmax(0, 1fr); gap: 22px;
+    grid-template-areas: "copy" "preview" "index";
+  }
+  body.astra-home .hero-copy { align-self: start; }
+  body.astra-home .brand-preview { min-height: 0; height: 268px; }
+  body.astra-home .brand-panel-icon { width: 46px; height: 46px; left: 14px; bottom: 14px; }
+  body.astra-home .brand-panel-desc { padding: 14px 16px 16px; font-size: 13.5px; line-height: 1.7; }
+  body.astra-home .brand-row { grid-template-columns: 36px minmax(0, 1fr) auto 24px; gap: 10px; padding: 16px 6px 16px 12px; }
+  body.astra-home .brand-row-name { font-size: 22px; }
+  body.astra-home .brand-index { scroll-margin-top: 72px; }
+}
+
+/* --- 動きを減らす設定: 移動・遷移を止めても配置だけで成立する --- */
+@media (prefers-reduced-motion: reduce) {
+  body.astra-home .brand-row,
+  body.astra-home .brand-row::before,
+  body.astra-home .brand-row-no,
+  body.astra-home .brand-row-arrow,
+  body.astra-home .brand-panel,
+  body.astra-home .brand-panel.is-active { transition: none; }
+  body.astra-home .brand-panel { transform: none; }
+  body.astra-home .brand-row.is-active .brand-row-arrow,
+  body.astra-home .brand-row:hover .brand-row-arrow,
+  body.astra-home .brand-row:focus-visible .brand-row-arrow { transform: none; }
+  body.astra-home .visual-mifron .hero-video { display: none; animation: none; }
+}

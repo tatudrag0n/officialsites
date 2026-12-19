@@ -1,292 +1,415 @@
-/* motion.js — 部品そのものが生きて動くUI（2026-12-18 再設計）
-   参考: 本人の参考動画（Segmented / Tilt / Magnetic /
-   Breath Rings / Wave Bars / Heartbeat が同時に呼吸するUI集）。
-   丸コピーはせず、白基調のまま実コンテンツ（ブランド/プロジェクト/状態）に結びつける。
-   - Segmented: ブランド/プロジェクトのセレクタ。ピルが滑り、選ばれたカードが前に出る。
-     見えている間だけ自動で巡回し、触ったら止まる。
-   - Orbit: ヒーロー映像の上でブランド/プロジェクト名が中心の周りを回る。
-   - Text Reveal: ブランド名が1語ずつ入れ替わる。
-   - Tilt / Magnetic: カードとボタンが指・マウスに吸い付く（springで戻る）。
-   - Breath / Wave / Heartbeat: 状態表示が呼吸する。
-   prefers-reduced-motion では自動巡回・常時アニメーションを止める。 */
-(function () {
-  "use strict";
-  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  document.documentElement.classList.add("motion-on");
+/* motion.js — Mifron Astra案の動き（2026-12-19 復元）
+   配置で理解させ、操作で発見させ、動きで関係性を伝える。
+   - 微視差: デスクトップ（hover + fine pointer）のみ。最大 8px / 5px + 1.025倍（CSS側）
+   - 参加ドロワー: 右ドロワー（スマホは下シート、CSS側）。Esc / 背景 / 閉じる、フォーカス管理
+   - 既存機能: タブ（滑るピル）/ 横スクロール（矢印・進捗・ドラッグ）/ reveal /
+     カウントアップ / tilt / magnetic / スポットライト / スクロール進行バー
+   prefers-reduced-motion では移動系を止め、内容は静止状態で完結する。 */
+(() => {
+  'use strict';
 
-  function namesFromCards(cards) {
-    return cards.map(function (c) {
-      var img = c.querySelector("h3 img");
-      if (img && img.alt) return img.alt;
-      var h = c.querySelector("h3");
-      return h ? h.textContent.trim() : "";
-    }).filter(Boolean);
-  }
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const fineMQ = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const reduced = () => reducedMQ.matches;
+  const finePointer = () => fineMQ.matches && !reducedMQ.matches;
 
-  var brandCards = Array.prototype.slice.call(document.querySelectorAll(".brand-card"));
-  var projectCards = Array.prototype.slice.call(document.querySelectorAll(".project-card"));
-  var cards = brandCards;
-  var names = namesFromCards(cards);
-  var isMCT = brandCards.length > 0;
-
-  /* ---------- Segmented セレクタ＋カードの巡回ハイライト ---------- */
-  function buildSegmented(grid, items, labels) {
-    if (!grid || items.length < 2) return;
-    var seg = document.createElement("div");
-    seg.className = "seg";
-    seg.setAttribute("role", "tablist");
-    seg.setAttribute("aria-label", isMCT ? "ブランドを選ぶ" : "プロジェクトを選ぶ");
-    var pill = document.createElement("span");
-    pill.className = "seg-pill";
-    pill.setAttribute("aria-hidden", "true");
-    seg.appendChild(pill);
-    seg.style.setProperty("--seg-n", items.length);
-    var btns = labels.map(function (label, i) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "seg-btn";
-      b.textContent = label;
-      b.setAttribute("role", "tab");
-      b.addEventListener("click", function () { select(i, true); });
-      seg.appendChild(b);
-      return b;
-    });
-    grid.parentNode.insertBefore(seg, grid);
-
-    var current = 0, timer = null, pausedUntil = 0, visible = false;
-    function select(i, manual) {
-      current = i;
-      pill.style.transform = "translateX(" + i * 100 + "%)";
-      btns.forEach(function (b, j) {
-        b.classList.toggle("is-on", j === i);
-        b.setAttribute("aria-selected", j === i ? "true" : "false");
-      });
-      items.forEach(function (c, j) {
-        c.classList.toggle("is-focus", j === i);
-        c.classList.toggle("is-dim", j !== i);
-      });
-      if (manual) pausedUntil = Date.now() + 14000;
-    }
-    select(0, false);
-    /* 自動巡回はしない（2026-12-19 磨き上げ）。触れた・選んだブランドだけが前に出る。 */
-    btns.forEach(function (b, i) {
-      b.addEventListener("pointerenter", function () { select(i, false); });
-      b.addEventListener("focus", function () { select(i, false); });
-    });
-    items.forEach(function (c, i) {
-      c.addEventListener("pointerenter", function () { select(i, false); });
-      c.addEventListener("focus", function () { select(i, false); });
-    });
-  }
-  buildSegmented(document.querySelector(".brand-grid, .project-grid"), cards, names);
-
-  /* ---------- スクロール出現（IntersectionObserver） ---------- */
-  (function reveal() {
-    var els = document.querySelectorAll(".reveal");
-    if (reduced || !("IntersectionObserver" in window)) {
-      els.forEach(function (e) { e.classList.add("in"); });
-      return;
-    }
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-      });
-    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-    els.forEach(function (e) { io.observe(e); });
-  })();
-
-  /* ---------- Tilt（カード）＋Magnetic（ボタン） ---------- */
-  if (fine && !reduced) {
-    document.querySelectorAll(".brand-card, .project-card, .value-card, .quick-card").forEach(function (card) {
-      var glare = document.createElement("span");
-      glare.className = "tilt-glare";
-      glare.setAttribute("aria-hidden", "true");
-      card.appendChild(glare);
-      card.addEventListener("pointermove", function (ev) {
-        var r = card.getBoundingClientRect();
-        var x = (ev.clientX - r.left) / r.width - 0.5;
-        var y = (ev.clientY - r.top) / r.height - 0.5;
-        card.style.transform = "perspective(900px) rotateX(" + (-y * 7).toFixed(2) + "deg) rotateY(" + (x * 9).toFixed(2) + "deg) translateY(-4px)";
-        glare.style.background = "radial-gradient(420px circle at " + ((x + 0.5) * 100) + "% " + ((y + 0.5) * 100) + "%, rgba(255,255,255,.55), transparent 60%)";
-        glare.style.opacity = "1";
-        card.style.setProperty("--mx", ((x + 0.5) * 100) + "%");
-        card.style.setProperty("--my", ((y + 0.5) * 100) + "%");
-      });
-      card.addEventListener("pointerleave", function () {
-        card.style.transform = "";
-        glare.style.opacity = "0";
-      });
-    });
-    document.querySelectorAll(".btn, .copy-button").forEach(function (btn) {
-      btn.addEventListener("pointermove", function (ev) {
-        var r = btn.getBoundingClientRect();
-        var x = ev.clientX - r.left - r.width / 2;
-        var y = ev.clientY - r.top - r.height / 2;
-        btn.style.transform = "translate(" + (x * 0.16).toFixed(1) + "px," + (y * 0.28).toFixed(1) + "px)";
-      });
-      btn.addEventListener("pointerleave", function () { btn.style.transform = ""; });
-    });
-  }
-
-  /* ---------- スクロール進行バー＋ヒーローパララックス ---------- */
-  (function scrollFx() {
-    var bar = document.createElement("div");
-    bar.className = "motion-progress";
-    bar.setAttribute("aria-hidden", "true");
+  /* ---------- スクロール進行バー ---------- */
+  (() => {
+    const bar = document.createElement('div');
+    bar.className = 'motion-progress';
+    bar.setAttribute('aria-hidden', 'true');
     document.body.appendChild(bar);
-    var video = document.querySelector(".hero-video");
-    var ticking = false;
-    function update() {
+    let ticking = false;
+    const update = () => {
       ticking = false;
-      var max = document.documentElement.scrollHeight - innerHeight;
-      bar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, scrollY / max) : 0) + ")";
-      /* 映像の動きはCSSのゆっくりしたズームに任せる（配置を壊さない） */
-    }
-    addEventListener("scroll", function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(update); }
-    }, { passive: true });
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      bar.style.transform = `scaleX(${ratio})`;
+    };
+    const request = () => {
+      if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+    };
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
     update();
   })();
 
-})();
+  /* ---------- reveal + 数字カウントアップ ---------- */
+  (() => {
+    const revealEls = $$('.reveal');
+    const countUp = (card) => {
+      const b = $('b', card);
+      if (!b || b.dataset.counted) return;
+      const match = b.textContent.trim().match(/^(\d[\d,]*)(.*)$/s);
+      if (!match) return; // 「Java / Bedrock」等、数字でないものはそのまま
+      b.dataset.counted = '1';
+      const target = parseInt(match[1].replace(/,/g, ''), 10);
+      const suffix = match[2];
+      const original = b.textContent;
+      if (reduced() || target === 0) return;
+      const duration = 900;
+      const start = performance.now();
+      const tick = (now) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        b.textContent = `${Math.round(target * eased)}${suffix}`;
+        if (t < 1) window.requestAnimationFrame(tick);
+        else b.textContent = original;
+      };
+      window.requestAnimationFrame(tick);
+    };
 
-/* プロジェクトのタブ切り替え＋横スクロール（2026-12-18 本人指示） */
-(function () {
-  "use strict";
-  var tabs = Array.prototype.slice.call(document.querySelectorAll(".project-tab"));
-  if (!tabs.length) return;
-  var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute("aria-controls")); });
-  function select(i, focus) {
-    tabs.forEach(function (t, j) {
-      t.classList.toggle("is-on", j === i);
-      t.setAttribute("aria-selected", j === i ? "true" : "false");
-      t.tabIndex = j === i ? 0 : -1;
-      if (panels[j]) panels[j].hidden = j !== i;
-    });
-    if (focus) tabs[i].focus();
-  }
-  tabs.forEach(function (t, i) {
-    t.addEventListener("click", function () { select(i, false); });
-    t.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowRight") select((i + 1) % tabs.length, true);
-      if (e.key === "ArrowLeft") select((i - 1 + tabs.length) % tabs.length, true);
-    });
-  });
-  select(0, false);
-  function visibleRow() {
-    var panel = panels.filter(function (p) { return p && !p.hidden; })[0];
-    return panel ? panel.querySelector("[data-row]") : null;
-  }
-  var prev = document.querySelector("[data-row-prev]");
-  var next = document.querySelector("[data-row-next]");
-  function step(dir) {
-    var row = visibleRow(); if (!row) return;
-    var card = row.querySelector(".row-card");
-    var w = card ? card.getBoundingClientRect().width + 16 : 320;
-    row.scrollBy({ left: dir * w, behavior: "smooth" });
-  }
-  if (prev) prev.addEventListener("click", function () { step(-1); });
-  if (next) next.addEventListener("click", function () { step(1); });
-  /* デスクトップでもドラッグで横スクロール */
-  document.querySelectorAll("[data-row]").forEach(function (row) {
-    var down = false, startX = 0, startLeft = 0, moved = false;
-    row.addEventListener("pointerdown", function (e) {
-      if (e.pointerType !== "mouse") return;
-      down = true; moved = false; startX = e.clientX; startLeft = row.scrollLeft;
-    });
-    row.addEventListener("pointermove", function (e) {
-      if (!down) return;
-      var dx = e.clientX - startX;
-      if (Math.abs(dx) > 6) { moved = true; row.classList.add("is-dragging"); }
-      if (moved) row.scrollLeft = startLeft - dx;
-    });
-    ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
-      row.addEventListener(ev, function () { down = false; row.classList.remove("is-dragging"); });
-    });
-    row.addEventListener("click", function (e) { if (moved) { e.preventDefault(); moved = false; } }, true);
-  });
-})();
-
-/* 磨き上げ（2026-12-19）: タブの滑るピル / 横スクロール進捗 / 数字カウントアップ */
-(function () {
-  "use strict";
-  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var tabs = Array.prototype.slice.call(document.querySelectorAll(".project-tab"));
-  var bar = document.querySelector(".project-tabs");
-  if (tabs.length && bar) {
-    var pill = document.createElement("span");
-    pill.className = "tab-pill";
-    pill.setAttribute("aria-hidden", "true");
-    bar.insertBefore(pill, bar.firstChild);
-    bar.classList.add("has-pill");
-    function place() {
-      var on = bar.querySelector(".project-tab.is-on") || tabs[0];
-      pill.style.width = on.offsetWidth + "px";
-      pill.style.height = on.offsetHeight + "px";
-      pill.style.transform = "translate(" + on.offsetLeft + "px," + on.offsetTop + "px)";
+    if (reduced() || !('IntersectionObserver' in window)) {
+      revealEls.forEach((el) => el.classList.add('in'));
+      return;
     }
-    tabs.forEach(function (t) { t.addEventListener("click", function () { requestAnimationFrame(place); }); });
-    addEventListener("resize", place);
-    place();
-    setTimeout(place, 350); /* フォント読込後の幅ずれを直す */
-  }
-  /* 横スクロール: 進み具合バーと矢印の有効/無効 */
-  document.querySelectorAll("[data-row]").forEach(function (row) {
-    var track = document.createElement("div");
-    track.className = "row-progress";
-    track.setAttribute("aria-hidden", "true");
-    track.innerHTML = "<i></i>";
-    row.parentNode.insertBefore(track, row.nextSibling);
-    var fill = track.querySelector("i");
-    function sync() {
-      var max = row.scrollWidth - row.clientWidth;
-      var ratio = max > 4 ? Math.min(1, Math.max(0, row.scrollLeft / max)) : 1;
-      fill.style.transform = "scaleX(" + (max > 4 ? 0.12 + ratio * 0.88 : 1) + ")";
-      track.style.display = max > 4 ? "" : "none";
-    }
-    row.addEventListener("scroll", sync, { passive: true });
-    addEventListener("resize", sync);
-    sync();
-  });
-  var prev = document.querySelector("[data-row-prev]");
-  var next = document.querySelector("[data-row-next]");
-  function syncArrows() {
-    var panel = document.querySelector(".project-panel:not([hidden])");
-    var row = panel ? panel.querySelector("[data-row]") : null;
-    if (!row) return;
-    var max = row.scrollWidth - row.clientWidth;
-    if (prev) prev.disabled = row.scrollLeft <= 4;
-    if (next) next.disabled = row.scrollLeft >= max - 4;
-  }
-  document.querySelectorAll("[data-row]").forEach(function (row) {
-    row.addEventListener("scroll", syncArrows, { passive: true });
-  });
-  tabs.forEach(function (t) { t.addEventListener("click", function () { setTimeout(syncArrows, 60); }); });
-  syncArrows();
-  /* 数字カウントアップ: 実数値（data-spec）だけ。見えたときに一度だけ数える */
-  var nums = document.querySelectorAll(".summary-card b[data-spec]");
-  if (nums.length && !reduced && "IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        io.unobserve(e.target);
-        var m = e.target.textContent.match(/^(\d+)(.*)$/);
-        if (!m) return;
-        var target = parseInt(m[1], 10), suffix = m[2], t0 = null;
-        var idx = Array.prototype.indexOf.call(nums, e.target);
-        var delay = idx * 180, dur = 1300;
-        e.target.textContent = "0" + suffix;
-        function tick(ts) {
-          if (!t0) t0 = ts;
-          var k = Math.min(1, Math.max(0, (ts - t0 - delay) / dur));
-          var eased = 1 - Math.pow(1 - k, 2);
-          e.target.textContent = Math.round(target * eased) + suffix;
-          if (k < 1) requestAnimationFrame(tick);
-        }
-        requestAnimationFrame(tick);
+    document.documentElement.classList.add('motion-on');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('in');
+        if (entry.target.classList.contains('summary-card')) countUp(entry.target);
+        io.unobserve(entry.target);
       });
-    }, { threshold: 0.6 });
-    nums.forEach(function (n) { io.observe(n); });
-  }
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    revealEls.forEach((el) => io.observe(el));
+  })();
+
+  /* ---------- プロジェクトタブ（滑るピル + キーボード） ---------- */
+  const tabState = { activate: null };
+  (() => {
+    const tabsRoot = $('.project-tabs');
+    const tabs = $$('.project-tab[data-tab]', tabsRoot || document);
+    if (!tabsRoot || !tabs.length) return;
+    const pill = document.createElement('span');
+    pill.className = 'tab-pill';
+    pill.setAttribute('aria-hidden', 'true');
+    tabsRoot.prepend(pill);
+
+    const movePill = () => {
+      const active = tabs.find((t) => t.classList.contains('is-on')) || tabs[0];
+      pill.style.width = `${active.offsetWidth}px`;
+      pill.style.height = `${active.offsetHeight}px`;
+      pill.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
+      tabsRoot.classList.add('has-pill');
+    };
+
+    const activate = (tab, focus = false) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.classList.toggle('is-on', on);
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls') || `panel-${t.dataset.tab}`);
+        if (panel) panel.hidden = !on;
+      });
+      movePill();
+      if (focus) tab.focus();
+      document.dispatchEvent(new CustomEvent('mifron:tabchange'));
+    };
+    tabState.activate = activate;
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => activate(tab));
+      tab.addEventListener('keydown', (event) => {
+        let next = null;
+        if (event.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+        else if (event.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+        else if (event.key === 'Home') next = tabs[0];
+        else if (event.key === 'End') next = tabs[tabs.length - 1];
+        if (next) { event.preventDefault(); activate(next, true); }
+      });
+    });
+
+    // 初期状態をマークアップ（is-on / aria-selected）に合わせて確定する
+    activate(tabs.find((t) => t.classList.contains('is-on')) || tabs[0]);
+    window.addEventListener('resize', movePill);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(movePill);
+    if ('ResizeObserver' in window) new ResizeObserver(movePill).observe(tabsRoot);
+  })();
+
+  /* ---------- 横スクロール（矢印・進捗バー・ドラッグ） ---------- */
+  (() => {
+    const rows = $$('[data-row]');
+    if (!rows.length) return;
+    const prevBtn = $('[data-row-prev]');
+    const nextBtn = $('[data-row-next]');
+
+    rows.forEach((row) => {
+      const progress = document.createElement('div');
+      progress.className = 'row-progress';
+      progress.setAttribute('aria-hidden', 'true');
+      progress.innerHTML = '<i></i>';
+      row.after(progress);
+      row._progressFill = $('i', progress);
+
+      // ドラッグで横スクロール（マウスのみ。タッチはネイティブスクロールに任せる）
+      let drag = null;
+      row.addEventListener('pointerdown', (event) => {
+        if (event.pointerType !== 'mouse' || event.button !== 0) return;
+        drag = { x: event.clientX, left: row.scrollLeft, moved: false };
+      });
+      row.addEventListener('pointermove', (event) => {
+        if (!drag) return;
+        const dx = event.clientX - drag.x;
+        if (Math.abs(dx) > 6) {
+          drag.moved = true;
+          row.classList.add('is-dragging');
+          row.scrollLeft = drag.left - dx;
+        }
+      });
+      const endDrag = () => {
+        if (drag && drag.moved) {
+          // ドラッグ直後のリンク誤クリックを1回だけ止める
+          row.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); },
+            { capture: true, once: true });
+        }
+        drag = null;
+        row.classList.remove('is-dragging');
+      };
+      row.addEventListener('pointerup', endDrag);
+      row.addEventListener('pointercancel', endDrag);
+      row.addEventListener('pointerleave', endDrag);
+    });
+
+    const visibleRow = () => rows.find((row) => row.offsetParent !== null) || rows[0];
+    const update = () => {
+      rows.forEach((row) => {
+        const max = row.scrollWidth - row.clientWidth;
+        const ratio = max > 4 ? Math.min(1, Math.max(0, row.scrollLeft / max)) : 1;
+        if (row._progressFill) row._progressFill.style.transform = `scaleX(${ratio})`;
+      });
+      const row = visibleRow();
+      const max = row.scrollWidth - row.clientWidth;
+      if (prevBtn) prevBtn.disabled = max <= 4 || row.scrollLeft <= 4;
+      if (nextBtn) nextBtn.disabled = max <= 4 || row.scrollLeft >= max - 4;
+    };
+    const scrollByPage = (dir) => {
+      const row = visibleRow();
+      row.scrollBy({ left: dir * row.clientWidth * 0.8, behavior: reduced() ? 'auto' : 'smooth' });
+    };
+    if (prevBtn) prevBtn.addEventListener('click', () => scrollByPage(-1));
+    if (nextBtn) nextBtn.addEventListener('click', () => scrollByPage(1));
+    rows.forEach((row) => row.addEventListener('scroll', update, { passive: true }));
+    window.addEventListener('resize', update);
+    document.addEventListener('mifron:tabchange', () => window.requestAnimationFrame(update));
+    update();
+  })();
+
+  /* ---------- スポットライト + tilt（デスクトップのみ） ---------- */
+  (() => {
+    const spotEls = $$('.brand-card, .row-card, .summary-card');
+    const tiltEls = $$('.brand-card, .row-card, .value-card, .quick-card');
+    // card-in の fill が inline transform を上書きし続けないよう、終わったら外す
+    $$('.project-panel .row-card').forEach((card) => {
+      card.addEventListener('animationend', () => { card.style.animation = 'none'; }, { once: true });
+    });
+    if (!finePointer()) return;
+
+    spotEls.forEach((el) => {
+      el.addEventListener('pointermove', (event) => {
+        const rect = el.getBoundingClientRect();
+        el.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+        el.style.setProperty('--my', `${event.clientY - rect.top}px`);
+      });
+    });
+
+    tiltEls.forEach((el) => {
+      el.addEventListener('pointermove', (event) => {
+        if (!finePointer()) return;
+        const rect = el.getBoundingClientRect();
+        const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+        el.style.transform =
+          `perspective(900px) translateY(-4px) rotateX(${(-ny * 3.5).toFixed(2)}deg) rotateY(${(nx * 3.5).toFixed(2)}deg)`;
+      });
+      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+    });
+  })();
+
+  /* ---------- magnetic ボタン（デスクトップのみ） ---------- */
+  (() => {
+    if (!finePointer()) return;
+    $$('.btn, .copy-button').forEach((el) => {
+      el.addEventListener('pointermove', (event) => {
+        if (!finePointer()) return;
+        const rect = el.getBoundingClientRect();
+        const dx = event.clientX - (rect.left + rect.width / 2);
+        const dy = event.clientY - (rect.top + rect.height / 2);
+        const tx = Math.max(-6, Math.min(6, dx * 0.18));
+        const ty = Math.max(-4, Math.min(4, dy * 0.25));
+        el.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px)`;
+      });
+      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+    });
+  })();
+
+  /* ---------- ヒーロー微視差（デスクトップのみ・最大8px/5px） ---------- */
+  (() => {
+    const hero = $('.hero');
+    const media = $('.hero-media', hero || document);
+    if (!hero || !media) return;
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let rafId = null;
+
+    const loop = () => {
+      currentX += (targetX - currentX) * 0.08;
+      currentY += (targetY - currentY) * 0.08;
+      media.style.setProperty('--par-x', `${currentX.toFixed(2)}px`);
+      media.style.setProperty('--par-y', `${currentY.toFixed(2)}px`);
+      if (Math.abs(targetX - currentX) > 0.05 || Math.abs(targetY - currentY) > 0.05) {
+        rafId = window.requestAnimationFrame(loop);
+      } else {
+        currentX = targetX;
+        currentY = targetY;
+        media.style.setProperty('--par-x', `${currentX.toFixed(2)}px`);
+        media.style.setProperty('--par-y', `${currentY.toFixed(2)}px`);
+        rafId = null;
+      }
+    };
+    const kick = () => { if (rafId === null) rafId = window.requestAnimationFrame(loop); };
+    const reset = () => { targetX = 0; targetY = 0; kick(); };
+
+    hero.addEventListener('pointermove', (event) => {
+      if (!finePointer() || event.pointerType !== 'mouse') return;
+      const rect = media.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
+      const ny = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1));
+      targetX = nx * 8;
+      targetY = ny * 5;
+      kick();
+    });
+    hero.addEventListener('pointerleave', reset);
+    const onMediaChange = () => { if (!finePointer()) reset(); };
+    if (reducedMQ.addEventListener) reducedMQ.addEventListener('change', onMediaChange);
+    if (fineMQ.addEventListener) fineMQ.addEventListener('change', onMediaChange);
+  })();
+
+  /* ---------- 参加ドロワー ---------- */
+  (() => {
+    const backdrop = $('[data-join-backdrop]');
+    const drawer = $('#join-drawer');
+    const openers = $$('.join-open');
+    if (!backdrop || !drawer || !openers.length) return;
+    const closeBtn = $('[data-join-close]', drawer);
+    const copyBtn = $('[data-join-copy]', drawer);
+    const addressEl = $('#join-address', drawer);
+
+    // アドレスは config.js を正とし、無ければマークアップの値をそのまま使う
+    const configured = window.SITE_LINKS && window.SITE_LINKS.mifronJavaAddress;
+    if (addressEl && typeof configured === 'string' && configured) {
+      addressEl.textContent = configured;
+    }
+    const address = () => (addressEl ? addressEl.textContent.trim() : 'play.mct-official.com');
+
+    let isOpen = false;
+    let lastFocused = null;
+    let closeTimer = null;
+    let copyTimer = null;
+
+    const focusables = () => $$('button, a[href]', drawer)
+      .filter((el) => !el.disabled && el.offsetParent !== null);
+
+    const open = (opener) => {
+      if (isOpen) return;
+      isOpen = true;
+      lastFocused = opener || document.activeElement;
+      if (closeTimer) { window.clearTimeout(closeTimer); closeTimer = null; }
+      backdrop.hidden = false;
+      void backdrop.offsetWidth; // 遷移の開始状態を確定させる
+      backdrop.classList.add('is-open');
+      document.body.classList.add('join-lock');
+      openers.forEach((btn) => btn.setAttribute('aria-expanded', 'true'));
+      if (closeBtn) closeBtn.focus();
+    };
+
+    const close = () => {
+      if (!isOpen) return;
+      isOpen = false;
+      backdrop.classList.remove('is-open');
+      document.body.classList.remove('join-lock');
+      openers.forEach((btn) => btn.setAttribute('aria-expanded', 'false'));
+      const finish = () => { backdrop.hidden = true; closeTimer = null; };
+      if (reduced()) finish();
+      else closeTimer = window.setTimeout(finish, 220);
+      if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+    };
+
+    openers.forEach((btn) => btn.addEventListener('click', () => open(btn)));
+    if (closeBtn) closeBtn.addEventListener('click', close);
+    backdrop.addEventListener('click', (event) => {
+      if (event.target === backdrop) close();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (!isOpen) return;
+      if (event.key === 'Escape') { event.preventDefault(); close(); return; }
+      if (event.key !== 'Tab') return;
+      // フォーカストラップ: ドロワー内を循環させる
+      const items = focusables();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault(); first.focus();
+      } else if (!drawer.contains(document.activeElement)) {
+        event.preventDefault(); first.focus();
+      }
+    });
+
+    if (copyBtn) {
+      const originalLabel = copyBtn.textContent;
+      const showResult = (label, done) => {
+        copyBtn.textContent = label;
+        copyBtn.classList.toggle('is-done', done);
+        if (copyTimer) window.clearTimeout(copyTimer);
+        copyTimer = window.setTimeout(() => {
+          copyBtn.textContent = originalLabel;
+          copyBtn.classList.remove('is-done');
+          copyTimer = null;
+        }, 1500);
+      };
+      const fallbackCopy = (text) => {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_error) { ok = false; }
+        textarea.remove();
+        return ok;
+      };
+      copyBtn.addEventListener('click', async () => {
+        const text = address();
+        let ok = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try { await navigator.clipboard.writeText(text); ok = true; } catch (_error) { ok = false; }
+        }
+        if (!ok) ok = fallbackCopy(text);
+        if (ok) {
+          showResult('✓コピーしました', true);
+        } else {
+          // 最後の手段: アドレスを選択状態にして手動コピーを促す
+          if (addressEl) {
+            const range = document.createRange();
+            range.selectNodeContents(addressEl);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+          }
+          showResult('手動でコピーしてください', false);
+        }
+      });
+    }
+  })();
 })();
