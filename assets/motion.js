@@ -1,9 +1,11 @@
 /* ============================================================
    motion.js — 「動き」の駆動側（motion.css が期待する状態クラスを入れる）
-   - ブランドインデックス（Astra層）: 行の hover / focus で
-     .brand-row.is-active / .brand-panel.is-active /
-     .brand-preview[data-active] を切り替える。自動ローテーションなし。
-     クリックには一切介入しない（スマホは1タップで遷移する）。
+   - ブランドインデックス（Astra第2次「選ぶ」）: 選択状態は
+     .brand-preview[data-active] を正とし、行の is-active・パネル・
+     プリズム正面が常に一致する。hover は60msの意図判定、focus は即時、
+     プリズムのドラッグは最寄り面へスナップして行/パネルにも反映し、
+     スマホの左右ボタンでも面を切り替える。自動ローテーションなし。
+     行クリックには一切介入しない（スマホは1タップで遷移する）。
    - 旧 Segmented は .brand-grid があるページでのみ生成する。
      本体トップはブランドインデックスに統合済みで .brand-grid が
      ないため、生成もエラーも起きない。
@@ -57,15 +59,53 @@
       syncVideo();
     };
 
+    // hover の意図判定: 通過しただけでは切り替えず、60ms留まったら切り替える
+    let hoverTimer = 0;
+    let hoverBrand = null;
+    const cancelHover = () => {
+      if (hoverTimer) window.clearTimeout(hoverTimer);
+      hoverTimer = 0;
+      hoverBrand = null;
+    };
+
     rows.forEach((row) => {
       // hover（マウス / ペンのみ。タッチはプレビュー切替を挟まず1タップで遷移）
       row.addEventListener('pointerenter', (event) => {
         if (event.pointerType === 'touch') return;
+        cancelHover();
+        hoverBrand = row.dataset.brand;
+        hoverTimer = window.setTimeout(() => {
+          hoverTimer = 0;
+          hoverBrand = null;
+          activate(row.dataset.brand);
+        }, 60);
+      });
+      row.addEventListener('pointerleave', () => {
+        if (hoverBrand === row.dataset.brand) cancelHover();
+      });
+      // キーボードフォーカスは意図が明確なので即時切り替える
+      row.addEventListener('focus', () => {
+        cancelHover();
         activate(row.dataset.brand);
       });
-      // キーボードフォーカスでも切り替える
-      row.addEventListener('focus', () => activate(row.dataset.brand));
       // click には触らない: リンク本来の遷移を妨げない
+    });
+
+    // プリズムのドラッグ確定（最寄り面）を受けて行/パネル/data-active を揃える
+    preview.addEventListener('brand-select', (event) => {
+      cancelHover();
+      activate(event.detail && event.detail.brand);
+    });
+
+    // スマホの左右ボタン: 行の並び順で前後の面へ（端では循環）
+    const order = rows.map((row) => row.dataset.brand);
+    preview.querySelectorAll('.brand-step[data-step]').forEach((button) => {
+      button.addEventListener('click', () => {
+        cancelHover();
+        const step = Number(button.dataset.step) || 0;
+        const current = Math.max(0, order.indexOf(active));
+        activate(order[(current + step + order.length) % order.length]);
+      });
     });
 
     // マークアップの初期状態（data-active / is-active）に合わせて正規化する
@@ -76,8 +116,11 @@
 
   /* ---------- 3Dブランドプリズム（本体トップ） ----------
      ライブラリなしの自前3D投影。三角柱の3面＝3ブランド。
-     行hover/focus（preview[data-active]）でその面が正面を向くよう回転し、
-     ドラッグでも回せる。省モーション時は静止画として描く。 */
+     preview[data-active] の面が正面を向くよう最短方向へ440msで回転し、
+     ドラッグ終了時は最寄り面へスナップして brand-select で選択状態へ
+     反映する（正面・行・パネル・data-active の食い違いを残さない）。
+     rAF は回転アニメーション中だけ回し、静止中は描画を止める。
+     省モーション時は結果を即時表示する。 */
   const initBrandPrism = () => {
     const canvas = document.querySelector('.brand-prism');
     const preview = document.querySelector('.brand-preview');
@@ -85,25 +128,36 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const faces = [
-      { brand: 'mifron', label: 'Mifron', no: '01', fill: '#eeecff', edge: '#5646ff', ink: '#2b1fb8' },
-      { brand: 'crewmate', label: 'CREWMATE', no: '02', fill: '#e4f4ee', edge: '#03624c', ink: '#03402f' },
-      { brand: 'texroot', label: 'TEXROOT', no: '03', fill: '#fdeee0', edge: '#c25e00', ink: '#8a4300' }
+      { brand: 'mifron', label: 'Mifron', fill: '#eeecff', edge: '#5646ff', ink: '#2b1fb8' },
+      { brand: 'crewmate', label: 'CREWMATE', fill: '#e4f4ee', edge: '#03624c', ink: '#03402f' },
+      { brand: 'texroot', label: 'TEXROOT', fill: '#fdeee0', edge: '#c25e00', ink: '#8a4300' }
     ];
+    const REST_X = -0.16;
     const targetFor = (brand) => {
       const i = Math.max(0, faces.findIndex((f) => f.brand === brand));
       // 落ち着いたら正面へ吸着させる（隣の面の縁がわずかに見える微傾きだけ残し、
       // 台形の歪みで文字が読めなくなる角度では止めない）。奥行きは回転中に見せる。
       return (60 + i * 120) * Math.PI / 180 + 0.05;
     };
+    // 角度差を [-π, π] に畳む（常に最短方向へ回すため）
+    const wrapAngle = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
+    // 現在角度から最短で到達できる、その面の正面角度
+    const nearestTargetFor = (brand) => rotY + wrapAngle(targetFor(brand) - rotY);
+    // いま正面に一番近い面（ドラッグのスナップ先）
+    const nearestBrand = () => faces.reduce((best, face) => (
+      Math.abs(wrapAngle(targetFor(face.brand) - rotY)) <
+        Math.abs(wrapAngle(targetFor(best.brand) - rotY)) ? face : best
+    ), faces[0]).brand;
     let rotY = targetFor(preview.dataset.active);
-    let targetY = rotY;
-    let rotX = -0.16;
+    let rotX = REST_X;
     let dragging = false;
-    let lastX = 0, lastY = 0, raf = 0, visible = true;
+    let dragPointerId = null;
+    let startX = 0, lastX = 0, lastY = 0, raf = 0, visible = true;
+    let anim = null;
 
     const resize = () => {
       const r = canvas.getBoundingClientRect();
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = Math.min(2, window.devicePixelRatio || 1); // DPR上限2
       canvas.width = Math.max(2, Math.round(r.width * dpr));
       canvas.height = Math.max(2, Math.round(r.height * dpr));
     };
@@ -164,74 +218,129 @@
           ctx.scale(0.72 + front * 0.28, 1);
           ctx.translate(-cxp, -cyp);
           ctx.globalAlpha = front;
-          ctx.fillStyle = face.edge;
           ctx.textAlign = 'center';
-          ctx.font = '700 ' + Math.round(scale * 0.30) + 'px "Chakra Petch", sans-serif';
-          ctx.fillText(face.no, cxp, cyp - scale * 0.10);
           ctx.fillStyle = face.ink;
-          const labelSize = face.label.length > 7 ? 0.20 : 0.27;
+          const labelSize = face.label.length > 7 ? 0.22 : 0.30;
           ctx.font = '700 ' + Math.round(scale * labelSize) + 'px "Chakra Petch", sans-serif';
-          ctx.fillText(face.label, cxp, cyp + scale * 0.24);
+          ctx.fillText(face.label, cxp, cyp + scale * 0.10);
           ctx.restore();
         }
         ctx.globalAlpha = 1;
       });
     };
-    const tick = () => {
+    // 回転は時間で駆動する。面の切替（120°）は440ms、スナップの戻りは
+    // 角度に比例して短くする。終わったら rAF を止め、静止中は描かない。
+    const stopAnim = () => {
+      if (raf) cancelAnimationFrame(raf);
       raf = 0;
-      let diff = targetY - rotY;
-      diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-      if (!dragging && Math.abs(diff) > 0.0015) {
-        rotY += diff * 0.085;
-        // 回転中は上から覗く角度を深くして蓋と隣面で奥行きを見せ、
-        // 吸着に近づくほど浅く戻して文字面を正面に近づける
-        const transitX = -0.16 - Math.min(0.30, Math.abs(diff) * 0.34);
-        rotX += (transitX - rotX) * 0.10;
-        draw();
+      anim = null;
+    };
+    const finishAnim = () => {
+      if (!anim) return;
+      rotY = anim.toY;
+      rotX = REST_X;
+      stopAnim();
+      if (visible) draw();
+    };
+    const tick = (now) => {
+      raf = 0;
+      if (!anim) return;
+      const t = Math.min(1, (now - anim.start) / anim.duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      rotY = anim.fromY + (anim.toY - anim.fromY) * eased;
+      // 回転中は上から覗く角度を深くして蓋と隣面で奥行きを見せ、
+      // 着地で静止角度へ戻して文字面を正面に近づける
+      const dip = Math.sin(Math.PI * t) * Math.min(0.22, Math.abs(anim.toY - anim.fromY) * 0.12);
+      rotX = anim.fromX + (REST_X - anim.fromX) * eased - dip;
+      draw();
+      if (t < 1) {
         raf = requestAnimationFrame(tick);
-      } else if (!dragging) {
-        rotY = targetY;
-        if (Math.abs(rotX + 0.22) > 0.002) {
-          rotX += (-0.16 - rotX) * 0.12;
-          draw();
-          raf = requestAnimationFrame(tick);
-        } else {
-          rotX = -0.16;
-          draw();
-        }
+      } else {
+        rotY = anim.toY;
+        rotX = REST_X;
+        anim = null;
+        draw();
       }
     };
-    const kick = () => { if (!raf && visible) raf = requestAnimationFrame(tick); };
+    const rotateTo = (brand) => {
+      const toY = nearestTargetFor(brand);
+      const diff = Math.abs(toY - rotY);
+      stopAnim();
+      // 省モーション・画面外・ほぼ正面では結果を即時表示して描画を止める
+      if (reducedMotion || !visible || (diff < 0.0015 && Math.abs(rotX - REST_X) < 0.002)) {
+        rotY = toY;
+        rotX = REST_X;
+        if (visible) draw();
+        return;
+      }
+      anim = {
+        fromY: rotY,
+        toY,
+        fromX: rotX,
+        start: performance.now(),
+        duration: Math.max(160, Math.min(440, 160 + (diff / (Math.PI * 2 / 3)) * 280))
+      };
+      raf = requestAnimationFrame(tick);
+    };
     new MutationObserver(() => {
-      targetY = targetFor(preview.dataset.active);
-      if (reducedMotion) { rotY = targetY; draw(); } else kick();
+      // ドラッグ中の選択反映（最寄り面の追従）では回転を奪わない。
+      // 確定時のスナップは endDrag が行う。
+      if (!dragging) rotateTo(preview.dataset.active);
     }).observe(preview, { attributes: true, attributeFilter: ['data-active'] });
     canvas.addEventListener('pointerdown', (e) => {
-      dragging = true; lastX = e.clientX; lastY = e.clientY;
-      canvas.setPointerCapture(e.pointerId);
+      if (!e.isPrimary || dragging) return;
+      stopAnim();
+      dragging = true;
+      dragPointerId = e.pointerId;
+      startX = e.clientX; lastX = e.clientX; lastY = e.clientY;
+      try { canvas.setPointerCapture(e.pointerId); } catch (error) { /* capture不可でもドラッグは続く */ }
     });
     canvas.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
+      if (!dragging || e.pointerId !== dragPointerId) return;
+      // 横方向中心のドラッグ。縦は小さな傾きだけに留め、
+      // 縦スクロールは touch-action: pan-y でブラウザに任せる
       rotY += (e.clientX - lastX) * 0.012;
-      rotX = Math.max(-0.7, Math.min(0.35, rotX + (e.clientY - lastY) * 0.006));
+      rotX = Math.max(-0.42, Math.min(0.08, rotX + (e.clientY - lastY) * 0.0025));
       lastX = e.clientX; lastY = e.clientY;
       draw();
+      // 最寄り面が変わったら行/パネル/data-active も追従させる
+      const nearest = nearestBrand();
+      if (nearest !== preview.dataset.active) {
+        preview.dispatchEvent(new CustomEvent('brand-select', { detail: { brand: nearest } }));
+      }
     });
-    const endDrag = () => {
-      if (!dragging) return;
+    const endDrag = (e, cancelled) => {
+      if (!dragging || e.pointerId !== dragPointerId) return;
       dragging = false;
-      // 離したら選択中のブランド面へ戻る
-      targetY = targetFor(preview.dataset.active);
-      if (reducedMotion) { rotY = targetY; rotX = -0.16; draw(); } else kick();
+      dragPointerId = null;
+      // 中断（縦スクロールへ移行等）と小さな動きではその時点の選択面へ戻し、
+      // それ以外は最寄り面へスナップして選択状態へ反映する
+      const brand = (cancelled || Math.abs(e.clientX - startX) < 8)
+        ? preview.dataset.active
+        : nearestBrand();
+      if (brand !== preview.dataset.active) {
+        preview.dispatchEvent(new CustomEvent('brand-select', { detail: { brand } }));
+        // data-active の変化を MutationObserver が受けてスナップ回転する
+      } else {
+        rotateTo(brand);
+      }
     };
-    canvas.addEventListener('pointerup', endDrag);
-    canvas.addEventListener('pointercancel', endDrag);
+    canvas.addEventListener('pointerup', (e) => endDrag(e, false));
+    canvas.addEventListener('pointercancel', (e) => endDrag(e, true));
     if ('IntersectionObserver' in window) {
       new IntersectionObserver((entries) => {
         visible = entries[0].isIntersecting;
-        if (visible) { resize(); draw(); kick(); }
+        if (visible) {
+          resize();
+          draw();
+        } else {
+          // 画面外では回転を確定させて描画を止める（再表示時に正面で描く）
+          finishAnim();
+        }
       }).observe(canvas);
     }
+    // 静止中は描き直さないため、フォント到着後に一度だけ描き直す
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!anim && !dragging) draw(); });
     window.addEventListener('resize', () => { resize(); draw(); });
     preview.classList.add('has-prism');
     resize();
