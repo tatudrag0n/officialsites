@@ -4,7 +4,8 @@ on:
   pull_request:
     paths:
       - 'mifron/**'
-      - 'tatudragon/**'
+      - 'crewmate/**'
+      - 'index.html'
       - 'src/**'
       - 'tools/**'
       - '404.html'
@@ -16,7 +17,8 @@ on:
     branches: [main]
     paths:
       - 'mifron/**'
-      - 'tatudragon/**'
+      - 'crewmate/**'
+      - 'index.html'
       - 'src/**'
       - 'tools/**'
       - '404.html'
@@ -49,6 +51,10 @@ jobs:
           set -euo pipefail
           test -s 404.html
           test -s assets/404.css
+          test -s index.html
+          test -s _headers
+          grep -qi 'content-security-policy' _headers
+          grep -qi 'strict-transport-security' _headers
           test -s mifron/404.html
           test -s mifron/assets/404.css
           test -s mifron/index.html
@@ -59,29 +65,23 @@ jobs:
           grep -q 'rel="canonical"' mifron/index.html
           grep -qi 'content-security-policy' mifron/_headers
           grep -qi 'strict-transport-security' mifron/_headers
-          test -s tatudragon/index.html
-          test -s tatudragon/404.html
-          test -s tatudragon/_headers
-          test -s tatudragon/robots.txt
-          test -s tatudragon/sitemap.xml
-          test -s tatudragon/assets/styles.css
-          grep -q 'rel="canonical"' tatudragon/index.html
-          grep -qi 'content-security-policy' tatudragon/_headers
-          grep -qi 'strict-transport-security' tatudragon/_headers
+          test -s crewmate/index.html
+          test -s crewmate/404.html
+          test -s crewmate/assets/crewmate.css
           # Every external channel link must be a plain anchor, never a src/action.
-          if grep -nE 'style=' tatudragon/index.html tatudragon/404.html; then
-            echo 'Inline style found in the CSP-protected tatudragon page.' >&2
+          if grep -nE 'style=' crewmate/index.html crewmate/404.html; then
+            echo 'Inline style found in the CSP-protected crewmate page.' >&2
             exit 1
           fi
-          if grep -nE '(src|action)="https?://' tatudragon/index.html; then
-            echo 'External asset or form action found on the tatudragon page.' >&2
+          if grep -nE '(src|action)="https?://' crewmate/index.html; then
+            echo 'External asset or form action found on the crewmate page.' >&2
             exit 1
           fi
           if grep -nE 'style=' 404.html mifron/404.html; then
             echo 'Inline style found in the CSP-protected 404 page.' >&2
             exit 1
           fi
-          if grep -RInE '(OPENAI_API_KEY|CLOUDFLARE_API_TOKEN|DISCORD_WEBHOOK_URL|SUPPORT_WEBHOOK_SECRET|BEGIN (RSA |OPENSSH )?PRIVATE KEY)' 404.html assets mifron tatudragon; then
+          if grep -RInE '(OPENAI_API_KEY|CLOUDFLARE_API_TOKEN|DISCORD_WEBHOOK_URL|SUPPORT_WEBHOOK_SECRET|BEGIN (RSA |OPENSSH )?PRIVATE KEY)' 404.html index.html assets mifron crewmate; then
             echo 'A secret-like value or secret variable name was found in the public site.' >&2
             exit 1
           fi
