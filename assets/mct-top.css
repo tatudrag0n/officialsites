@@ -16,7 +16,9 @@ p,h1,h2,h3{margin:0}
 header{height:90px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:3}
 .brand,.nav,.join,.scroll,.replay,.eyebrow,.section-title,.foot,.detail-tag,.visit{display:flex;align-items:center}
 .brand{gap:11px;font-size:15px;font-weight:750;letter-spacing:-.035em;min-height:44px}
-.wordmark{font-size:19px;font-weight:800;letter-spacing:.14em}
+.wordmark-img{height:30px;width:auto;display:block;filter:invert(1)}
+.hero-logo{height:clamp(64px,9vw,128px);width:auto;display:block;filter:invert(1) drop-shadow(0 0 22px #9a8cff55);margin-bottom:30px}
+.foot .wordmark-img{height:24px}
 .nav{gap:40px}
 .nav>a{font-size:13px;min-height:44px;display:grid;place-items:center}
 .nav>a:hover{color:#b8b4ff}
@@ -85,6 +87,8 @@ header{height:78px}
 .hero-bottom{height:80px}
 }
 @media(max-width:740px){
+.hero-logo{height:56px;margin-bottom:22px}
+.wordmark-img{height:24px}
 :root{--pad:6.15vw}
 header{height:75px}
 .brand{font-size:13px;gap:7px}
@@ -110,7 +114,7 @@ h1{font-size:min(15.8vw,112px);line-height:1.08}
 .foot{min-height:100px}
 .foot .mono{font-size:8px;letter-spacing:.035em}
 .foot .brand{font-size:11px}
-.foot .wordmark{font-size:15px}
+.foot .wordmark-img{height:20px}
 }
 @media(max-width:520px){
 .category{font-size:12px}

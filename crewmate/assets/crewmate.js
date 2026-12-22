@@ -12,21 +12,21 @@ var GENRES = [
   {id:"writing", name:"文章",     color:"#3ddc97"}
 ];
 var RECIPES = {
-  "ai+game":"AIにNPCの台詞やステージ生成を任せた、小さなプレイ可能デモ。遊べる形まで持っていくのが勝負どころ。",
-  "ai+illust":"生成AIで出した案を自分の絵柄で描き直す、工程公開型のイラスト。AIと手の境界を見せる作品になる。",
-  "ai+movie":"AI生成の映像・音声を素材に編集した短編動画。新技術の粗さごと表現に変えられるか試す場だ。",
-  "ai+music":"AI作曲のフレーズを自分で編曲・演奏し直す一曲。機械の案と人間の判断、どちらが曲を決めるか。",
-  "ai+writing":"AIと共作した短編小説。どこをAIに任せ、どこを自分で書いたか、その線引き自体が読みどころになる。",
-  "game+illust":"自作イラストのキャラクターが動くミニゲーム。絵が「動く」瞬間の感動を、最小構成で作る。",
-  "game+movie":"ゲームのプレイ映像を映画のように編集したトレーラー風動画。魅せ方の設計がそのまま作品になる。",
-  "game+music":"ゲームのBGMと効果音を自作し、プレイ映像と合わせる。音が世界観をどれだけ変えるか実験できる。",
-  "game+writing":"選択肢で分岐する短編ノベルゲーム。文章の力と、選ばせる仕掛けの掛け算。",
-  "illust+movie":"イラストを動かす文字PV・動くイラスト。静止画の世界に時間を持ち込む表現だ。",
-  "illust+music":"曲の世界観を一枚絵で描く、ジャケットアート的なイラスト。音を画に翻訳する仕事。",
-  "illust+writing":"挿絵付きの短い物語。文章と絵、どちらが先でもいい。互いが互いを補い合う形を探る。",
-  "movie+music":"演奏動画やMV。ピアノ動画のように、音と映像の両方で届かせる王道の融合。",
-  "movie+writing":"朗読・字幕演出を軸にした動画。言葉の速度と映像の速度をどう合わせるかが腕の見せどころ。",
-  "music+writing":"歌詞から作る一曲、あるいは物語に寄せたインスト。言葉と旋律、どちらが感情を運ぶか。"
+  "ai+game":"AIにNPCの台詞やステージ生成を任せた、小さなプレイ可能デモ。",
+  "ai+illust":"生成AIで出した案を自分の絵柄で描き直す、工程公開型のイラスト。",
+  "ai+movie":"AI生成の映像・音声を素材に編集した短編動画。",
+  "ai+music":"AI作曲のフレーズを自分で編曲・演奏し直す一曲。",
+  "ai+writing":"AIと共作した短編小説。",
+  "game+illust":"自作イラストのキャラクターが動くミニゲーム。",
+  "game+movie":"ゲームのプレイ映像を映画のように編集したトレーラー風動画。",
+  "game+music":"ゲームのBGMと効果音を自作し、プレイ映像と合わせる。",
+  "game+writing":"選択肢で分岐する短編ノベルゲーム。",
+  "illust+movie":"イラストを動かす文字PV・動くイラスト。",
+  "illust+music":"曲の世界観を一枚絵で描く、ジャケットアート的なイラスト。",
+  "illust+writing":"挿絵付きの短い物語。",
+  "movie+music":"演奏動画やMV。",
+  "movie+writing":"朗読・字幕演出を軸にした動画。",
+  "music+writing":"歌詞から作る一曲、あるいは物語に寄せたインスト。"
 };
 var selected = {music:true, game:true};
 var focusGenre = null;
@@ -38,13 +38,13 @@ function fusionHTML(list){
   }).join('<span class="x">×</span>');
 }
 function fusionText(list){
-  if(list.length===0) return "ジャンルを選ぶと、ここに組み合わせが出る。背景の流れも連動する。";
-  if(list.length===1) return list[0].name+"だけでは、まだ交わっていない。もう1ジャンル足すと、融合が始まる。";
+  if(list.length===0) return "ジャンルを選ぶ";
+  if(list.length===1) return "もう1ジャンル選ぶ";
   if(list.length===2){
     var key=[list[0].id,list[1].id].sort().join("+");
-    return RECIPES[key] || "この組み合わせはまだ誰も試していないかもしれない。だからこそ作る価値がある。";
+    return RECIPES[key] || "この組み合わせの例はまだない";
   }
-  return list.length+"ジャンルの多重融合。要素が多いほど、軸を1つ決めることが大事になる。主役を決めて、残りは引き立て役に回そう。";
+  return list.length+"ジャンルの組み合わせ";
 }
 function renderFusion(){
   var list = selectedList();
