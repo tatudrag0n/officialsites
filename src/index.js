@@ -12,7 +12,7 @@ function preparationResponse(name) {
   const lead = isCrewmate
     ? "MCTのクリエイター向けコミュニティです。"
     : "PCや電化製品を扱う、MCTのブランドです。";
-  const copy = "準備中で、公開日は決まっていません。いま公開しているMCTの活動は、ゲームスタジオのMifronです。";
+  const copy = "準備中で、公開日は決まっていません。いま公開しているMCTの活動は、ゲーム・ソフトウェア・アプリ開発のMifronです。";
   // 公式Xアカウントは CREWMATE のみ。未開設のブランドはリンクを出さない。
   const xAccount = isCrewmate ? { url: "https://x.com/mct_crewmate", label: "@mct_crewmate" } : null;
   // CREWMATE のロゴ（ワードマーク）。このホストは全パスを準備中ページで返すため、
