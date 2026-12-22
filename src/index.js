@@ -1,5 +1,4 @@
 const PREPARING = {
-  "crewmate.mct-official.com": "CREWMATE",
   "texroot.mct-official.com": "TEXROOT",
 };
 
@@ -670,6 +669,7 @@ async function fetchAsset(env, pathname) {
 // Custom domains that serve a site directory: hostname -> directory in assets.
 const SITE_ROOTS = {
   "mifron.mct-official.com": "/mifron",
+  "crewmate.mct-official.com": "/crewmate",
 };
 
 // The URL parser collapses plain dot segments, but percent-encoded ones
@@ -1822,6 +1822,17 @@ export default {
       headers.set("access-control-allow-origin", "*");
       headers.set("cache-control", "public, max-age=31536000, immutable");
       return new Response(font.body, { status: font.status, headers });
+    }
+
+    // CREWMATE実ページのロゴとアイコンはルートassetsの既存ファイルを共有する
+    // （二重配置しない）。crewmateホストの /assets/... は通常 /crewmate/assets/
+    // へ解決されるため、この2点だけルートへ橋渡しする。
+    if (
+      host === "crewmate.mct-official.com" &&
+      (url.pathname === "/assets/crewmate-wordmark.png" ||
+        url.pathname === "/assets/mct-icon.png")
+    ) {
+      return fetchAsset(env, url.pathname);
     }
 
     if (PREPARING[host]) {
