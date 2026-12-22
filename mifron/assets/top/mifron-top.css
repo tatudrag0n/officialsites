@@ -171,7 +171,7 @@ section{padding:clamp(44px,8vh,84px) 0}
   .tab{font-size:15px; min-height:54px}
   .tab small{font-size:9px; letter-spacing:.18em}
 }
-.tab-panel[hidden]{display:none}
+.main-panel[hidden],.tab-panel[hidden]{display:none}
 .tab-panel:focus-visible{outline:2px solid var(--gold); outline-offset:4px}
 .tab-panel.enter{animation:panelIn .42s cubic-bezier(.22,.9,.24,1) both}
 @keyframes panelIn{from{opacity:0; transform:translateX(calc(var(--dir,1)*28px))}to{opacity:1; transform:none}}
@@ -413,7 +413,6 @@ footer{border-top:1px solid var(--line); margin-top:20px;
   #intro{display:none}
 }
 
-.main-panel[hidden],.tab-panel[hidden]{display:block}
 /* inline style attrs class-ified for CSP */
 .inl-1{margin-top:0}
 .inl-2{--c:#c084fc}
