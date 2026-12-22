@@ -24,7 +24,7 @@ k.fillStyle=g;k.fillRect(x-r,y-r,r*2,r*2)
 /* Intro: the main line first, then the three brand names, in order.
    No symbol to decode — the words themselves are the entrance. */
 const seqEls=[...document.querySelectorAll('.seq')];
-const seqAt=[.05,.18,.4,.6,.95,1.12,1.32,1.5,1.68,1.95,2.1,2.25]; /* eyebrow / 全ての人に / ICTを。 / tagline / description / Mifron / CREWMATE / TEXROOT / Minerva / Creative / Technologies */
+const seqAt=[.05,.18,.4,.6,.95,1.12,1.32,1.5,1.68]; /* logo / eyebrow / 全ての人に / ICTを。 / tagline / description / Mifron / CREWMATE / TEXROOT */
 let intro=root.classList.contains('opening')&&!motion.matches,start=performance.now(),raf=0;
 function drawIntro(now){
 const el=(now-start)/1000;
@@ -103,16 +103,6 @@ n.col=n.brand?brandCols[sector]:tech;
 }
 const rgba=(c,a)=>'rgba('+Math.round(c[0])+','+Math.round(c[1])+','+Math.round(c[2])+','+a+')';
 const blend=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
-/* hovering a pillar lights its counterpart in the background */
-let focusMode='',focusAmt=0;
-document.querySelectorAll('.pillar[data-focus]').forEach(el=>{
-const on=()=>{focusMode=el.dataset.focus;if(motion.matches){focusAmt=1;frame(performance.now(),0)}};
-const off=()=>{if(focusMode===el.dataset.focus)focusMode='';if(motion.matches){focusAmt=0;frame(performance.now(),0)}};
-el.addEventListener('pointerenter',on);
-el.addEventListener('pointerleave',off);
-el.addEventListener('focus',on);
-el.addEventListener('blur',off);
-});
 function resize(){
 const DPR=Math.min(devicePixelRatio||1,1.75);
 W=innerWidth;H=innerHeight;
@@ -131,14 +121,7 @@ addEventListener('pointermove',e=>{
 tYaw=(e.clientX/innerWidth-.5)*.7;
 tPitch=(e.clientY/innerHeight-.5)*-.45;
 },{passive:true});
-let goldAmt=0; /* v11: gold light gathers at the centre
-   only while the Minerva pillar is hovered/focused. */
 function frame(now,dt){
-focusAmt+=((focusMode?1:0)-focusAmt)*Math.min(1,dt*5||0);
-const mul=(mode,hi,lo)=>1+(((focusMode===mode?hi:lo))-1)*focusAmt;
-const edgeMul=mul('tech',2.1,.5),brandMul=mul('creative',1.9,.45);
-const goldTarget=focusMode==='minerva'?1:0;
-goldAmt=dt?goldAmt+(goldTarget-goldAmt)*Math.min(1,dt*4):goldTarget;
 yaw+=dt*.07; /* one slow revolution, ~90s */
 yawOff+=(tYaw-yawOff)*Math.min(1,dt*2.2);
 pitchOff+=(tPitch-pitchOff)*Math.min(1,dt*2.2);
@@ -162,7 +145,7 @@ p.sx=cx+p.x*R*p.sc;p.sy=cyEff+p.y*R*p.sc;
 k.lineWidth=1;
 for(const [i,j] of edges){
 const a=proj[i],b=proj[j],depth=(a.z+b.z)/4+.5;
-k.strokeStyle=rgba(blend(nodes[i].col,nodes[j].col),Math.min(1,(.08+.40*depth*depth)*edgeMul));
+k.strokeStyle=rgba(blend(nodes[i].col,nodes[j].col),Math.min(1,(.08+.40*depth*depth)));
 k.beginPath();k.moveTo(a.sx,a.sy);k.lineTo(b.sx,b.sy);k.stroke();
 }
 for(const pu of pulses){
@@ -171,7 +154,7 @@ if(pu.t>1||pu.t<0){pu.e=(rnd()*edges.length)|0;pu.t=pu.dir>0?0:1;pu.sp=.22+rnd()
 const [i,j]=edges[pu.e],a=proj[i],b=proj[j];
 const x=a.x+(b.x-a.x)*pu.t,y=a.y+(b.y-a.y)*pu.t,z=a.z+(b.z-a.z)*pu.t;
 const sc=4.2/(4.2-z),sx=cx+x*R*sc,sy=cyEff+y*R*sc,depth=z/2+.5;
-k.fillStyle=rgba(nodes[i].col,Math.min(1,(.24*depth+.06)*(nodes[i].brand?brandMul:edgeMul)));
+k.fillStyle=rgba(nodes[i].col,Math.min(1,(.24*depth+.06)));
 k.beginPath();k.arc(sx,sy,7*sc,0,T);k.fill();
 k.fillStyle='rgba(240,248,255,'+(.35+.6*depth)+')';
 k.beginPath();k.arc(sx,sy,1.9*sc,0,T);k.fill();
@@ -180,42 +163,13 @@ order.sort((a,b)=>proj[a].z-proj[b].z);
 for(const i of order){
 const p=proj[i],n=nodes[i],depth=p.z/2+.5;
 const hub=n.h>.9;
-const nm=n.brand?brandMul:edgeMul;
-const r=(hub?4.6:2.1+2.6*depth)*p.sc*(n.brand?1.3+(brandMul-1)*.35:1);
-k.fillStyle=rgba(n.col,Math.min(1,(.16+.44*depth)*nm)); /* translucent glass body */
+const r=(hub?4.6:2.1+2.6*depth)*p.sc*(n.brand?1.3:1);
+k.fillStyle=rgba(n.col,Math.min(1,(.16+.44*depth))); /* translucent glass body */
 k.beginPath();k.arc(p.sx,p.sy,r,0,T);k.fill();
-k.strokeStyle=rgba(n.col,Math.min(1,(.26+.50*depth)*nm)); /* glass rim */
+k.strokeStyle=rgba(n.col,Math.min(1,(.26+.50*depth))); /* glass rim */
 k.beginPath();k.arc(p.sx,p.sy,r,0,T);k.stroke();
 k.fillStyle='rgba(245,248,255,'+(.38+.57*depth)+')'; /* bright core */
 k.beginPath();k.arc(p.sx-r*.22,p.sy-r*.22,Math.max(.7,r*.34),0,T);k.fill();
-}
-drawGold(now,cyEff,goldAmt);
-}
-/* Minerva (v11): no figure at all — gold light simply gathers at
-   the network's centre while its pillar is held: a soft radial glow
-   plus motes that draw inward and orbit tighter as it strengthens. */
-function drawGold(now,cyEff,amt){
-if(amt<=.01)return;
-const desk=W>950;
-const gr=R*(desk?.62:.5);
-const ox=cx+yawOff*R*.04,oy=cyEff+pitchOff*R*.04-R*.02;
-const g=k.createRadialGradient(ox,oy,0,ox,oy,gr);
-g.addColorStop(0,'rgba(255,222,150,'+(.34*amt)+')');
-g.addColorStop(.45,'rgba(232,196,118,'+(.16*amt)+')');
-g.addColorStop(1,'rgba(232,196,118,0)');
-k.fillStyle=g;k.fillRect(ox-gr,oy-gr,gr*2,gr*2);
-const cr=R*.07*(0.6+0.4*amt);
-const cg=k.createRadialGradient(ox,oy,0,ox,oy,cr);
-cg.addColorStop(0,'rgba(255,246,220,'+(.55*amt)+')');
-cg.addColorStop(1,'rgba(255,230,170,0)');
-k.fillStyle=cg;k.fillRect(ox-cr,oy-cr,cr*2,cr*2);
-for(let i=0;i<26;i++){
-const a=i*2.399963+(motion.matches?0:now*.00012*(1+i%3*.4));
-const rr=R*(.52-.30*amt)*(.45+.55*((i*37%10)/10));
-const x=ox+cos(a)*rr,y=oy+sin(a)*rr*.72;
-const r=1.1+((i*13)%3)*.7;
-k.fillStyle='rgba(255,228,160,'+(.5*amt)+')';
-k.beginPath();k.arc(x,y,r,0,T);k.fill();
 }
 }
 let raf=0,last=0,running=false;

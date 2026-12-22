@@ -242,40 +242,17 @@ body.scrolled .scroll{opacity:.35}
 }
 @media(prefers-reduced-motion:reduce){.bgcanvas{transition:none}}
 
-/* v9/v11: the three words of the name, made visible —
-   Minerva = gold light gathering at the network's centre (hover only),
-   Creative = the three brand colours running through it,
-   Technologies = the network itself.
-   Hovering a pillar lights up its counterpart in the background. */
+/* eyebrow: the three words of the name, coloured. */
 .eyebrow .w-minerva{color:#e8c476}
 .eyebrow .w-creative{color:#7fe3b8}
 .eyebrow .w-tech{color:#8fd8ff}
-.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:700px;margin-top:30px;border-top:1px solid var(--line)}
-.pillar{padding:17px 18px 6px 0;border-radius:0 0 10px 10px;transition:background .3s;text-shadow:0 1px 16px rgba(9,10,16,.9)}
-.pillar+.pillar{border-left:1px solid #ffffff1f;padding-left:18px}
-.pillar:hover,.pillar:focus-visible{background:rgba(255,255,255,.055)}
-.pillar:focus-visible{outline:2px solid #9bbfff;outline-offset:3px}
-.pillar .mono{display:flex;align-items:center;gap:8px;color:var(--pc)}
-.pillar .mono:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pc);flex-shrink:0}
-.pillar[data-focus="creative"] .mono:before{background:conic-gradient(#8b7cff 0 33%,#3ddc97 33% 66%,#ff9a3d 66% 100%)}
-.pillar b{display:block;font-size:15px;font-weight:650;letter-spacing:.02em;margin:10px 0 5px}
-.pillar small{display:block;font-size:11.5px;line-height:1.8;color:#c6c7d4}
 @media(max-width:740px){
 .stage{padding-bottom:104px}
 .hero-brands{gap:4px 18px;margin-top:20px}
 .hero-brands a{min-height:38px}
 .hero-brands a small{display:none}
-.pillars{margin-top:22px;max-width:none}
-.pillar{padding:13px 10px 4px 0}
-.pillar+.pillar{padding-left:11px}
-.pillar .mono{font-size:8.5px;letter-spacing:.08em;gap:6px}
-.pillar b{font-size:13px;margin:8px 0 4px}
-.pillar small{font-size:10.5px;line-height:1.7}
 }
 
 /* CSP: former inline style attributes */
 .svg-defs{position:absolute}
 .bc-mifron{--bc:#8b7cff}.bc-crewmate{--bc:#3ddc97}.bc-texroot{--bc:#ff9a3d}
-.pillar[data-focus="minerva"]{--pc:#e8c476}
-.pillar[data-focus="creative"]{--pc:#7fe3b8}
-.pillar[data-focus="tech"]{--pc:#8fd8ff}
