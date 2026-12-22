@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#1d0f3d">
+  <meta name="color-scheme" content="dark">
   <title>クエスト | Mifron</title>
   <meta name="description" content="Mifronのクエストボード。デイリー、ウィークリー、マンスリー、スペシャルの全クエストをキャンバス上で確認できます。ピンチで拡大、ドラッグで移動。">
   <link rel="canonical" href="https://mifron.mct-official.com/quests/">
@@ -11,6 +12,7 @@
   <link rel="stylesheet" href="../assets/styles.css">
   <link rel="stylesheet" href="../assets/quests.css">
   <link rel="stylesheet" href="../assets/motion.css">
+  <link rel="stylesheet" href="../assets/subpage.css">
   <script src="../assets/config.js" defer></script>
   <script src="../assets/site.js" defer></script>
   <script src="../assets/quests.js" defer></script>
@@ -52,7 +54,7 @@
           <div class="quest-toolbar-row">
             <div class="quest-search">
               <label class="quest-search-label" for="questSearch">クエストを探す</label>
-              <input id="questSearch" type="search" inputmode="search" autocomplete="off" placeholder="採掘、レリック、転生 など">
+              <input id="questSearch" type="search" inputmode="search" autocomplete="off" placeholder="採掘、転生 など">
             </div>
             <div class="quest-toolbar-meta">
               <label class="proposed-toggle"><input id="showProposed" type="checkbox"> 審査待ちの提案も表示</label>
@@ -117,7 +119,7 @@
             <p class="eyebrow">ルール</p>
             <h2>クエストの種類</h2>
           </div>
-          <p>ボードには全部のクエスト（39件）をキャンバスに置いています。デイリーは候補から5件、ウィークリーは5件が期間ごとに選ばれ、マンスリーは固定表示、スペシャルは条件発生型です。同じ行動の繰り返しによる報酬稼ぎは抑制されます。</p>
+          <p>ボードにはクエストをキャンバスに置いています。デイリーは候補から5件、ウィークリーは5件が期間ごとに選ばれ、マンスリーは固定表示、スペシャルは条件発生型です。同じ行動の繰り返しによる報酬稼ぎは抑制されます。</p>
         </div>
         <div class="feature-grid">
           <article class="feature"><span class="tag">デイリー</span><h3>毎日リセット</h3><p>毎日5件を抽選。その日の5件を全達成すると「完全達成」の追加報酬がもらえます。</p></article>

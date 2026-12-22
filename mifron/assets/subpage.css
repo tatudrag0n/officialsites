@@ -1,0 +1,86 @@
+/* Mifron下層ページ共通: 新トップ（mifron-top.css）と同系統のダーク＋紫ガラス。
+   旧styles.css/proposals.css/quests.css/store.cssの後に読み込み、変数と色だけ差し替える。 */
+:root{
+  --paper:#1d0f3d;
+  --card:rgba(43,22,92,.78);
+  --ink:#faf7ff;
+  --muted:#cdbcf2;
+  --line:rgba(216,180,254,.34);
+  --line-strong:rgba(216,180,254,.55);
+  --mist:rgba(54,29,112,.55);
+  --mifron:#a855f7;
+  --mifron-soft:rgba(124,58,237,.35);
+  --crew:#34d399;
+  --crew-soft:rgba(6,95,70,.45);
+  --tex:#fb923c;
+  --tex-soft:rgba(154,52,18,.45);
+  --gold:#f5b921;
+}
+html{background:#1d0f3d;color-scheme:dark}
+body{
+  color:var(--ink);
+  background:
+    radial-gradient(1100px 720px at 85% -10%, rgba(168,85,247,.34), transparent 62%),
+    radial-gradient(900px 640px at -10% 52%, rgba(124,58,237,.26), transparent 60%),
+    radial-gradient(820px 600px at 55% 112%, rgba(245,185,33,.10), transparent 60%),
+    linear-gradient(160deg,#341a73 0%,#2c1660 42%,#1d0f3d 100%);
+  background-attachment:fixed;
+}
+::selection{background:rgba(168,85,247,.55)}
+a{color:#d8b4fe}
+.site-header{
+  background:linear-gradient(180deg, rgba(29,15,61,.92), rgba(29,15,61,.72));
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(14px);
+}
+.brand-text{color:var(--ink)}
+.brand-text small{color:var(--muted)}
+.nav-links a{color:#e9defc}
+.nav-links a:hover,.nav-links a[aria-current="page"],.nav-links a.is-active{color:#fff;background:rgba(124,58,237,.45)}
+.nav-links .hot{background:#7c3aed;color:#fff}
+.menu span{background:var(--ink)}
+.mct-logo-inline{filter:invert(1)}
+.hero,.section,.section.alt{background:transparent}
+.hero h1,.section h2{color:var(--ink)}
+.lead,.section-head p{color:#e9defc}
+.kicker,.eyebrow{color:#c084fc}
+.feature,.system-panel,.kit,.notice,.contact-panel{
+  background:var(--card);
+  border:1px solid var(--line);
+  color:var(--ink);
+  backdrop-filter:blur(8px);
+}
+.feature p,.system-panel p,.kit p,.notice p{color:#e9defc}
+.tag{background:rgba(124,58,237,.5);color:#f3e8ff}
+.btn{background:rgba(54,29,112,.88);border:1px solid var(--line-strong);color:var(--ink)}
+.btn:hover{border-color:#c084fc}
+.btn.primary{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.btn.primary:hover{background:#a855f7;border-color:#a855f7}
+.btn.discord{background:#5865f2;border-color:#5865f2;color:#fff}
+.contact-panel .btn{background:rgba(54,29,112,.88);color:var(--ink);border-color:var(--line-strong)}
+.contact-panel p{color:#e9defc}
+.dark{background:rgba(24,10,54,.55);color:var(--ink)}
+.stat-ribbon{background:rgba(24,10,54,.7);color:var(--ink);border-block:1px solid var(--line)}
+.toc-bar{background:rgba(29,15,61,.85);border-block:1px solid var(--line);backdrop-filter:blur(12px)}
+.project-toc a{color:#e9defc}
+.project-toc a:hover{color:#fff;background:rgba(124,58,237,.45)}
+.footer{background:rgba(24,10,54,.72);border-top:1px solid var(--line);color:var(--ink)}
+.footer a{color:#e9defc}
+.footer-brand img{background:transparent;border:0;filter:invert(1)}
+.footer .legal{color:var(--muted)}
+input,select,textarea{
+  background:rgba(24,10,54,.75)!important;
+  color:var(--ink)!important;
+  border-color:var(--line-strong)!important;
+}
+input::placeholder,textarea::placeholder{color:#a78bca}
+label{color:#e9defc}
+code{background:rgba(124,58,237,.35);color:#f3e8ff}
+table th,table td{border-color:var(--line)}
+/* proposals / quests / store の明色ベタ塗りをガラスに寄せる */
+[class*="card"],[class*="panel"],[class*="item"],[class*="row"]{border-color:var(--line)}
+.quest-board{background:rgba(24,10,54,.6)}
+.btn.danger{background:transparent;color:#fca5a5;border-color:#b3261e}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
