@@ -420,3 +420,11 @@ footer{border-top:1px solid var(--line); margin-top:20px;
 .inl-3{--c:#a855f7}
 .inl-4{--c:#3ddc97}
 .inl-5{--c:#ff9466}
+
+/* subpage links under server card */
+.subpage-links{display:flex; flex-wrap:wrap; gap:10px; margin-top:16px}
+.subpage-links a{display:inline-flex; align-items:center; min-height:44px; padding:8px 18px;
+  background:rgba(43,22,92,.72); border:1px solid var(--line); color:var(--sub);
+  text-decoration:none; font-weight:800; font-size:15px}
+.subpage-links a:hover{background:rgba(84,45,160,.8); border-color:var(--purple); color:#fff}
+.subpage-links a:focus-visible{outline:2px solid var(--light); outline-offset:2px}
