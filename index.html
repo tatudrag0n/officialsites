@@ -1,168 +1,117 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" class="opening">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
-  <title>MCT Official | Mifron・CREWMATE・TEXROOT</title>
-  <meta name="description" content="MCTの公式サイトです。公開中のゲームスタジオ「Mifron」と、準備中のクリエイターコミュニティ「CREWMATE」、PCや電化製品のブランド「TEXROOT」を紹介しています。">
-  <link rel="icon" href="assets/mct-icon.png">
-  <link rel="apple-touch-icon" href="assets/mct-icon.png">
-  <link rel="preload" href="assets/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/chakra-petch-500.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/styles.css?v=20261219p">
-  <link rel="stylesheet" href="assets/motion.css?v=20261219p">
-  <script src="assets/config.js" defer></script>
-  <script src="assets/site.js" defer></script>
-  <script src="assets/motion.js?v=20261219p" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#13141e">
+<meta name="description" content="MCT（Minerva Creative Technologies）公式。全ての人にICTを。Mifron・CREWMATE・TEXROOTを運営する。">
+<link rel="icon" href="assets/mct-icon.png">
+<title>MCT Official | Mifron・CREWMATE・TEXROOT</title>
+
+<script src="assets/mct-top-head.js"></script>
+<link rel="stylesheet" href="assets/mct-top.css">
 </head>
-<body class="astra-home">
-  <a class="skip" href="#main">本文へ移動</a>
-  <header class="site-header">
-    <div class="shell nav">
-      <a class="brand" href="/" aria-current="page"><img class="brand-icon" src="assets/mct-icon.png" alt="" width="1024" height="1024"><span class="brand-mark">MCT</span><span class="brand-sub">Minerva Creative Technologies</span></a>
-      <nav class="nav-links" id="nav-panel" aria-label="ブランド">
-        <a href="https://mifron.mct-official.com/">Mifron</a>
-        <a href="https://crewmate.mct-official.com/">CREWMATE</a>
-        <a href="https://texroot.mct-official.com/">TEXROOT</a>
-      </nav>
-      <button class="menu" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="nav-panel"><span></span><span></span><span></span></button>
-    </div>
-  </header>
+<body>
+<canvas class="bgcanvas" id="bgcanvas" aria-hidden="true"></canvas>
+<div class="bgshade" aria-hidden="true"></div>
+<svg width="0" height="0" class="svg-defs" aria-hidden="true">
+<defs>
+<symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5H19V19"/></symbol>
+</defs>
+</svg>
+<header class="wrap">
+<a href="#top" class="brand" aria-label="MCT トップ">
+<span class="wordmark">MCT</span></a>
+<nav class="nav" aria-label="メインメニュー">
+<div class="bento-wrap">
+<button class="bento" id="bento-btn" aria-haspopup="true" aria-expanded="false" aria-controls="bento-panel" aria-label="MCT系列サイト一覧（ベントウメニュー）"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
+<div class="bento-panel" id="bento-panel" role="menu" aria-label="MCT系列サイト" hidden>
+<div class="bp-head"><span class="mono">MCT Series</span><span class="mono">別サイトへ移動</span></div>
+<a role="menuitem" href="https://mct-official.com"><span><b>MCT</b><small>会社・3ブランドの運営母体</small></span><span class="ext here">現在のサイト</span></a>
+<a role="menuitem" href="https://mifron.mct-official.com"><span><b>Mifron</b><small>ゲームスタジオ</small></span><span class="ext">別サイト ↗</span></a>
+<a role="menuitem" href="https://crewmate.mct-official.com"><span><b>CREWMATE</b><small>創作者コミュニティ</small></span><span class="ext">別サイト ↗</span></a>
+<a role="menuitem" href="https://texroot.mct-official.com"><span><b>TEXROOT</b><small>PC・電化製品ブランド</small></span><span class="ext">別サイト ↗</span></a>
+</div></div>
+<a href="#sites">ブランド</a>
+<button class="join" data-join>Join us<svg class="arrow" aria-hidden="true"><use href="#up"/></svg></button>
+</nav>
+</header>
+<main id="top">
+<section class="hero" aria-labelledby="title">
+<div class="stage">
+<div class="wrap copy">
+<div class="eyebrow mono seq"><i></i><span><span class="w-minerva">Minerva</span> <span class="w-creative">Creative</span> <span class="w-tech">Technologies</span></span></div>
+<h1 id="title"><span class="seq">全ての人に</span><span class="seq"><span class="ict">ICT</span>を。</span></h1>
+<p class="tagline seq">Mifron・CREWMATE・TEXROOTを運営する。</p>
+<p class="description seq">ゲームスタジオ、クリエイターコミュニティ、PC・電化製品ブランド。3つの現場からICTを届ける。</p>
+<nav class="hero-brands" aria-label="3つのブランド（別サイト）">
+<a class="seq bc-mifron" href="https://mifron.mct-official.com"><i></i>Mifron<small>ゲームスタジオ ↗</small></a>
+<a class="seq bc-crewmate" href="https://crewmate.mct-official.com"><i></i>CREWMATE<small>創作者コミュニティ ↗</small></a>
+<a class="seq bc-texroot" href="https://texroot.mct-official.com"><i></i>TEXROOT<small>PC・電化製品 ↗</small></a>
+</nav>
+<div class="pillars" aria-label="MCTの名前の3要素">
+<div class="pillar seq" data-focus="minerva" tabindex="0"><span class="mono">Minerva</span><b>知恵</b><small>判断と設計の要。触れると、中心に金色の光が集まる。</small></div>
+<div class="pillar seq" data-focus="creative" tabindex="0"><span class="mono">Creative</span><b>作ること</b><small>紫・緑・橙の光は、3ブランドの作品の色。</small></div>
+<div class="pillar seq" data-focus="tech" tabindex="0"><span class="mono">Technologies</span><b>技術で届ける</b><small>透過3Dネットワークが、その土台。</small></div>
+</div>
+</div>
+</div>
+<div class="wrap hero-bottom">
+<a class="scroll mono" href="#sites"><span class="circle"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V21M5 14 12 21 19 14"/></svg></span>下へ — 3つのブランド</a>
+<button class="replay mono" id="replay"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 3V10H11"/></svg>Replay intro</button>
+</div>
+</section>
+<div class="after wrap">
+<div class="divider"></div>
 
-  <main id="main">
-    <!-- Astra第2次案「選ぶ」: 配置で理解させ、操作で発見させるブランドインデックス。
-         デスクトップは左=言葉＋3行インデックス、右=プリズム＋実素材プレビューを
-         同一操作領域に置く。スマホは言葉→プレビュー→インデックスの順で、
-         主要CTAとプリズムがファーストビューに入る。選択状態は
-         プリズム正面・行強調・パネル・data-active で常に一致させる（motion.js）。 -->
-    <section class="hero">
-      <div class="shell hero-grid astra-hero">
-        <div class="hero-copy">
-          <p class="kicker">MCT | Minerva Creative Technologies</p>
-          <h1>MCTの<br><em>3つのブランド</em></h1>
-          <p class="lead">MCTは3つのブランドを運営しています。<br>いま公開しているのはゲームスタジオのMifronで、CREWMATEとTEXROOTは準備中です。</p>
-          <div class="hero-actions">
-            <a class="btn" href="https://mifron.mct-official.com/">Mifronで遊ぶ</a>
-            <a class="btn" href="#brands">ブランドを見る</a>
-          </div>
-        </div>
+<section class="sites" id="sites" aria-labelledby="sites-title">
+<div class="section-title reveal"><h2 id="sites-title">Three Brands</h2><span class="mono">Each brand, its own site</span></div>
+<div class="site-grid">
+<article class="site-card reveal" data-brand="mifron">
+<a class="site-link" href="https://mifron.mct-official.com" aria-label="Mifron（別サイト）へ"></a>
+<span class="mono">01 / Game Studio</span><h3>Mifron</h3>
+<p>ゲームスタジオ。ブロックの世界に神話と技術を、みんなでつくるMinecraftサーバー。</p>
+<div class="carousel" data-carousel="mifron" aria-roledescription="カルーセル" aria-label="Mifronの作品プレビュー"></div>
+<span class="go">別サイトへ<svg class="arrow" aria-hidden="true"><use href="#up"/></svg></span>
+</article>
+<article class="site-card reveal" data-brand="crewmate">
+<a class="site-link" href="https://crewmate.mct-official.com" aria-label="CREWMATE（別サイト）へ"></a>
+<span class="mono">02 / Community</span><h3>CREWMATE</h3>
+<p>クリエイターコミュニティ。ジャンルを融合し、新技術で創作の高みへ。</p>
+<div class="carousel" data-carousel="crewmate" aria-roledescription="カルーセル" aria-label="CREWMATEの作品プレビュー"></div>
+<span class="go">別サイトへ<svg class="arrow" aria-hidden="true"><use href="#up"/></svg></span>
+</article>
+<article class="site-card reveal" data-brand="texroot">
+<a class="site-link" href="https://texroot.mct-official.com" aria-label="TEXROOT（別サイト）へ"></a>
+<span class="mono">03 / PC &amp; Electronics</span><h3>TEXROOT</h3>
+<p>PC・電化製品ブランド。日常の道具に、確かな技術を。</p>
+<div class="carousel" data-carousel="texroot" aria-roledescription="カルーセル" aria-label="TEXROOTの作品プレビュー"></div>
+<span class="go">別サイトへ<svg class="arrow" aria-hidden="true"><use href="#up"/></svg></span>
+</article>
+</div>
+</section>
+<section class="invitation reveal" aria-labelledby="join-title">
+<div><h2 id="join-title">Create with us.</h2><p>ジャンルを越えるクリエイターコミュニティ。<br>一緒に、まだ見たことのないものをつくろう。</p></div>
+<button class="join" data-join>CREWMATEを見る<svg class="arrow" aria-hidden="true"><use href="#up"/></svg></button>
+</section>
+</div>
+</main>
+<footer class="foot wrap">
+<a href="#top" class="brand"><span class="wordmark">MCT</span></a>
+<span class="mono">© 2026 MCT</span>
+</footer>
+<button id="skip" aria-label="入場ムービーをスキップ"><span class="mono">Skip intro <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M14 6 20 12 14 18"/></svg></span></button>
+<dialog id="contact" aria-labelledby="contact-title">
+<button class="close" aria-label="閉じる"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg></button>
+<div class="dialog-body">
+<div class="detail-tag mono">Open call</div>
+<h2 id="contact-title">CREWMATE</h2>
+<p>ジャンルを越えて集まるクリエイターコミュニティです。</p>
+<a class="visit" href="https://crewmate.mct-official.com/">CREWMATEへ<svg class="arrow" aria-hidden="true"><use href="#up"/></svg></a>
 
-        <div class="brand-preview" data-active="mifron">
-          <canvas class="brand-prism" aria-hidden="true" title="ドラッグで回転"></canvas>
-          <button class="brand-step brand-step-prev" type="button" data-step="-1" aria-label="前のブランドを表示"><span aria-hidden="true">‹</span></button>
-          <button class="brand-step brand-step-next" type="button" data-step="1" aria-label="次のブランドを表示"><span aria-hidden="true">›</span></button>
-          <div class="brand-panel is-active" data-brand="mifron">
-            <div class="brand-panel-visual visual-mifron">
-              <video class="hero-video" autoplay muted loop playsinline preload="metadata" tabindex="-1" data-smart-video poster="assets/hero-poster.webp" aria-hidden="true">
-                <source src="assets/hero-loop.webm" type="video/webm">
-                <source src="assets/hero-loop.mp4" type="video/mp4">
-              </video>
-              <img class="brand-panel-icon" src="assets/mifron-icon.webp" alt="" width="512" height="512">
-            </div>
-            <p class="brand-panel-desc">Minecraftサーバー「Mifron Minecraft」とブラウザゲームを公開しているゲームスタジオです。</p>
-          </div>
-          <div class="brand-panel" data-brand="crewmate">
-            <div class="brand-panel-visual visual-crewmate">
-              <img class="brand-panel-wordmark" src="assets/crewmate-wordmark.png" alt="CREWMATE" width="1434" height="316">
-            </div>
-            <p class="brand-panel-desc">クリエイター向けのコミュニティです。準備中で、公開日は決まっていません。</p>
-          </div>
-          <div class="brand-panel" data-brand="texroot">
-            <div class="brand-panel-visual visual-texroot">
-              <span class="brand-panel-texroot" aria-hidden="true">TEXROOT</span>
-            </div>
-            <p class="brand-panel-desc">PCや電化製品を扱うブランドとして準備中です。公開日は決まっていません。</p>
-          </div>
-        </div>
+</div>
+</dialog>
 
-        <nav class="brand-index" id="brands" aria-label="ブランド">
-          <a class="brand-row mifron is-active" data-brand="mifron" href="https://mifron.mct-official.com/">
-            <span class="brand-row-main"><span class="brand-row-name">Mifron</span><span class="brand-row-tag">ゲーム制作・運営</span></span>
-            <span class="brand-state is-live">公開中</span>
-            <span class="brand-row-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="brand-row crewmate" data-brand="crewmate" href="https://crewmate.mct-official.com/">
-            <span class="brand-row-main"><span class="brand-row-name">CREWMATE</span><span class="brand-row-tag">クリエイターコミュニティ</span></span>
-            <span class="brand-state">準備中</span>
-            <span class="brand-row-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="brand-row texroot" data-brand="texroot" href="https://texroot.mct-official.com/">
-            <span class="brand-row-main"><span class="brand-row-name">TEXROOT</span><span class="brand-row-tag">PC・電化製品</span></span>
-            <span class="brand-state">準備中</span>
-            <span class="brand-row-arrow" aria-hidden="true">→</span>
-          </a>
-        </nav>
-      </div>
-    </section>
-
-    <section class="section alt" id="mission">
-      <div class="shell">
-        <div class="section-head reveal">
-          <div>
-            <p class="eyebrow">考え方</p>
-            <h2>全ての人にICTを。</h2>
-          </div>
-          <p>MCTの目的として掲げている言葉です。実際の活動は、Mifronのサーバー運営とゲーム制作が中心です。</p>
-        </div>
-        <div class="value-grid">
-          <div class="value-card reveal">
-            <h3>参加の案内</h3>
-            <p>Mifronの参加方法とチュートリアルは、ゲーム内とこのサイトに置いています。提案と投票も初日から使えます。</p>
-          </div>
-          <div class="value-card reveal">
-            <h3>提案と実装</h3>
-            <p>プレイヤーの提案はサイトで受け付け、審査して実装します。実装した内容はニュースと提案一覧に残します。</p>
-          </div>
-          <div class="value-card reveal">
-            <h3>自前で作る部分</h3>
-            <p>サーバーのインフラ、運営ツール、公式サイトは自前で作っています。</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section lp-end" aria-label="公開中のブランド">
-      <div class="shell">
-        <div class="lp-end-panel">
-          <div>
-            <p class="eyebrow">公開中</p>
-            <h2>Mifronで遊ぶ</h2>
-            <p>Minecraftサーバー「Mifron Minecraft」とブラウザゲームを公開しているゲームスタジオです。Java版／統合版対応、参加にはDiscord認証が必要です。</p>
-            <div class="join-info">
-              <ul class="join-conditions" aria-label="参加条件">
-                <li>Java版／統合版対応</li>
-                <li>参加にはDiscord認証が必要</li>
-              </ul>
-              <ul class="join-conditions join-connect" aria-label="接続情報">
-                <li class="is-copy"><button type="button" data-copy-join="java" aria-label="サーバーアドレスをコピー">アドレス <code>play.mct-official.com</code><span class="copy-mark" aria-hidden="true">コピー</span></button></li>
-                <li class="is-copy"><button type="button" data-copy-join="port" aria-label="統合版ポートをコピー">統合版ポート <code>19132</code><span class="copy-mark" aria-hidden="true">コピー</span></button></li>
-              </ul>
-            </div>
-          </div>
-          <div class="lp-end-actions">
-            <a class="btn lp-end-primary" data-discord href="#">Discordに参加</a>
-            <a class="btn lp-end-secondary" href="https://mifron.mct-official.com/">Mifronで遊ぶ</a>
-            <a class="lp-end-quiet" href="#brands">ブランドを見る</a>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="shell footer-grid">
-      <div class="footer-brand">
-        <img src="assets/mct-wordmark-transparent.png" alt="MCT" width="1536" height="512">
-        <p class="legal">© 2026 MCT. All rights reserved.</p>
-      </div>
-      <nav class="footer-links" aria-label="フッター">
-        <a href="https://x.com/MCT_official_" target="_blank" rel="noopener noreferrer">X (Twitter) @MCT_official_</a>
-        <a href="https://mifron.mct-official.com/">Mifron</a>
-        <a href="https://crewmate.mct-official.com/">CREWMATE（準備中）</a>
-        <a href="https://texroot.mct-official.com/">TEXROOT（準備中）</a>
-      </nav>
-    </div>
-  </footer>
+<script src="assets/mct-top.js"></script>
 </body>
 </html>
