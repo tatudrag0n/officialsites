@@ -24,7 +24,7 @@ k.fillStyle=g;k.fillRect(x-r,y-r,r*2,r*2)
 /* Intro: the main line first, then the three brand names, in order.
    No symbol to decode — the words themselves are the entrance. */
 const seqEls=[...document.querySelectorAll('.seq')];
-const seqAt=[.1,.32,.6,.95,1.12,1.32,1.5,1.68,1.95,2.1,2.25]; /* eyebrow / 全ての人に / ICTを。 / tagline / description / Mifron / CREWMATE / TEXROOT / Minerva / Creative / Technologies */
+const seqAt=[.05,.18,.4,.6,.95,1.12,1.32,1.5,1.68,1.95,2.1,2.25]; /* eyebrow / 全ての人に / ICTを。 / tagline / description / Mifron / CREWMATE / TEXROOT / Minerva / Creative / Technologies */
 let intro=root.classList.contains('opening')&&!motion.matches,start=performance.now(),raf=0;
 function drawIntro(now){
 const el=(now-start)/1000;
