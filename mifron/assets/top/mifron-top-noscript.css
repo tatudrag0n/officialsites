@@ -1,0 +1,4 @@
+/* No-JS fallback: show every tab panel stacked.
+   Loaded only inside <noscript>, so it must not live in mifron-top.css. */
+.main-panel[hidden],.tab-panel[hidden]{display:block}
+#intro{display:none}
