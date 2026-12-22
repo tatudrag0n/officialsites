@@ -1,9 +1,9 @@
 {
   "source": "tatudrag0n/MifronPlugin",
-  "commit": "8ebab7b",
-  "committedAt": "2026-11-16",
+  "commit": "17d60b1",
+  "committedAt": "2026-12-22",
   "pluginVersion": "26.1.2",
   "menuItems": 10,
   "quests": 39,
-  "relics": 22
+  "relics": 0
 }

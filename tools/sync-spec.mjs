@@ -61,7 +61,8 @@ function countRelics(markdown) {
   const section = markdown.split(/^##\s+7\.\s*レリック\s*$/m)[1]?.split(/^##\s/m)[0];
   if (!section) fail('SPECIFICATION.md の「7. レリック」節が見つかりませんでした');
   const rows = section.split('\n').filter((line) => /^\|\s*[a-z][a-z0-9_]*\s*\|/.test(line));
-  if (rows.length === 0) fail('レリック表の行を抽出できませんでした');
+  // 2026-12-22に神話名レリックを削除し、再設計までレリックは存在しない。
+  // 節はあるが表がない状態は「0種」が正であり、抽出失敗ではない。
   return rows.length;
 }
 
@@ -84,7 +85,9 @@ async function syncFile(relative, replacements) {
   for (const [key, text] of Object.entries(replacements)) {
     const pattern = new RegExp(`(<b data-spec="${key}">)[^<]*(</b>)`);
     if (!pattern.test(after)) {
-      fail(`${relative} に data-spec="${key}" の <b> が見つかりません。マークアップを確認してください。`);
+      // ページによっては数値を載せていない（新トップは data-spec なし）。
+      // 載せているページだけ同期し、欠けているページは飛ばす。
+      continue;
     }
     after = after.replace(pattern, `$1${text}$2`);
   }
