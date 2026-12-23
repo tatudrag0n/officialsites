@@ -58,7 +58,6 @@ header{position:sticky; top:0; z-index:40; backdrop-filter:blur(14px);
 nav{margin-left:auto; display:flex; gap:4px; align-items:center}
 nav a{text-decoration:none; font-weight:700; font-size:14.5px; color:var(--sub);
   padding:11px 13px; min-height:44px; display:inline-flex; align-items:center;
-  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
   transition:background .2s, color .2s}
 nav a:hover{background:rgba(168,85,247,.28); color:#fff}
 nav a.cta{background:var(--violet); color:#fff}
@@ -82,7 +81,6 @@ h1 .grad{background:linear-gradient(100deg,#e9d5ff 0%, var(--light) 42%, var(--p
 .hero-cta{display:flex; flex-wrap:wrap; gap:12px; margin-top:34px}
 .btn{display:inline-flex; align-items:center; gap:10px; text-decoration:none; font-weight:900;
   font-size:15.5px; padding:14px 24px; min-height:52px; border:0; color:#fff;
-  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
   transition:transform .18s, background .18s, filter .18s}
 .btn:active{transform:translateY(2px) scale(.985)}
 .btn-main{background:linear-gradient(100deg,var(--violet),var(--purple))}
@@ -91,7 +89,7 @@ h1 .grad{background:linear-gradient(100deg,#e9d5ff 0%, var(--light) 42%, var(--p
 .btn-ghost:hover{background:rgba(84,45,160,.8)}
 .hero-stats{display:flex; flex-wrap:wrap; gap:10px; margin-top:36px}
 .stat{background:var(--glass); border:1px solid var(--line); padding:12px 18px; backdrop-filter:blur(10px);
-  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+}
 .stat b{display:block; font-family:"Chakra Petch",sans-serif; font-size:19px; letter-spacing:.04em}
 .stat span{font-size:12px; font-weight:700; color:var(--dim)}
 .hero-logo{justify-self:center; width:min(420px,78vw); filter:drop-shadow(0 6px 0 rgba(16,6,38,.55));
@@ -111,7 +109,7 @@ section{padding:clamp(44px,8vh,84px) 0}
 /* server card */
 .server{background:var(--glass2); border:1px solid var(--line); backdrop-filter:blur(14px);
   padding:clamp(22px,4vw,40px);
-  clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px)}
+}
 .addr-row{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr)); gap:14px}
 .addr{background:rgba(24,10,54,.66); border:1px solid var(--line); padding:18px 20px;
   display:flex; align-items:center; gap:14px; flex-wrap:wrap}
@@ -120,7 +118,6 @@ section{padding:clamp(44px,8vh,84px) 0}
   letter-spacing:.02em; word-break:break-all}
 .copy-btn{margin-left:auto; background:var(--violet); color:#fff; border:0; font-weight:900;
   font-size:14px; padding:11px 20px; min-height:44px;
-  clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);
   transition:background .18s, transform .18s}
 .copy-btn:hover{background:var(--purple)}
 .copy-btn:active{transform:scale(.96)}
@@ -148,10 +145,9 @@ section{padding:clamp(44px,8vh,84px) 0}
 .tabs{position:relative; display:grid; grid-template-columns:repeat(3,1fr);
   width:min(560px,100%); padding:6px; background:rgba(24,10,54,.66);
   border:1px solid var(--line); backdrop-filter:blur(12px);
-  clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+}
 .tab-ind{position:absolute; top:6px; bottom:6px; left:6px; width:calc((100% - 12px)/3);
   background:linear-gradient(100deg,var(--violet),var(--purple));
-  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
   transform:translateX(calc(var(--i,0)*100%));
   transition:transform .45s cubic-bezier(.22,.9,.24,1)}
 .tab{position:relative; z-index:1; background:none; border:0; color:var(--dim);
@@ -205,10 +201,9 @@ section{padding:clamp(44px,8vh,84px) 0}
 @media(max-width:760px){ .main-tabs-wrap{top:0} }
 .main-tabs{position:relative; display:grid; grid-template-columns:repeat(3,1fr);
   padding:6px; background:rgba(24,10,54,.72); border:1px solid var(--line);
-  clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+}
 .main-tab-ind{position:absolute; top:6px; bottom:6px; left:6px; width:calc((100% - 12px)/3);
   background:linear-gradient(100deg,var(--violet),var(--purple));
-  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
   transform:translateX(calc(var(--i,0)*100%));
   transition:transform .5s cubic-bezier(.22,.9,.24,1)}
 .main-tab{position:relative; z-index:1; background:none; border:0; color:var(--dim);
@@ -304,7 +299,7 @@ footer{border-top:1px solid var(--line); margin-top:20px;
 .carousel{position:relative; justify-self:center; width:min(600px,100%)}
 .car-view{position:relative; overflow:hidden; border:1px solid var(--line); background:#160a33;
   box-shadow:0 34px 70px rgba(10,4,30,.55); touch-action:pan-y; cursor:grab;
-  clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px)}
+}
 .car-view.dragging{cursor:grabbing}
 .car-track{display:flex; transition:transform .62s cubic-bezier(.22,.9,.24,1)}
 .car-view.dragging .car-track{transition:none}
@@ -319,7 +314,6 @@ footer{border-top:1px solid var(--line); margin-top:20px;
 .car-slide .cap span{display:block; margin-top:3px; color:var(--dim); font-weight:700; font-size:14px}
 .car-slide .go{position:absolute; right:16px; bottom:16px; background:var(--violet); color:#fff;
   font-weight:900; font-size:13px; padding:9px 16px; pointer-events:none;
-  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
   transition:background .18s}
 .car-slide:hover .go,.car-slide:focus-visible .go{background:var(--purple)}
 .car-progress{position:absolute; top:0; left:0; height:4px; width:0; z-index:3;
@@ -338,7 +332,6 @@ footer{border-top:1px solid var(--line); margin-top:20px;
 .car-arrows{display:flex; gap:8px}
 .car-arrow{width:52px; height:44px; border:0; background:rgba(43,22,92,.78); color:#fff;
   font-size:19px; font-weight:900; box-shadow:inset 0 0 0 1.5px var(--line);
-  clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);
   transition:background .18s, transform .18s}
 .car-arrow:hover{background:var(--violet)}
 .car-arrow:active{transform:scale(.94)}
@@ -354,7 +347,7 @@ footer{border-top:1px solid var(--line); margin-top:20px;
 }
 
 .world{position:relative; overflow:hidden; border:1px solid var(--line); margin-bottom:14px;
-  clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px)}
+}
 .world img{width:100%; aspect-ratio:16/7.2; object-fit:cover; display:block;
   transform:scale(1.12); transition:transform 2.6s cubic-bezier(.2,.8,.25,1)}
 .world:hover img{transform:scale(1.02) translateX(-1.2%)}
@@ -374,14 +367,14 @@ footer{border-top:1px solid var(--line); margin-top:20px;
 .game .play{position:absolute; right:12px; bottom:12px; z-index:2; background:var(--violet); color:#fff;
   font-weight:900; font-size:13px; padding:9px 16px; opacity:0; transform:translateY(8px);
   transition:opacity .25s, transform .25s;
-  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+}
 .game:hover .play,.game:focus-visible .play{opacity:1; transform:none}
 @media(hover:none){ .game .play{opacity:1; transform:none} }
 .game .body{padding:16px 20px 20px; display:flex; flex-direction:column; gap:7px; flex:1}
 .game .shot video{width:100%; height:100%; object-fit:cover; display:block; pointer-events:none}
 .vid-badge{position:absolute; left:12px; top:12px; z-index:2; background:rgba(16,6,38,.85);
   color:#fff; font-weight:900; font-size:12px; letter-spacing:.08em; padding:7px 12px;
-  clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+}
 
 .app{padding:0; overflow:hidden; text-decoration:none; display:flex; flex-direction:column}
 .app .shot{position:relative; overflow:hidden; aspect-ratio:16/9; background:#160a33; flex:none}
