@@ -196,7 +196,7 @@ section{padding:clamp(44px,8vh,84px) 0}
 .main-tabs-wrap{position:sticky; top:69px; z-index:39; margin:0 calc(-1*clamp(20px,5vw,72px));
   padding:10px clamp(20px,5vw,72px);
   background:linear-gradient(180deg, rgba(29,15,61,.92), rgba(29,15,61,.78));
-  backdrop-filter:blur(14px); border-bottom:1px solid var(--line);
+  backdrop-filter:blur(14px);
   transition:padding .3s ease}
 @media(max-width:760px){ .main-tabs-wrap{top:0} }
 .main-tabs{position:relative; display:grid; grid-template-columns:repeat(3,1fr);
