@@ -69,7 +69,9 @@ body.studio-page .brand .brand-icon{background:transparent;border-color:transpar
 }
 .menu{border-color:var(--line-strong)}
 .menu span{background:var(--ink)}
-.mct-logo-inline{background:transparent;filter:invert(1);mix-blend-mode:normal}
+.mct-logo-inline,
+body.studio-page .mct-logo-inline,
+body.studio-page .footer-brand img{background:transparent;filter:invert(1);mix-blend-mode:normal}
 
 /* ---------- セクション / カード ---------- */
 .hero,.section,.section.alt,body.studio-page .section.alt{background:transparent}
