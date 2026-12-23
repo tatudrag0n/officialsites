@@ -3,10 +3,10 @@
 @font-face{font-family:"Chakra Petch";font-style:normal;font-weight:700;font-display:swap;src:url("../fonts/chakra-petch-700.woff2") format("woff2")}
 
 :root{
-  --bg:#1d0f3d; --bg2:#2c1660; --ink:#faf7ff; --sub:#e9defc; --dim:#cdbcf2;
+  --bg:#2e1763; --bg2:#3b1d7d; --ink:#faf7ff; --sub:#e9defc; --dim:#cdbcf2;
   --purple:#a855f7; --violet:#7c3aed; --light:#c084fc; --gold:#f5b921;
   --line:rgba(216,180,254,.34);
-  --glass:rgba(43,22,92,.78); --glass2:rgba(54,29,112,.88);
+  --glass:rgba(58,32,116,.78); --glass2:rgba(72,40,138,.88);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -14,16 +14,16 @@ body{
   margin:0; color:var(--ink); overflow-x:clip;
   font-family:"Hiragino Kaku Gothic ProN",sans-serif;
   background:
-    radial-gradient(1100px 720px at 85% -10%, rgba(168,85,247,.20), transparent 62%),
-    radial-gradient(900px 640px at -10% 52%, rgba(124,58,237,.14), transparent 60%),
+    radial-gradient(1100px 720px at 85% -10%, rgba(168,85,247,.28), transparent 62%),
+    radial-gradient(900px 640px at -10% 52%, rgba(124,58,237,.20), transparent 60%),
     radial-gradient(820px 600px at 55% 112%, rgba(245,185,33,.06), transparent 60%),
-    linear-gradient(160deg,#1a0b38 0%, #14082c 42%, #0e0520 100%);
+    linear-gradient(160deg,#3b1d7d 0%, #2e1763 42%, #22104a 100%);
   padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
 }
 #bg{position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none}
 .vignette{position:fixed; inset:0; z-index:0; pointer-events:none;
-  background:linear-gradient(90deg, rgba(14,5,32,.55), rgba(14,5,32,.28) 52%, rgba(14,5,32,.08) 78%, rgba(14,5,32,.04)),
-             linear-gradient(0deg, rgba(14,5,32,.35), transparent 44%)}
+  background:linear-gradient(90deg, rgba(34,16,74,.38), rgba(34,16,74,.18) 52%, rgba(34,16,74,.05) 78%, rgba(34,16,74,.02)),
+             linear-gradient(0deg, rgba(34,16,74,.22), transparent 44%)}
 a{color:inherit}
 button{font:inherit; cursor:pointer; min-height:44px}
 .wrap{position:relative; z-index:1; max-width:1440px; margin:0 auto; padding:0 clamp(20px,5vw,72px)}
@@ -31,7 +31,7 @@ button{font:inherit; cursor:pointer; min-height:44px}
 
 /* intro */
 #intro{position:fixed; inset:0; z-index:60; display:grid; place-items:center;
-  background:linear-gradient(160deg,#341a73,#1d0f3d); transition:opacity .5s ease, visibility .5s}
+  background:linear-gradient(160deg,#45238c,#2e1763); transition:opacity .5s ease, visibility .5s}
 #intro.done{opacity:0; visibility:hidden}
 .intro-in{text-align:center; padding:24px}
 .intro-in img{width:clamp(96px,20vw,150px); height:auto; animation:pop .7s cubic-bezier(.2,.9,.25,1.25) both}
