@@ -12,7 +12,7 @@ function preparationResponse(name) {
   const lead = isCrewmate
     ? "MCTのクリエイター向けコミュニティです。"
     : "PCや電化製品を扱う、MCTのブランドです。";
-  const copy = "準備中で、公開日は決まっていません。いま公開しているMCTの活動は、ゲーム・ソフトウェア・アプリ開発のMifronです。";
+  const copy = isCrewmate ? "準備中で、公開日は決まっていません。いま公開しているMCTの活動は、ゲーム・ソフトウェア・アプリ開発のMifronです。" : "いま公開しているMCTの活動は、ゲーム・ソフトウェア・アプリ開発のMifronです。";
   // 公式Xアカウントは CREWMATE のみ。未開設のブランドはリンクを出さない。
   const xAccount = isCrewmate ? { url: "https://x.com/mct_crewmate", label: "@mct_crewmate" } : null;
   // CREWMATE のロゴ（ワードマーク）。このホストは全パスを準備中ページで返すため、
@@ -327,16 +327,35 @@ main:has(.hero-crew){padding:28px 0 36px}
 .explode-range::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 4px 12px -4px rgba(22,24,29,.45);cursor:grab}
 .explode-range:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:999px}
 .explode-reset{grid-column:1/-1;justify-self:end}
+
+/* TEXROOT整備（2026-12-23）: Mifron指摘と統一。角は直角、図は背景と同化させない、
+   状態文はパネル側の一文だけにし、ボタンは同寸で揃える。橙は維持、白ベース。 */
+.page-tex{background:linear-gradient(rgba(194,94,0,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(194,94,0,.07) 1px,transparent 1px),#fff;background-size:28px 28px}
+.hero-tex{background:#fff;border:1px solid var(--accent);border-radius:0;box-shadow:8px 8px 0 color-mix(in srgb,var(--accent) 22%,transparent)}
+.hero-tex .panel{background:var(--accent-soft);border:1px solid var(--line-strong);border-radius:0;box-shadow:none}
+.hero-tex .figure{border:1px solid var(--line-strong);border-radius:0;background:#fff}
+.hero-tex .btn{border-radius:0;flex:1 1 0;min-width:160px}
+.hero-tex .status-dot{border-radius:0}
+.hero-tex .fig-hint{border-radius:0}
+.hero-tex .explode-ctl{border-radius:0}
+.hero-tex .explode-reset{border-radius:0}
+.hero-tex .explode-range::-webkit-slider-runnable-track{border-radius:0}
+.hero-tex .explode-range::-webkit-slider-thumb{border-radius:0}
+.hero-tex .explode-range::-moz-range-track{border-radius:0}
+.hero-tex .explode-range::-moz-range-progress{border-radius:0}
+.hero-tex .explode-range::-moz-range-thumb{border-radius:0}
+.hero-tex .explode-range:focus-visible{border-radius:0}
+@media(max-width:760px){.hero-tex{box-shadow:5px 5px 0 color-mix(in srgb,var(--accent) 22%,transparent)}.hero-tex .btn{min-width:0}}
 </style>
 </head>
 <body>
-<div class="page">
+<div class="page${isCrewmate ? "" : " page-tex"}">
 <header class="nav">
   <div class="brand">${isCrewmate ? `<img class="brand-logo" src="https://mct-official.com/assets/crewmate-wordmark.png" alt="CREWMATE" width="1434" height="316">` : `<span class="brand-name">TEXROOT</span>`}</div>
   <a class="nav-link" href="https://mct-official.com/">MCT公式サイト</a>
 </header>
 <main>
-<section class="hero${isCrewmate ? " hero-crew" : ""}">
+<section class="hero${isCrewmate ? " hero-crew" : " hero-tex"}">
   <div>
     <h1>${heading}</h1>
     <p class="lead">${lead}</p>
