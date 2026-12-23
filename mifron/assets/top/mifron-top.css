@@ -283,7 +283,7 @@ section{padding:clamp(44px,8vh,84px) 0}
 .tile.here{border-color:var(--violet); background:var(--glass2)}
 
 /* footer */
-footer{border-top:1px solid var(--line); margin-top:20px;
+footer{position:relative; z-index:1; border-top:1px solid var(--line); margin-top:20px;
   background:var(--footer); color:#ffffff}
 .foot-in{display:flex; flex-wrap:wrap; gap:18px; align-items:center;
   padding-top:30px; padding-bottom:38px}
