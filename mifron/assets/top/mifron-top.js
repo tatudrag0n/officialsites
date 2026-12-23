@@ -446,12 +446,12 @@
         for (var j = 1; j < 4; j++) ctx.lineTo(v[face[j]][0], v[face[j]][1]);
         ctx.closePath();
         if (c.gold){
-          ctx.fillStyle = "hsla(42,92%," + (30+light*34) + "%," + (depthA*.85) + ")";
+          ctx.fillStyle = "hsla(42,92%," + (36+light*36) + "%," + (depthA*.85) + ")";
         } else {
-          ctx.fillStyle = "hsla(" + hue + "," + c.sat + "%," + (26+light*38) + "%," + depthA + ")";
+          ctx.fillStyle = "hsla(" + hue + "," + c.sat + "%," + (33+light*40) + "%," + depthA + ")";
         }
         ctx.fill();
-        ctx.strokeStyle = "hsla(" + (c.gold?42:hue) + ",90%,82%," + (depthA*.5) + ")";
+        ctx.strokeStyle = "hsla(" + (c.gold?42:hue) + ",90%,88%," + (depthA*.65) + ")";
         ctx.lineWidth = 1;
         ctx.stroke();
       }
