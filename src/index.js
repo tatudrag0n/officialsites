@@ -6,12 +6,12 @@ function preparationResponse(name) {
   const isCrewmate = name === "CREWMATE";
   const description = isCrewmate
     ? "CREWMATEはMCTのクリエイター向けコミュニティです。準備中で、公開日は決まっていません。"
-    : "TEXROOTはPCや電化製品を扱うMCTのブランドです。準備中で、公開日は決まっていません。";
+    : "TEXROOTはPCや電化製品、ガジェットを扱うMCTのブランドです。準備中で、公開日は決まっていません。";
   const accent = isCrewmate ? "#03624c" : "#c25e00";
   const accentSoft = isCrewmate ? "#e4f4ee" : "#fdeee0";
   const lead = isCrewmate
     ? "MCTのクリエイター向けコミュニティです。"
-    : "PCや電化製品を扱う、MCTのブランドです。";
+    : "PCや電化製品、ガジェットを扱う、MCTのブランドです。";
   const copy = isCrewmate ? "準備中で、公開日は決まっていません。いま公開しているMCTの活動は、ゲーム・ソフトウェア・アプリ開発のMifronです。" : "いま公開しているMCTの活動は、ゲーム・ソフトウェア・アプリ開発のMifronです。";
   // 公式Xアカウントは CREWMATE のみ。未開設のブランドはリンクを出さない。
   const xAccount = isCrewmate ? { url: "https://x.com/mct_crewmate", label: "@mct_crewmate" } : null;
@@ -346,6 +346,49 @@ main:has(.hero-crew){padding:28px 0 36px}
 .hero-tex .explode-range::-moz-range-thumb{border-radius:0}
 .hero-tex .explode-range:focus-visible{border-radius:0}
 @media(max-width:760px){.hero-tex{box-shadow:5px 5px 0 color-mix(in srgb,var(--accent) 22%,transparent)}.hero-tex .btn{min-width:0}}
+
+/* TEXROOT派手化（2026-12-23）: 将来ガジェットを出すブランドとして、
+   橙の発光・設計図グリッドの流れ・分解図の走査光で見せる。白ベースと直角は維持。 */
+.page-tex{background:
+ radial-gradient(720px 460px at 92% -120px,rgba(255,106,0,.28),transparent 62%),
+ radial-gradient(560px 420px at -120px 92%,rgba(194,94,0,.20),transparent 62%),
+ linear-gradient(rgba(194,94,0,.10) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(194,94,0,.10) 1px,transparent 1px),#fff;
+ background-size:auto,auto,28px 28px,28px 28px}
+.page-tex::before{height:8px;background:linear-gradient(90deg,#16181d 0 18%,#c25e00 18% 58%,#ff7a00 58% 82%,#ffb020 82%)}
+.page-tex .brand-name{background:#16181d;color:#fff;padding:4px 10px;letter-spacing:.14em;box-shadow:4px 4px 0 #ff7a00}
+.tex-strip{overflow:hidden;background:#16181d;color:#fff;border-block:2px solid #ff7a00}
+.tex-strip-in{display:flex;gap:56px;width:max-content;padding:7px 28px;font-size:13px;font-weight:700;letter-spacing:.32em;animation:tex-strip 22s linear infinite}
+.tex-strip-in span:nth-child(even){color:#ff9a2e}
+@keyframes tex-strip{to{transform:translateX(-33.333%)}}
+.hero-tex{border:2px solid #16181d;box-shadow:14px 14px 0 #ff7a00,28px 28px 0 rgba(194,94,0,.16);
+ background:linear-gradient(115deg,rgba(255,122,0,.14) 0 18%,transparent 18% 82%,rgba(255,176,32,.16) 82%),
+ linear-gradient(rgba(194,94,0,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(194,94,0,.06) 1px,transparent 1px),#fff;
+ background-size:auto,28px 28px,28px 28px}
+.hero-tex::before,.hero-tex::after{content:"";position:absolute;pointer-events:none;z-index:0}
+.hero-tex::before{width:86px;height:86px;right:34px;top:26px;border:2px solid rgba(255,122,0,.55);background:rgba(255,122,0,.12);transform:rotate(18deg);animation:tex-float 7s ease-in-out infinite}
+.hero-tex::after{display:block;inset:auto;width:34px;height:34px;left:42%;bottom:30px;background:#ff7a00;opacity:.85;transform:rotate(24deg);animation:tex-float 5.5s ease-in-out -2s infinite}
+@keyframes tex-float{0%,100%{translate:0 0}50%{translate:0 -14px}}
+.hero-tex h1{font-size:clamp(58px,10vw,118px);letter-spacing:-.02em;color:#16181d;text-shadow:5px 5px 0 #ffb020,10px 10px 0 rgba(255,122,0,.28)}
+.hero-tex .lead{border-left:8px solid #ff7a00;padding-left:16px;font-size:clamp(20px,2.6vw,28px)}
+.tex-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.tex-chips span{padding:5px 12px;border:2px solid #16181d;background:#fff;font-size:13px;font-weight:700;box-shadow:3px 3px 0 #ff7a00}
+.tex-chips span:first-child{background:#ff7a00;color:#fff}
+.hero-tex .panel{background:#16181d;border:2px solid #16181d;color:#fff;box-shadow:8px 8px 0 rgba(255,122,0,.55)}
+.hero-tex .figure{position:relative;overflow:hidden;border:2px solid #16181d;background:
+ radial-gradient(320px 220px at 50% 38%,rgba(255,176,32,.28),transparent 68%),
+ linear-gradient(rgba(194,94,0,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(194,94,0,.10) 1px,transparent 1px),#fff;
+ background-size:auto,22px 22px,22px 22px}
+.hero-tex .figure::after{content:"";position:absolute;inset:-20% -10%;pointer-events:none;background:linear-gradient(100deg,transparent 42%,rgba(255,176,32,.20) 50%,transparent 58%);transform:translateX(-70%);animation:tex-scan 4.8s ease-in-out infinite}
+@keyframes tex-scan{0%,55%{transform:translateX(-70%)}85%,100%{transform:translateX(70%)}}
+.hero-tex .status-dot{background:#ffb020;box-shadow:0 0 0 4px rgba(255,176,32,.25),0 0 14px #ff7a00}
+.hero-tex .btn{border:2px solid #16181d;box-shadow:5px 5px 0 #16181d}
+.hero-tex .btn.primary{background:linear-gradient(90deg,#c25e00,#ff7a00);color:#fff}
+.hero-tex .btn:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 #16181d;color:#c25e00}
+.hero-tex .btn.primary:hover{background:#16181d;color:#ffb020}
+.hero-tex .explode-ctl{border:2px solid #16181d;box-shadow:4px 4px 0 rgba(255,122,0,.45)}
+@media(max-width:760px){.hero-tex{box-shadow:8px 8px 0 #ff7a00,16px 16px 0 rgba(194,94,0,.16)}.hero-tex::before{width:52px;height:52px;right:16px;top:16px}.hero-tex::after{display:none}.tex-strip-in{gap:36px;letter-spacing:.22em}}
+@media(prefers-reduced-motion:reduce){.tex-strip-in,.hero-tex::before,.hero-tex::after,.hero-tex .figure::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -354,11 +397,13 @@ main:has(.hero-crew){padding:28px 0 36px}
   <div class="brand">${isCrewmate ? `<img class="brand-logo" src="https://mct-official.com/assets/crewmate-wordmark.png" alt="CREWMATE" width="1434" height="316">` : `<span class="brand-name">TEXROOT</span>`}</div>
   <a class="nav-link" href="https://mct-official.com/">MCT公式サイト</a>
 </header>
+${isCrewmate ? "" : `<div class="tex-strip" aria-hidden="true"><div class="tex-strip-in"><span>TEXROOT</span><span>GADGET</span><span>PC</span><span>ELECTRIC</span><span>TEXROOT</span><span>GADGET</span><span>PC</span><span>ELECTRIC</span><span>TEXROOT</span><span>GADGET</span><span>PC</span><span>ELECTRIC</span></div></div>`}
 <main>
 <section class="hero${isCrewmate ? " hero-crew" : " hero-tex"}">
   <div>
     <h1>${heading}</h1>
     <p class="lead">${lead}</p>
+    ${isCrewmate ? "" : `<div class="tex-chips" aria-label="取り扱い分野"><span>ガジェット</span><span>PC</span><span>電化製品</span></div>`}
     <p class="copy">${copy}</p>
     <div class="actions">
       ${xAccount ? `<a class="btn primary" href="${xAccount.url}" target="_blank" rel="noopener noreferrer">X ${xAccount.label}</a><a class="btn" href="https://mifron.mct-official.com/">Mifronを見る</a><a class="btn" href="https://mct-official.com/">MCT公式サイト</a>` : `<a class="btn primary" href="https://mifron.mct-official.com/">Mifronを見る</a><a class="btn" href="https://mct-official.com/">MCT公式サイト</a>`}
