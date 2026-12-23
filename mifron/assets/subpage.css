@@ -1,8 +1,15 @@
 /* Mifron下層ページ共通: 新トップ（mifron-top.css）と同系統のダーク＋紫ガラス。
-   旧styles.css/proposals.css/quests.css/store.cssの後に読み込み、変数と色だけ差し替える。 */
-:root{
+   旧styles.css/proposals.css/quests.css/store.css/motion.cssの後に読み込む。
+   注意: 旧CSSは body.studio-page 等にライトテーマ変数を再定義するため、
+   変数は :root だけでなく body クラス側にも定義しないと白地が残る。 */
+:root,
+body.studio-page,
+body.proposal-page,
+body.quest-page,
+body.store-page{
   --paper:#1d0f3d;
-  --card:rgba(43,22,92,.78);
+  --card:rgba(43,22,92,.82);
+  --card-2:rgba(54,29,112,.88);
   --ink:#faf7ff;
   --muted:#cdbcf2;
   --line:rgba(216,180,254,.34);
@@ -15,9 +22,15 @@
   --tex:#fb923c;
   --tex-soft:rgba(154,52,18,.45);
   --gold:#f5b921;
+  --discord:#5865f2;
 }
 html{background:#1d0f3d;color-scheme:dark}
-body{
+html:has(body.studio-page){background:#1d0f3d}
+body,
+body.studio-page,
+body.proposal-page,
+body.quest-page,
+body.store-page{
   color:var(--ink);
   background:
     radial-gradient(1100px 720px at 85% -10%, rgba(168,85,247,.34), transparent 62%),
@@ -28,59 +41,221 @@ body{
 }
 ::selection{background:rgba(168,85,247,.55)}
 a{color:#d8b4fe}
-.site-header{
-  background:linear-gradient(180deg, rgba(29,15,61,.92), rgba(29,15,61,.72));
+.skip:focus{background:#2c1660;color:var(--ink);border-color:var(--line-strong)}
+
+/* ---------- ヘッダー / ナビ ---------- */
+body .site-header{
+  background:linear-gradient(180deg, rgba(29,15,61,.94), rgba(29,15,61,.78));
   border-bottom:1px solid var(--line);
   backdrop-filter:blur(14px);
 }
+.brand img{background:transparent;border-color:transparent}
+body.studio-page .brand .brand-icon{background:transparent;border-color:transparent}
 .brand-text{color:var(--ink)}
 .brand-text small{color:var(--muted)}
 .nav-links a{color:#e9defc}
 .nav-links a:hover,.nav-links a[aria-current="page"],.nav-links a.is-active{color:#fff;background:rgba(124,58,237,.45)}
-.nav-links .hot{background:#7c3aed;color:#fff}
+.nav-links.open{background:rgba(29,15,61,.97)}
+/* motion.css が .hot / Discord / コピーボタンを白地 !important にしている */
+.nav-links .hot,
+.hero .btn.discord,
+.hero-status .copy-button{
+  background:#5865f2!important;border-color:#5865f2!important;color:#fff!important;
+}
+.nav-links .hot:hover,
+.hero .btn.discord:hover,
+.hero-status .copy-button:hover{
+  background:#4752c4!important;border-color:#4752c4!important;color:#fff!important;
+}
+.menu{border-color:var(--line-strong)}
 .menu span{background:var(--ink)}
-.mct-logo-inline{filter:invert(1)}
-.hero,.section,.section.alt{background:transparent}
-.hero h1,.section h2{color:var(--ink)}
-.lead,.section-head p{color:#e9defc}
-.kicker,.eyebrow{color:#c084fc}
-.feature,.system-panel,.kit,.notice,.contact-panel{
+.mct-logo-inline,
+body.studio-page .mct-logo-inline,
+body.studio-page .footer-brand img{background:transparent;filter:invert(1);mix-blend-mode:normal}
+
+/* ---------- セクション / カード ---------- */
+.hero,.section,.section.alt,body.studio-page .section.alt{background:transparent}
+.hero-media::after,body.studio-page .hero-media::after{
+  background:linear-gradient(180deg, rgba(29,15,61,.10) 0%, rgba(29,15,61,.45) 60%, rgba(29,15,61,.85) 100%);
+}
+.hero h1,.section h2,h1,h2,h3{color:var(--ink)}
+.lead,.section-head p,body.studio-page .lead{color:#e9defc}
+.kicker,.eyebrow,body.studio-page .kicker,body.studio-page .eyebrow{color:#c084fc}
+.feature,.system-panel,.kit,.notice,.contact-panel,.proposal-card,.proposal-detail-card,
+.detail-card,.summary-card,.about-card,.value-card,.brand-card,.quick-card,.join-card,
+.empty-state,.mc-empty-state,.discord-widget,.hero-status,.palette-chip{
   background:var(--card);
   border:1px solid var(--line);
   color:var(--ink);
   backdrop-filter:blur(8px);
 }
-.feature p,.system-panel p,.kit p,.notice p{color:#e9defc}
-.tag{background:rgba(124,58,237,.5);color:#f3e8ff}
-.btn{background:rgba(54,29,112,.88);border:1px solid var(--line-strong);color:var(--ink)}
-.btn:hover{border-color:#c084fc}
-.btn.primary{background:#7c3aed;border-color:#7c3aed;color:#fff}
-.btn.primary:hover{background:#a855f7;border-color:#a855f7}
-.btn.discord{background:#5865f2;border-color:#5865f2;color:#fff}
-.contact-panel .btn{background:rgba(54,29,112,.88);color:var(--ink);border-color:var(--line-strong)}
-.contact-panel p{color:#e9defc}
-.dark{background:rgba(24,10,54,.55);color:var(--ink)}
-.stat-ribbon{background:rgba(24,10,54,.7);color:var(--ink);border-block:1px solid var(--line)}
-.toc-bar{background:rgba(29,15,61,.85);border-block:1px solid var(--line);backdrop-filter:blur(12px)}
-.project-toc a{color:#e9defc}
-.project-toc a:hover{color:#fff;background:rgba(124,58,237,.45)}
-.footer{background:rgba(24,10,54,.72);border-top:1px solid var(--line);color:var(--ink)}
-.footer a{color:#e9defc}
-.footer-brand img{background:transparent;border:0;filter:invert(1)}
-.footer .legal{color:var(--muted)}
+.feature p,.system-panel p,.kit p,.notice p,.contact-panel p,
+.proposal-card .proposal-description,.palette-chip small{color:#e9defc}
+.system-panel ul{color:var(--ink)}
+.tag{background:rgba(124,58,237,.55);color:#f3e8ff}
+.tag-chip{background:rgba(124,58,237,.4);color:#e9defc}
+.featured-system{background:rgba(245,185,33,.85);border-color:rgba(245,185,33,.85);color:#241203}
+.join-address,body.studio-page .join-address{background:rgba(24,10,54,.75);border-color:var(--line)}
+.disclaimer,body.studio-page .disclaimer{color:var(--muted)}
+figcaption{color:var(--muted)}
+
+/* ---------- ボタン ---------- */
+.btn,body.studio-page .btn{
+  background:rgba(54,29,112,.88);
+  border:1px solid var(--line-strong);
+  color:var(--ink);
+}
+.btn:hover,body.studio-page .btn:hover{border-color:#c084fc}
+.btn.primary,body.studio-page .btn.primary{
+  background:#7c3aed;border-color:#7c3aed;color:#fff;
+}
+.btn.primary:hover,body.studio-page .btn.primary:hover{background:#a855f7;border-color:#a855f7}
+.btn.discord,body.studio-page .btn.discord{background:#5865f2;border-color:#5865f2;color:#fff}
+.btn.discord:hover{background:#4752c4;border-color:#4752c4}
+.contact-panel .btn,body.studio-page .contact-panel .btn{
+  background:rgba(54,29,112,.88);color:var(--ink);border-color:var(--line-strong);
+}
+body.studio-page .hero-actions .btn.join-open,
+body.studio-page .contact-panel-actions .btn.join-open{
+  background:rgba(54,29,112,.88);color:var(--ink);border-color:var(--line-strong);
+}
+body.studio-page .hero-actions .btn.join-open:hover,
+body.studio-page .contact-panel-actions .btn.join-open:hover{border-color:#c084fc;color:#fff}
+.copy-button,body.studio-page .copy-button{background:#7c3aed;color:#fff}
+.copy-button:hover,body.studio-page .copy-button:hover{background:#a855f7}
+.join-copy{background:rgba(54,29,112,.88);color:#e9defc}
+.join-copy:hover,.join-copy.is-done{background:rgba(124,58,237,.55);color:#fff}
+.btn.danger{background:transparent;color:#fca5a5;border-color:#b3261e}
+.btn.danger:hover{background:rgba(179,38,30,.25);color:#fecaca}
+
+/* ---------- 絞り込み / バッジ ---------- */
+.filter-btn{background:rgba(54,29,112,.88);border-color:var(--line-strong);color:var(--ink)}
+.filter-btn:hover{border-color:#c084fc}
+.filter-btn.active{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.badge.state-open,.badge.status-open,
+.proposal-status-badge.status-open,.proposal-priority-badge.priority-high{
+  background:rgba(245,185,33,.22);color:#fcd34d;
+}
+.badge.type-bug,.proposal-type-badge.type-bug,.proposal-priority-badge.priority-critical,
+.proposal-type-badge.type-deletion{
+  background:rgba(179,38,30,.30);color:#fca5a5;
+}
+.badge.type-special,.badge.type-hidden,.badge.type-quest{
+  background:rgba(168,85,247,.30);color:#e9d5ff;
+}
+.badge.status-completed,.proposal-status-badge.status-completed{
+  background:rgba(52,211,153,.22);color:#6ee7b7;
+}
+.proposal-type-badge{background:rgba(124,58,237,.45);color:#e9d5ff}
+.req{color:#fca5a5}
+
+/* ---------- フォーム ---------- */
 input,select,textarea{
-  background:rgba(24,10,54,.75)!important;
+  background:rgba(24,10,54,.78)!important;
   color:var(--ink)!important;
   border-color:var(--line-strong)!important;
 }
 input::placeholder,textarea::placeholder{color:#a78bca}
-label{color:#e9defc}
+label,legend{color:#e9defc}
+.quest-form select{
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23e9defc' stroke-width='2'/%3E%3C/svg%3E");
+}
+.check-grid label{background:rgba(43,22,92,.82);border-color:var(--line);color:var(--ink)}
+.check-grid label:has(input:checked){border-color:#c084fc;background:rgba(124,58,237,.45)}
+.quest-template,.proposal-template{
+  background:rgba(43,22,92,.82);border-color:var(--line);color:var(--ink);
+}
+.quest-template:hover,.proposal-template:hover{border-color:var(--line-strong)}
+.quest-template.is-active,.proposal-template.is-active{
+  border-color:#c084fc;background:rgba(124,58,237,.45);
+}
+.quest-template small,.proposal-template small{color:#e9defc}
+.form-message.is-ok,.deletion-message.is-ok{background:rgba(6,95,70,.5);color:#a7f3d0;border-color:rgba(52,211,153,.5)}
+.form-message.is-error,.deletion-message.is-error{background:rgba(179,38,30,.3);color:#fecaca;border-color:rgba(252,165,165,.5)}
+.form-error{color:#fca5a5}
 code{background:rgba(124,58,237,.35);color:#f3e8ff}
 table th,table td{border-color:var(--line)}
-/* proposals / quests / store の明色ベタ塗りをガラスに寄せる */
+
+/* ---------- クエストボード ---------- */
+.board-frame{
+  background-image:radial-gradient(rgba(216,180,254,.16) 1px, transparent 1.5px);
+  background-color:rgba(24,10,54,.62);
+  border-color:var(--line);
+}
+.board-lines .edge{stroke:rgba(216,180,254,.45)}
+.quest-card{
+  background:rgba(43,22,92,.92);
+  border-color:var(--line-strong);
+  color:var(--ink);
+}
+.quest-card-name{color:var(--ink)}
+.quest-card-reward{color:#e9defc}
+.quest-card.type-special .quest-card-reward,
+.quest-card.type-special .quest-card-up{color:#e9d5ff}
+.quest-card-up{color:#d8b4fe}
+.board-controls{background:rgba(29,15,61,.92);border-color:var(--line)}
+.board-btn{color:var(--ink)}
+.board-btn:hover{background:rgba(124,58,237,.45)}
+.board-hint{background:rgba(29,15,61,.95);border-color:var(--line);color:var(--ink)}
+.board-hint strong{color:var(--ink)}
+.board-hint li{color:#e9defc}
+.board-empty{color:#e9defc}
+.quest-search-label,.proposed-toggle,.quest-toolbar-meta,#questCount{color:#e9defc}
+.proposed-toggle:hover{color:#fff}
+@media (min-width:760px){
+  .quest-toolbar-row{grid-template-columns:minmax(320px,480px) 1fr}
+}
+.quest-search{min-width:min(320px,100%)}
+.quest-search input{width:100%}
+.rate-btn{background:rgba(54,29,112,.88);border-color:var(--line-strong);color:var(--ink)}
+.rate-count{background:rgba(124,58,237,.45);color:#e9defc}
+.quest-dialog,.deletion-dialog{background:#2c1660;color:var(--ink);border:1px solid var(--line)}
+
+/* ---------- その他 ---------- */
+.dark,body.studio-page .dark,body.studio-page .section.dark{
+  background:rgba(24,10,54,.55);color:var(--ink);
+}
+.dark .section-head > p{color:#e9defc}
+.dark .eyebrow,.dark .tag{color:#c084fc}
+.stat-ribbon,body.studio-page .stat-ribbon{
+  background:rgba(24,10,54,.7);color:var(--ink);border-block:1px solid var(--line);
+}
+.stat-ribbon b{color:var(--ink)}
+.stat-ribbon span{color:var(--muted)}
+.toc-bar{background:rgba(29,15,61,.88);border-block:1px solid var(--line);backdrop-filter:blur(12px)}
+.project-toc a{color:#e9defc}
+.project-toc a:hover{color:#fff;background:rgba(124,58,237,.45)}
+.footer,body.studio-page .footer{
+  background:rgba(24,10,54,.72);border-top:1px solid var(--line);color:var(--ink);
+}
+.footer a{color:#e9defc}
+.footer-brand img,body.studio-page .footer-brand img{
+  background:transparent;border:0;filter:invert(1);mix-blend-mode:normal;
+}
+.footer .legal{color:var(--muted)}
 [class*="card"],[class*="panel"],[class*="item"],[class*="row"]{border-color:var(--line)}
-.quest-board{background:rgba(24,10,54,.6)}
-.btn.danger{background:transparent;color:#fca5a5;border-color:#b3261e}
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
+}
+
+/* 旧CSSの詳細度が高い白地指定への上書き */
+body.studio-page .site-header,body.proposal-page .site-header,
+body.quest-page .site-header,body.store-page .site-header{
+  background:linear-gradient(180deg, rgba(29,15,61,.94), rgba(29,15,61,.78));
+  border-bottom:1px solid var(--line);
+}
+.quest-board-page .quest-toolbar{
+  background:rgba(29,15,61,.92);
+  border-bottom:1px solid var(--line);
+}
+.quest-board-page .board-legend{
+  background:rgba(29,15,61,.9);
+  border:1px solid var(--line);
+  color:#e9defc;
+}
+.quest-card.type-special{--brand:#d8b4fe}
+@media (min-width:1100px){
+  .quest-board-page .quest-toolbar{
+    grid-template-columns:auto minmax(320px,440px) minmax(0,1fr) minmax(0,1fr);
+  }
 }

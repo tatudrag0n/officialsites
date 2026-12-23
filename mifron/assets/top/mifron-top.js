@@ -262,7 +262,6 @@
   var games = [
     {name:"斬鞠", desc:"最大6人のオンライン対戦 レート戦あり", img:"assets/top/img-6a904f7b16.jpg", video:"assets/top/preview-4101d0e9fe.mp4", url:"https://kirimari.mct-official.com/", wide:true},
     {name:"Webパンチングマシーン", desc:"内カメラで拳を追跡して0から999で採点", img:"assets/top/img-53263599cb.jpg", url:"https://punch.mct-official.com/", wide:true},
-    {name:"ONI PROTOCOL", desc:"鬼狩りアクション", img:"assets/top/img-6982afb4b7.jpg", url:"https://oni-protocol.mct-official.com/"},
     {name:"フライングディスク", desc:"1筆で描いて飛ばす", img:"assets/top/img-a53d71cd32.jpg", url:"https://discgame.mct-official.com/"},
     {name:"らくがきダッシュ", desc:"タイヤを手描きして走る", img:"assets/top/img-f4e43f5af3.jpg", url:"https://ohmycar.mct-official.com/"},
     {name:"Showater", desc:"シャワーの水圧でコップを満たす", img:"assets/top/img-6f9f4cf7d9.jpg", url:"https://showater.mct-official.com/", mid:true},
@@ -333,7 +332,7 @@
       var s = document.createElement("span");
       s.className = "burst";
       s.style.left = x + "px"; s.style.top = y + "px";
-      if (i % 3 === 0) s.style.background = "#c084fc";
+      if (i % 3 === 0) s.style.background = "#c4b5fd";
       card.appendChild(s);
       var ang = (Math.PI * 2 * i) / 10 + Math.random() * .5;
       var dist = 46 + Math.random() * 54;
@@ -377,7 +376,7 @@
   var canvas = document.getElementById("bg");
   var ctx = canvas.getContext("2d");
   var W = 0, H = 0, DPR = 1;
-  var hue = 272, hueTarget = 272;
+  var hue = 262, hueTarget = 262;
   var px = 0, py = 0, tx = 0, ty = 0;
   var cubes = [];
   var FACES = [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,3,7,4]];
@@ -393,7 +392,7 @@
         rx:Math.random()*Math.PI, ry:Math.random()*Math.PI,
         vx:(Math.random()-.5)*.006, vy:(Math.random()-.5)*.008,
         drift:6+Math.random()*16, ph:Math.random()*Math.PI*2,
-        gold:Math.random()<.1, sat:62+Math.random()*30
+        gold:Math.random()<.04, sat:45+Math.random()*30
       });
     }
   }
@@ -447,12 +446,12 @@
         for (var j = 1; j < 4; j++) ctx.lineTo(v[face[j]][0], v[face[j]][1]);
         ctx.closePath();
         if (c.gold){
-          ctx.fillStyle = "hsla(42,92%," + (30+light*34) + "%," + (depthA*.85) + ")";
+          ctx.fillStyle = "hsla(38,89%," + (40+light*20) + "%," + (depthA*.55) + ")";
         } else {
-          ctx.fillStyle = "hsla(" + hue + "," + c.sat + "%," + (26+light*38) + "%," + depthA + ")";
+          ctx.fillStyle = "hsla(" + hue + "," + c.sat + "%," + (62+light*24) + "%," + (depthA*.55) + ")";
         }
         ctx.fill();
-        ctx.strokeStyle = "hsla(" + (c.gold?42:hue) + ",90%,82%," + (depthA*.5) + ")";
+        ctx.strokeStyle = "hsla(" + (c.gold?38:hue) + ",80%,76%," + (depthA*.5) + ")";
         ctx.lineWidth = 1;
         ctx.stroke();
       }
@@ -478,7 +477,7 @@
     tile.addEventListener("pointerenter", function(){
       hueTarget = parseFloat(tile.getAttribute("data-hue"));
     });
-    tile.addEventListener("pointerleave", function(){ hueTarget = 272; });
+    tile.addEventListener("pointerleave", function(){ hueTarget = 262; });
   });
   resize();
   if (!reduced) requestAnimationFrame(loop);

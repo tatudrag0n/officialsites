@@ -705,6 +705,22 @@
       applyTransform();
     });
 
+    function initialView() {
+      // 初期表示は全体を収めず、カードの文字が読める倍率で左上から見せる。
+      // 全体を見たいときは「全体」ボタン／キー0の fitView() を使う。
+      var cards = Array.prototype.slice.call(canvas.querySelectorAll('.quest-card'));
+      if (!cards.length) { scale = 1; tx = 0; ty = 0; applyTransform(); return; }
+      var minX = Infinity, minY = Infinity;
+      cards.forEach(function (card) {
+        minX = Math.min(minX, parseFloat(card.style.left) || 0);
+        minY = Math.min(minY, parseFloat(card.style.top) || 0);
+      });
+      scale = board.clientWidth < 560 ? 0.9 : 0.95;
+      tx = Math.round(24 - minX * scale);
+      ty = Math.round(24 - minY * scale);
+      applyTransform();
+    }
+
     function fitView() {
       // 全体表示: フィルタ後のキャンバス範囲を実測して収める
       var cards = Array.prototype.slice.call(canvas.querySelectorAll('.quest-card'));
@@ -827,7 +843,7 @@
         quests = approved.length ? approved.concat(pending) : QUESTS.slice().concat(pending);
       }
       render();
-      fitView();
+      initialView();
     });
   }
 
