@@ -262,7 +262,6 @@
   var games = [
     {name:"斬鞠", desc:"最大6人のオンライン対戦 レート戦あり", img:"assets/top/img-6a904f7b16.jpg", video:"assets/top/preview-4101d0e9fe.mp4", url:"https://kirimari.mct-official.com/", wide:true},
     {name:"Webパンチングマシーン", desc:"内カメラで拳を追跡して0から999で採点", img:"assets/top/img-53263599cb.jpg", url:"https://punch.mct-official.com/", wide:true},
-    {name:"ONI PROTOCOL", desc:"鬼狩りアクション", img:"assets/top/img-6982afb4b7.jpg", url:"https://oni-protocol.mct-official.com/"},
     {name:"フライングディスク", desc:"1筆で描いて飛ばす", img:"assets/top/img-a53d71cd32.jpg", url:"https://discgame.mct-official.com/"},
     {name:"らくがきダッシュ", desc:"タイヤを手描きして走る", img:"assets/top/img-f4e43f5af3.jpg", url:"https://ohmycar.mct-official.com/"},
     {name:"Showater", desc:"シャワーの水圧でコップを満たす", img:"assets/top/img-6f9f4cf7d9.jpg", url:"https://showater.mct-official.com/", mid:true},
