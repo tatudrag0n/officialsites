@@ -337,7 +337,7 @@ main:has(.hero-crew){padding:28px 0 36px}
 .hero-tex .btn{border-radius:0;flex:1 1 0;min-width:160px}
 .hero-tex .status-dot{border-radius:0}
 .hero-tex .fig-hint{border-radius:0}
-.hero-tex .explode-ctl{border-radius:0}
+.hero-tex .figure.has-3d .explode-ctl{border-radius:0}
 .hero-tex .explode-reset{border-radius:0}
 .hero-tex .explode-range::-webkit-slider-runnable-track{border-radius:0}
 .hero-tex .explode-range::-webkit-slider-thumb{border-radius:0}
