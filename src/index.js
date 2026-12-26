@@ -995,12 +995,19 @@ function storageError(scope, error) {
 // として扱い、HTML タグを保存時に除去する。フロント側の esc() と
 // 二重に守ることで、描画経路が増えても生 HTML が DOM に入らない。
 function stripHtml(value) {
-  return String(value)
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<\?[^>]*\?>/g, "")
-    .replace(/<\/?[a-zA-Z][^>]*>/g, "")
-    .replace(/<![^>]*>/g, "")
-    .replace(/[<>]/g, "");
+  // 入れ子（<scr<script>ipt> など）でタグが再構成されないよう、
+  // 変化がなくなるまで繰り返し除去してから、残った < > も落とす。
+  let text = String(value);
+  let previous;
+  do {
+    previous = text;
+    text = text
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/<\?[^>]*\?>/g, "")
+      .replace(/<\/?[a-zA-Z][^>]*>/g, "")
+      .replace(/<![^>]*>/g, "");
+  } while (text !== previous);
+  return text.replace(/[<>]/g, "");
 }
 
 function cleanText(value, maxLength) {

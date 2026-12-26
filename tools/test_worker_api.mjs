@@ -458,7 +458,7 @@ test("Stored XSS: 投稿時の HTML は保存前に除去され、GET に生タ�
     call(
       { QUESTS: questKv },
       postJson("/api/quests", {
-        name: "<img src=x onerror=alert(3)>QUEST",
+        name: "<scr<script>ipt>alert(3)</scr</script>ipt><img src=x onerror=alert(3)>QUEST",
         description: "<script>alert(1)</script>説明",
         condition: "石を<b>100個</b>採掘",
         reward: "100 MP",
@@ -470,7 +470,7 @@ test("Stored XSS: 投稿時の HTML は保存前に除去され、GET に生タ�
   assert.equal(createdQuest.status, 201);
   const questId = (await readJson(createdQuest)).id;
   const storedQuest = JSON.parse(questKv.store.get(questId));
-  assert.equal(storedQuest.name, "QUEST");
+  assert.equal(storedQuest.name, "alert(3)QUEST");
   assert.equal(storedQuest.author, "attacker");
   assert.ok(!JSON.stringify(storedQuest).includes("<"));
 
