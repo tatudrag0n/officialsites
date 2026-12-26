@@ -2,6 +2,66 @@ const PREPARING = {
   "texroot.mct-official.com": "TEXROOT",
 };
 
+// Worker が直接返す応答（API JSON / 準備中ページ / 404 / security.txt）にも
+// 静的配信の _headers と同等のセキュリティヘッダーを付ける。
+// _headers はアセット配信にしか効かず、Worker 生成の応答には付かないため。
+const SECURITY_HEADERS = {
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "permissions-policy": "camera=(), microphone=(), geolocation=()",
+  "x-frame-options": "SAMEORIGIN",
+  "strict-transport-security": "max-age=31536000",
+};
+
+// JSON API は HTML として解釈される余地を残さない。
+const JSON_CSP = "default-src 'none'; sandbox";
+
+// 静的サイト（_headers）と揃えた CSP。ブランド 404 に使う。
+const SITE_CSP =
+  "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
+  "connect-src 'self'; frame-src 'self' https://discord.com; object-src 'none'; " +
+  "base-uri 'self'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests";
+
+// 準備中ページはインラインの style / script を含むため、その分だけ緩める。
+const PREPARATION_CSP =
+  "default-src 'self'; script-src 'self' 'unsafe-inline'; " +
+  "style-src 'self' 'unsafe-inline'; img-src 'self' https://mct-official.com data:; " +
+  "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; " +
+  "frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests";
+
+const SECURITY_TXT = [
+  "# MCT Official / Mifron / CREWMATE / TEXROOT",
+  "Contact: https://mct-official.com/",
+  "Expires: 2027-12-26T00:00:00.000Z",
+  "Preferred-Languages: ja, en",
+  "Canonical: https://mct-official.com/.well-known/security.txt",
+  "",
+].join("\n");
+
+function securityTxtResponse() {
+  return new Response(SECURITY_TXT, {
+    status: 200,
+    headers: {
+      "content-type": "text/plain; charset=UTF-8",
+      "cache-control": "public, max-age=86400",
+      "content-security-policy": JSON_CSP,
+      ...SECURITY_HEADERS,
+    },
+  });
+}
+
+function plainNotFoundResponse() {
+  return new Response("Not Found", {
+    status: 404,
+    headers: {
+      "content-type": "text/plain; charset=UTF-8",
+      "cache-control": "no-store",
+      "content-security-policy": JSON_CSP,
+      ...SECURITY_HEADERS,
+    },
+  });
+}
+
 function preparationResponse(name) {
   const isCrewmate = name === "CREWMATE";
   const description = isCrewmate
@@ -718,6 +778,8 @@ b.addEventListener("pointerleave",function(){b.style.transform="";});});
     headers: {
       "content-type": "text/html; charset=UTF-8",
       "cache-control": "no-store",
+      "content-security-policy": PREPARATION_CSP,
+      ...SECURITY_HEADERS,
     },
   });
 }
@@ -754,7 +816,7 @@ function isUnsafePath(pathname) {
 // "/dir" to "/dir/index.html", and falls back to the site's own 404 page.
 async function serveSite(env, siteRoot, pathname) {
   if (isUnsafePath(pathname)) {
-    return new Response("Not Found", { status: 404 });
+    return plainNotFoundResponse();
   }
 
   const publicPath = pathname === "/" ? "/index.html" : pathname;
@@ -774,7 +836,7 @@ async function serveSite(env, siteRoot, pathname) {
 
   const notFound = await fetchAsset(env, `${siteRoot}/404.html`);
   if (notFound.status === 404) {
-    return new Response("Not Found", { status: 404 });
+    return plainNotFoundResponse();
   }
 
   // The branded 404 body must still be sent with a 404 status, otherwise
@@ -785,6 +847,8 @@ async function serveSite(env, siteRoot, pathname) {
       "content-type":
         notFound.headers.get("content-type") || "text/html; charset=UTF-8",
       "cache-control": "no-store",
+      "content-security-policy": SITE_CSP,
+      ...SECURITY_HEADERS,
     },
   });
 }
@@ -811,11 +875,15 @@ const DEFAULT_APPROVE_MIN_RATIO = 0.6;
 const SITE_ORIGIN = "https://mct-official.com";
 
 function jsonResponse(body, status = 200, headers = {}) {
-  return new Response(JSON.stringify(body), {
+  // 出力境界で必ずサニタイズする。保存済みの旧レコードに HTML が
+  // 混入していても、生タグのまま返さないための最後の防衛線。
+  return new Response(JSON.stringify(sanitizeValue(body)), {
     status,
     headers: {
       "content-type": JSON_CONTENT_TYPE,
       "cache-control": "no-store",
+      "content-security-policy": JSON_CSP,
+      ...SECURITY_HEADERS,
       ...headers,
     },
   });
@@ -831,13 +899,18 @@ function hashString(value) {
 }
 
 function cachedJsonResponse(request, body, maxAge = API_CACHE_SECONDS) {
-  const json = JSON.stringify(body);
+  const json = JSON.stringify(sanitizeValue(body));
   const etag = `"${hashString(json)}"`;
   const cacheControl = `public, max-age=60, s-maxage=${maxAge}`;
   if (request.headers.get("If-None-Match") === etag) {
     return new Response(null, {
       status: 304,
-      headers: { etag, "cache-control": cacheControl },
+      headers: {
+        etag,
+        "cache-control": cacheControl,
+        "content-security-policy": JSON_CSP,
+        ...SECURITY_HEADERS,
+      },
     });
   }
   return new Response(json, {
@@ -845,6 +918,8 @@ function cachedJsonResponse(request, body, maxAge = API_CACHE_SECONDS) {
     headers: {
       "content-type": JSON_CONTENT_TYPE,
       "cache-control": cacheControl,
+      "content-security-policy": JSON_CSP,
+      ...SECURITY_HEADERS,
       etag,
     },
   });
@@ -867,6 +942,8 @@ async function cachedJson(request, ctx, build, maxAge = API_CACHE_SECONDS) {
               etag,
               "cache-control":
                 hit.headers.get("cache-control") || `public, max-age=${maxAge}`,
+              "content-security-policy": JSON_CSP,
+              ...SECURITY_HEADERS,
             },
           });
         }
@@ -914,9 +991,51 @@ function storageError(scope, error) {
   });
 }
 
+// Stored XSS 対策。クエスト・提案などのユーザー入力はプレーンテキスト
+// として扱い、HTML タグを保存時に除去する。フロント側の esc() と
+// 二重に守ることで、描画経路が増えても生 HTML が DOM に入らない。
+function stripHtml(value) {
+  // 正規表現でタグ文字列を置換すると入れ子（<scr<script>ipt> など）で
+  // タグが再構成されうるため、1文字ずつ走査してタグ区間を落とす。
+  // 出力に < > が残らないことを構造的に保証する。
+  const text = String(value);
+  let out = "";
+  let inTag = false;
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index];
+    if (inTag) {
+      if (character === ">") inTag = false;
+      continue;
+    }
+    if (character === "<") {
+      const next = text[index + 1] || "";
+      // <b> </b> <!-- <? のようなタグ開始だけを区間として落とす。
+      // "a < b" のような比較記号は文字だけ落として本文を残す。
+      if (/[a-zA-Z!/?]/.test(next)) inTag = true;
+      continue;
+    }
+    if (character === ">") continue;
+    out += character;
+  }
+  return out;
+}
+
 function cleanText(value, maxLength) {
   if (typeof value !== "string") return "";
-  return value.trim().slice(0, maxLength);
+  return stripHtml(value).trim().slice(0, maxLength);
+}
+
+// レコード全体（配列・入れ子オブジェクト含む）の文字列から HTML を除去する。
+// 既に保存されているレコードや、運営ツールが直接投入したレコードにも効く。
+function sanitizeValue(value) {
+  if (typeof value === "string") return stripHtml(value);
+  if (Array.isArray(value)) return value.map(sanitizeValue);
+  if (isPlainObject(value)) {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, entry]) => [key, sanitizeValue(entry)])
+    );
+  }
+  return value;
 }
 
 function cleanList(value, allowed, maxItems = 12) {
@@ -1525,7 +1644,7 @@ async function handleQuestsApi(request, env, ctx) {
     dependencies: Array.isArray(body.dependencies)
       ? body.dependencies
           .filter((dep) => typeof dep === "string")
-          .map((dep) => dep.trim().slice(0, 80))
+          .map((dep) => cleanText(dep, 80))
           .filter(Boolean)
           .slice(0, 12)
       : [],
@@ -1675,19 +1794,20 @@ async function handleAdminProposalsApi(request, env, ctx) {
       ratio,
       decidedAt,
     };
-    const updated = {
+    // 判断のタイミングで旧レコードの HTML 混入も掃除して保存し直す。
+    const updated = sanitizeValue({
       ...record,
       status,
       upvotes: up,
       downvotes: down,
       score: up - down,
       decision,
-    };
+    });
 
     await env.PROPOSALS.put(id, JSON.stringify(updated));
     const audit = await appendProposalAudit(env.PROPOSALS, {
       id,
-      title: record.title,
+      title: stripHtml(record.title || ""),
       action,
       actor,
       note,
@@ -1776,7 +1896,7 @@ async function handleProposalsApi(request, env, ctx) {
     tags: Array.isArray(body.tags)
       ? body.tags
           .filter((tag) => typeof tag === "string")
-          .map((tag) => tag.trim().slice(0, 30))
+          .map((tag) => cleanText(tag, 30))
           .filter(Boolean)
           .slice(0, 8)
       : [],
@@ -1843,6 +1963,15 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const host = url.hostname.toLowerCase();
+
+    // 全ホスト共通の脆弱性報告先。アセットのドットファイル配置に
+    // 依存せず、Worker で直接返す。
+    if (url.pathname === "/.well-known/security.txt") {
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        return jsonResponse({ error: "Method not allowed" }, 405);
+      }
+      return securityTxtResponse();
+    }
 
     if (url.pathname === "/api/quests" || url.pathname.startsWith("/api/quests/")) {
       try {
@@ -1913,6 +2042,6 @@ export default {
       return serveSite(env, siteRoot, url.pathname);
     }
 
-    return new Response("Not Found", { status: 404 });
+    return plainNotFoundResponse();
   },
 };
