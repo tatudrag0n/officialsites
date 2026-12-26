@@ -451,6 +451,151 @@ test("POST /api/proposals は index へ追記し、一覧に反映する", async
   assert.equal(list[0].upvotes, 0);
 });
 
+test("Stored XSS: 投稿時の HTML は保存前に除去され、GET に生タグが出ない", async () => {
+  useFreshCache();
+  const questKv = createKv();
+  const createdQuest = await silence(() =>
+    call(
+      { QUESTS: questKv },
+      postJson("/api/quests", {
+        name: "<img src=x onerror=alert(3)>QUEST",
+        description: "<script>alert(1)</script>説明",
+        condition: "石を<b>100個</b>採掘",
+        reward: "100 MP",
+        author: "<b>attacker</b>",
+        notes: "<svg onload=alert(1)>備考",
+      })
+    )
+  );
+  assert.equal(createdQuest.status, 201);
+  const questId = (await readJson(createdQuest)).id;
+  const storedQuest = JSON.parse(questKv.store.get(questId));
+  assert.equal(storedQuest.name, "QUEST");
+  assert.equal(storedQuest.author, "attacker");
+  assert.ok(!JSON.stringify(storedQuest).includes("<"));
+
+  const questList = await call({ QUESTS: questKv }, request("/api/quests"));
+  assert.equal(questList.headers.get("content-type"), "application/json; charset=UTF-8");
+  assert.equal(questList.headers.get("x-content-type-options"), "nosniff");
+  assert.match(questList.headers.get("content-security-policy"), /default-src 'none'/);
+  assert.ok(questList.headers.get("permissions-policy"));
+  const questListText = await questList.text();
+  assert.ok(!questListText.includes("<img"));
+  assert.ok(!questListText.includes("onerror"));
+  assert.ok(!questListText.includes("<script"));
+
+  useFreshCache();
+  const proposalKv = createKv();
+  const createdProposal = await silence(() =>
+    call(
+      { PROPOSALS: proposalKv },
+      postJson("/api/proposals", {
+        title: "<img src=x onerror=alert(1)>提案",
+        description: "<script>alert(2)</script>本文",
+        tags: ["<i>x</i>"],
+        author: "<b>attacker</b>",
+        targetName: "<u>対象</u>",
+        notes: "<!-- comment -->備考",
+      })
+    )
+  );
+  assert.equal(createdProposal.status, 201);
+  const proposalId = (await readJson(createdProposal)).id;
+  const storedProposal = JSON.parse(proposalKv.store.get(proposalId));
+  assert.equal(storedProposal.title, "提案");
+  assert.deepEqual(storedProposal.tags, ["x"]);
+  assert.ok(!JSON.stringify(storedProposal).includes("<"));
+
+  const proposalListText = await (
+    await call({ PROPOSALS: proposalKv }, request("/api/proposals"))
+  ).text();
+  assert.ok(!proposalListText.includes("<"));
+  const detailText = await (
+    await call({ PROPOSALS: proposalKv }, request(`/api/proposals/${proposalId}`))
+  ).text();
+  assert.ok(!detailText.includes("<"));
+});
+
+test("Stored XSS: 既存レコードに混入した HTML も出力時に除去される", async () => {
+  useFreshCache();
+  const questKv = createKv({
+    quest_evil: JSON.stringify({
+      id: "quest_evil",
+      name: "<img src=x onerror=alert(3)>OLD",
+      description: "<script>alert(1)</script>",
+    }),
+  });
+  const questText = await (
+    await call({ QUESTS: questKv }, request("/api/quests"))
+  ).text();
+  assert.ok(!questText.includes("<"));
+  assert.ok(!questText.includes("onerror"));
+
+  useFreshCache();
+  const proposalKv = createKv({
+    "__index:proposals": JSON.stringify({
+      updatedAt: Date.now(),
+      records: [
+        {
+          id: "prop_evil",
+          title: "<script>alert(1)</script>OLD",
+          description: "<img src=x onerror=alert(1)>",
+          tags: ["<i>x</i>"],
+          author: "<b>attacker</b>",
+          upvotes: 0,
+        },
+      ],
+    }),
+    prop_evil: JSON.stringify({
+      id: "prop_evil",
+      title: "<script>alert(1)</script>OLD",
+      description: "<img src=x onerror=alert(1)>",
+      tags: ["<i>x</i>"],
+      author: "<b>attacker</b>",
+    }),
+  });
+  const listText = await (
+    await call({ PROPOSALS: proposalKv }, request("/api/proposals"))
+  ).text();
+  assert.ok(!listText.includes("<"));
+  const detailText = await (
+    await call({ PROPOSALS: proposalKv }, request("/api/proposals/prop_evil"))
+  ).text();
+  assert.ok(!detailText.includes("<"));
+
+  const adminText = await (
+    await call(
+      { PROPOSALS: proposalKv, ADMIN_TOKEN: "secret" },
+      request("/api/admin/proposals", {
+        headers: { authorization: "Bearer secret" },
+      })
+    )
+  ).text();
+  assert.ok(!adminText.includes("<img"));
+  assert.ok(!adminText.includes("<script"));
+});
+
+test("security.txt と準備中ページのセキュリティヘッダー", async () => {
+  useFreshCache();
+  const securityTxt = await call({}, request("/.well-known/security.txt"));
+  assert.equal(securityTxt.status, 200);
+  assert.match(securityTxt.headers.get("content-type"), /text\/plain/);
+  assert.equal(securityTxt.headers.get("x-content-type-options"), "nosniff");
+  const body = await securityTxt.text();
+  assert.match(body, /Contact: https:\/\/mct-official\.com\//);
+  assert.match(body, /Expires: /);
+
+  const preparing = await call(
+    {},
+    new Request("https://texroot.mct-official.com/")
+  );
+  assert.equal(preparing.status, 200);
+  assert.match(preparing.headers.get("content-security-policy"), /default-src 'self'/);
+  assert.ok(preparing.headers.get("permissions-policy"));
+  assert.equal(preparing.headers.get("x-content-type-options"), "nosniff");
+});
+
+
 let failed = 0;
 for (const { name, fn } of tests) {
   try {
