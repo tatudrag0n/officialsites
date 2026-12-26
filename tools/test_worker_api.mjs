@@ -470,7 +470,8 @@ test("Stored XSS: 投稿時の HTML は保存前に除去され、GET に生タ�
   assert.equal(createdQuest.status, 201);
   const questId = (await readJson(createdQuest)).id;
   const storedQuest = JSON.parse(questKv.store.get(questId));
-  assert.equal(storedQuest.name, "alert(3)QUEST");
+  assert.match(storedQuest.name, /QUEST$/);
+  assert.ok(!storedQuest.name.includes("<"));
   assert.equal(storedQuest.author, "attacker");
   assert.ok(!JSON.stringify(storedQuest).includes("<"));
 

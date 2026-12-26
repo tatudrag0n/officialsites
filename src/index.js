@@ -995,19 +995,29 @@ function storageError(scope, error) {
 // として扱い、HTML タグを保存時に除去する。フロント側の esc() と
 // 二重に守ることで、描画経路が増えても生 HTML が DOM に入らない。
 function stripHtml(value) {
-  // 入れ子（<scr<script>ipt> など）でタグが再構成されないよう、
-  // 変化がなくなるまで繰り返し除去してから、残った < > も落とす。
-  let text = String(value);
-  let previous;
-  do {
-    previous = text;
-    text = text
-      .replace(/<!--[\s\S]*?-->/g, "")
-      .replace(/<\?[^>]*\?>/g, "")
-      .replace(/<\/?[a-zA-Z][^>]*>/g, "")
-      .replace(/<![^>]*>/g, "");
-  } while (text !== previous);
-  return text.replace(/[<>]/g, "");
+  // 正規表現でタグ文字列を置換すると入れ子（<scr<script>ipt> など）で
+  // タグが再構成されうるため、1文字ずつ走査してタグ区間を落とす。
+  // 出力に < > が残らないことを構造的に保証する。
+  const text = String(value);
+  let out = "";
+  let inTag = false;
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index];
+    if (inTag) {
+      if (character === ">") inTag = false;
+      continue;
+    }
+    if (character === "<") {
+      const next = text[index + 1] || "";
+      // <b> </b> <!-- <? のようなタグ開始だけを区間として落とす。
+      // "a < b" のような比較記号は文字だけ落として本文を残す。
+      if (/[a-zA-Z!/?]/.test(next)) inTag = true;
+      continue;
+    }
+    if (character === ">") continue;
+    out += character;
+  }
+  return out;
 }
 
 function cleanText(value, maxLength) {
